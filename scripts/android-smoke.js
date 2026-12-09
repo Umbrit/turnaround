@@ -244,7 +244,14 @@ async function relaunch() {
   adb('shell', 'am', 'start', '-W', '-n', ACT);
   const u = await connect();
   console.log('  (page up at ' + u + ')');
-  if (!(await until("typeof Shell !== 'undefined' && !!document.querySelector('#view h1, #view .hub')", 25000))) console.log('  (the Today screen did not appear after a restart)');
+  if (!(await until("typeof Shell !== 'undefined' && !!document.querySelector('#view h1, #view .hub')", 25000))) {
+    console.log('  (the Today screen did not appear after a restart)');
+    shot('restart-stuck');
+    console.log('  resumed: ' + resumed() + ' | focus: ' + focused());
+    const lines = adb('logcat', '-d', '-v', 'brief').split('\n').filter(l => /Capacitor|chromium|AndroidRuntime|turnaround|WebView|FATAL/i.test(l));
+    console.log(lines.slice(-50).join('\n'));
+    console.log('  page says: ' + await js('document.readyState + " " + location.href + " " + typeof Shell + " " + document.body.innerText.slice(0, 120)').catch(e => String(e)));
+  }
 }
 const pageBuild = () => js('window.TURNAROUND_BUILD.build');
 const info = () => js(`${PLUG}.getInfo()`);
