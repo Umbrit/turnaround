@@ -47,4 +47,6 @@ button.mx-l{text-transform:none;letter-spacing:0;font-size:14.5px;color:var(--bl
 @media(max-height:680px){.mx-what{display:none}.mx-k{display:none}.mx-tg{font-size:13.5px;line-height:1.32}.mx-c{min-height:42px;font-size:13px}.mx-row{gap:3px}.mx-l{font-size:12px}.mx-fb{font-size:13.5px}}
 /* finished: the brief shrinks to its name, the answers take its place */
 .done .mx-tg{display:none}
-@media(max-height:700px){.done .mx-what,.done .mx-k{display:none}.mx-a{padding:6px 10px}.mx-a b{font-size:14.5px}.mx-ans{gap:6px}}
+@media(max-height:700px){.done .mx-what,.done .mx-k{display:none}.mx-a{padding:6px 10px}.mx-a b{font-size:14.5px}.mx-ans{gap:6px}.mx-a small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+/* very short screens: the cards' help icons say tap for why, so the line under the result goes */
+@media(max-height:680px){.done .xg-line{display:none}}

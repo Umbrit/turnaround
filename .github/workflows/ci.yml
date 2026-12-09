@@ -68,6 +68,8 @@ jobs:
             run: node test/fit.js 390x844,412x915
           - part: tablet and desktop
             run: node test/fit.js 768x1024,1280x800
+          - part: every day of the more games
+            run: node test/fit-days.js
           - part: website and app page
             run: node test/web.js
     steps:

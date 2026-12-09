@@ -44,19 +44,19 @@ const Hub = (() => {
       <section class="extras" aria-labelledby="xh">
         <div class="ex-h"><h2 id="xh">Extras</h2><span class="ex-sub">Optional, about a minute each</span>${more().length ? `<button type="button" class="ex-more" data-act="more" aria-haspopup="dialog">${ic('plus', 16)}More games</button>` : ''}</div>
         <ul class="xgrid">${EXTRAS.map(id => tile(id, i)).join('')}</ul>
-        ${more().length ? `<div class="ex-wide"><div class="ex-h"><h2>New games to try</h2><span class="ex-sub">Starting versions</span></div><ul class="xgrid">${more().map(id => tile(id, i)).join('')}</ul></div>` : ''}
+        ${more().length ? `<div class="ex-wide"><div class="ex-h"><h2>More games</h2><span class="ex-sub">Optional, each with its own streak</span></div><ul class="xgrid">${more().map(id => tile(id, i)).join('')}</ul></div>` : ''}
         ${past && !Shell.test() && !all ? '<p class="small cdline">Catch-up games are practice: they don’t change your Fund, streak or stats.</p>' : ''}
       </section>
     </div>
     </div>`;
   }
 
-  /* the newer games, in their starting versions */
+  /* the newer games: optional, outside the day, each with its own stats and streak */
   const more = () => Shell.MORE.filter(id => Shell.G[id]);
   function moreSheet(from) {
     const i = Shell.sel;
     Shell.sheet(`<h2 id="sheet-t">More games</h2>
-    <p>Starting versions of ${more().length === 4 ? 'four' : more().length} more games, so you can get a feel for them. They don’t count towards your day, streak or Fund yet.</p>
+    <p>${more().length === 4 ? 'Four' : more().length} more daily games, a new puzzle in each every day. They’re optional: they don’t change your Fund or day streak, but each keeps its own stats and streak.</p>
     <ul class="xgrid more">${more().map(id => tile(id, i, true)).join('')}</ul>
     <button class="btn alt" type="button" data-act="close">Back to today</button>`, { from, name: 'more' });
   }
@@ -66,7 +66,7 @@ const Hub = (() => {
     <ol class="rules">
     <li><span class="ico">${ic('brief', 20)}</span><span><b>The Daily Case</b>, about 5 minutes. Read the brief, find the real problem, pick your moves and stake your Fund. Then watch six months play out.</span></li>
     <li><span class="ico">${ic('note', 20)}</span><span><b>Four extras</b>, about a minute each: Jargon, Shockwave, Breakpoint and Cash Gap. They’re optional.</span></li>
-    ${more().length ? `<li><span class="ico">${ic('plus', 20)}</span><span><b>More games</b> to try, in early versions: ${more().map(id => esc(Shell.G[id].name)).join(', ').replace(/, ([^,]*)$/, ' and $1')}.</span></li>` : ''}
+    ${more().length ? `<li><span class="ico">${ic('plus', 20)}</span><span><b>More games</b> if you want them: ${more().map(id => esc(Shell.G[id].name)).join(', ').replace(/, ([^,]*)$/, ' and $1')}.</span></li>` : ''}
     <li><span class="ico">${ic('coins', 20)}</span><span><b>Your Fund</b> starts at £100,000. A good case grows it. If the company goes under, your stake is gone.</span></li>
     <li><span class="ico">${ic('flame', 20)}</span><span><b>A new day at midnight.</b> Monday is gentle, Saturday is the hardest, and Sunday brings a bigger case.</span></li>
     </ol>

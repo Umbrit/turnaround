@@ -1,5 +1,5 @@
-// Checks the content of the quick extras (Shockwave, Breakpoint, Cash Gap) and the starting versions of the newer
-// games (The Mix, Pecking Order, Staffroom, Shortcut). usage: node test/extras-validate.js
+// Checks the content of the quick extras (Shockwave, Breakpoint, Cash Gap) and of the newer games, 28 days each
+// (The Mix, Pecking Order, Staffroom, Shortcut). usage: node test/extras-validate.js
 const path = require('path');
 const SHOCK = require(path.join(__dirname, '../src/shock/data.js'));
 const BRK = require(path.join(__dirname, '../src/brk/data.js'));
@@ -111,12 +111,14 @@ GAP.forEach((p, i) => {
   plainText(`${w} topic`, p.topic, 24);
 });
 
-/* ---------- The Mix (starting version) ---------- */
+/* ---------- The Mix: 28 launches ---------- */
+if (MIX.length !== 28) err(`The Mix has ${MIX.length} launches, expected 28`);
 const PS = ['product', 'price', 'place', 'promotion'], fitAt = [0, 0, 0];
 MIX.forEach((m, i) => {
   const w = `The Mix ${i + 1} (${m.name})`;
   firmName(w, m.name);
-  if (!(m.lvl >= 1 && m.lvl <= 5)) err(`${w}: level ${m.lvl}`);
+  if (m.lvl !== LV[i % 7]) err(`${w}: level ${m.lvl}, expected ${LV[i % 7]}`);
+  if (m.name.length > 18) err(`${w}: name is ${m.name.length} characters, limit 18`);
   plainText(`${w} what`, m.what, 46);
   plainText(`${w} target`, m.target, 120);
   plainText(`${w} lesson`, m.lesson, 220);
@@ -124,11 +126,11 @@ MIX.forEach((m, i) => {
   const places = [];
   m.ps.forEach(([pn, opts]) => {
     if (opts.length !== 3) err(`${w} ${pn}: ${opts.length} options, expected 3`);
-    const fits = opts.filter(o => o[1] === 'fit').length;
-    if (fits !== 1) err(`${w} ${pn}: ${fits} fits, expected exactly 1`);
-    if (new Set(opts.map(o => o[0])).size !== opts.length) err(`${w} ${pn}: two options say the same thing`);
+    /* one of each, so a second try is a real choice between two */
+    const vs = opts.map(o => o[1]).sort().join();
+    if (vs !== 'fit,miss,part') err(`${w} ${pn}: verdicts ${vs}, expected one fit, one part and one miss`);
+    if (new Set(opts.map(o => o[0].toLowerCase())).size !== opts.length) err(`${w} ${pn}: two options say the same thing`);
     opts.forEach(([label, v, why]) => {
-      if (!['fit', 'part', 'miss'].includes(v)) err(`${w} ${pn} ${label}: verdict ${v}`);
       plainText(`${w} ${pn} option`, label, 36);
       plainText(`${w} ${pn} ${label} reason`, why, 100);
     });
@@ -138,72 +140,118 @@ MIX.forEach((m, i) => {
   });
   if (new Set(places).size === 1) err(`${w}: the fit shows in the same place for every P`);
 });
-if (Math.min(...fitAt) < MIX.length) err(`The Mix: the fit shows first, second and third ${fitAt.join(', ')} times; spread it more evenly`);
+/* 112 Ps: each place should hold the fit roughly a third of the time */
+if (Math.min(...fitAt) < 30) err(`The Mix: the fit shows first, second and third ${fitAt.join(', ')} times; spread it more evenly`);
 
-/* ---------- Pecking Order (starting version) ---------- */
+/* ---------- Pecking Order: 28 days ---------- */
+if (RANK.length !== 28) err(`Pecking Order has ${RANK.length} days, expected 28`);
+const FX3 = ['acid', 'be', 'opm', 'roce'], UNITS = ['%', 'ratio', 'times', 'days', 'years', 'g', 'n'];
 const tops = [];
 RANK.forEach((r, i) => {
   const w = `Pecking Order ${i + 1} (${r.tag})`;
-  if (!(r.lvl >= 1 && r.lvl <= 5)) err(`${w}: level ${r.lvl}`);
+  if (r.lvl !== LV[i % 7]) err(`${w}: level ${r.lvl}, expected ${LV[i % 7]}`);
   if (r.firms.length !== 5) err(`${w}: ${r.firms.length} firms, expected 5`);
-  if (r.cols.length !== 2 || ![0, 1].includes(r.num) || ![0, 1].includes(r.den) || r.num === r.den) err(`${w}: needs two columns, one on top of the other`);
+  if (!RANK.fx[r.fx]) { err(`${w}: no formula called ${r.fx}`); return; }
+  if (!UNITS.includes(r.unit)) err(`${w}: unit ${r.unit}`);
+  const nc = FX3.includes(r.fx) ? 3 : 2;
+  if (r.cols.length !== nc) err(`${w}: ${r.fx} needs ${nc} columns, not ${r.cols.length}`);
+  if (['pct', 'div', 'days'].includes(r.fx) && !([0, 1].includes(r.num) && [0, 1].includes(r.den) && r.num !== r.den)) err(`${w}: needs one column on top of the other`);
+  r.cols.forEach(([lab, fmt]) => { if (!['g', 'n', 'p'].includes(fmt)) err(`${w}: column ${lab} has format ${fmt}`); if (lab.length > 20) err(`${w}: column label ${lab} is too long`); });
   plainText(`${w} measure`, r.measure, 28);
-  plainText(`${w} formula`, r.formula, 44);
+  plainText(`${w} tag`, r.tag, 18);
+  plainText(`${w} formula`, r.formula, 58);
   plainText(`${w} lesson`, r.lesson, 230);
-  const v = r.firms.map(f => (f[2 + r.num] / f[2 + r.den]) * (r.pct ? 100 : 1));
-  const ord = [...v.keys()].sort((a, b) => v[b] - v[a]), sv = ord.map(k => v[k]);
-  for (let k = 0; k < 4; k++) if (sv[k] - sv[k + 1] < (r.pct ? 2 : 0.2)) err(`${w}: ${r.firms[ord[k]][0]} and ${r.firms[ord[k + 1]][0]} are too close to tell apart`);
-  v.forEach((x, k) => { if (Math.abs(x * (r.pct ? 1 : 100) - Math.round(x * (r.pct ? 1 : 100))) > 1e-6) warn(`${w}: ${r.firms[k][0]} works out at ${x}, not a round figure`); });
+  const v = r.firms.map(f => RANK.value(r, f));
+  if (v.some(x => !Number.isFinite(x))) { err(`${w}: a firm’s figure doesn’t work out`); return; }
+  const ord = RANK.right(r), sv = ord.map(k => v[k]);
+  /* far enough apart to tell by careful sums: 2 points on a percentage, 15% otherwise */
+  for (let k = 0; k < 4; k++) {
+    const a = sv[k], b = sv[k + 1], gap = r.unit === '%' ? a - b : (a - b) / Math.max(Math.abs(a), Math.abs(b));
+    if (gap < (r.unit === '%' ? 2 : 0.15)) err(`${w}: ${r.firms[ord[k]][0]} and ${r.firms[ord[k + 1]][0]} are too close to tell apart (${a}, ${b})`);
+  }
+  /* every answer comes out exactly at the precision it's shown at */
+  const dp = { '%': 1, ratio: 2, times: 1, days: 0, years: 1, g: 2, n: 0 }[r.unit];
+  v.forEach((x, k) => { if (Math.abs(x * 10 ** dp - Math.round(x * 10 ** dp)) > 1e-6) err(`${w}: ${r.firms[k][0]} works out at ${x}, which doesn’t show exactly`); });
   const inPlace = ord.filter((k, j) => k === j).length;
   if (inPlace > 1) err(`${w}: ${inPlace} firms start in the right place`);
   if (ord.join() === '4,3,2,1,0') err(`${w}: the start order is just the answer upside down`);
   tops.push(ord[0]);
-  r.firms.forEach(([n, what, a, b]) => {
+  r.firms.forEach(f => {
+    const [n, what] = f;
     firmName(w, n);
     plainText(`${w} ${n} description`, what, 22);
     if (n.length > 20) err(`${w}: ${n} is too long for a phone row`);
-    if (![a, b].every(Number.isFinite)) err(`${w}: ${n} needs two numbers`);
+    if (nc === 3 && n.length > 19) err(`${w}: ${n} is too long for a three-column row`);
+    if (f.length !== 2 + nc || !f.slice(2).every(Number.isFinite)) err(`${w}: ${n} needs ${nc} numbers`);
   });
 });
-tops.forEach((t, i) => { if (i && t === tops[i - 1]) err(`Pecking Order ${i + 1}: the top firm starts in the same place as the day before`); });
+tops.forEach((t, i) => { if (t === tops[(i + tops.length - 1) % tops.length]) err(`Pecking Order ${i + 1}: the top firm starts in the same place as the day before`); });
 
-/* ---------- Staffroom (starting version) ---------- */
-const moveAt = [0, 0, 0];
+/* ---------- Staffroom: 28 days ---------- */
+if (STAFF.length !== 28) err(`Staffroom has ${STAFF.length} days, expected 28`);
+for (const [kind, [ask, ideas]] of Object.entries(STAFF.KINDS)) {
+  plainText(`Staffroom ${kind} question`, ask, 44);
+  if (ideas.length < 4) err(`Staffroom: ${kind} has only ${ideas.length} ideas, so it can’t fill four options`);
+  ideas.forEach(([n, g]) => { plainText(`Staffroom idea ${n}`, n, 18); plainText(`Staffroom idea ${n} meaning`, g, 34); });
+}
+const moveAt = [0, 0, 0], whoAt = new Map(), uses = {};
 STAFF.forEach((d, i) => {
-  const w = `Staffroom ${i + 1}`;
-  if (!(d.lvl >= 1 && d.lvl <= 5)) err(`${w}: level ${d.lvl}`);
+  const w = `Staffroom ${i + 1}`, raw = STAFF.RAW[i];
+  if (d.lvl !== LV[i % 7]) err(`${w}: level ${d.lvl}, expected ${LV[i % 7]}`);
   if (d.rounds.length !== 3) err(`${w}: ${d.rounds.length} people, expected 3`);
   if (new Set(d.rounds.map(r => r.who.replace(/^(Mrs|Mr|Ms|Dr)\s+/, '').charAt(0))).size !== d.rounds.length) warn(`${w}: two people share an initial, so their circles look alike`);
-  d.rounds.forEach(r => {
-    const x = `${w} ${r.who}`;
-    plainText(`${x} says`, r.say, 100);
-    plainText(`${x} role`, r.role, 40);
-    [r.q1, r.q2].forEach((q, n) => {
-      plainText(`${x} question ${n + 1}`, q.ask, 72);
-      plainText(`${x} reason ${n + 1}`, q.why, 145);
-      if (!(q.a >= 0 && q.a < q.opts.length)) err(`${x} question ${n + 1}: answer ${q.a} isn’t an option`);
-      if (new Set(q.opts.map(o => o[0])).size !== q.opts.length) err(`${x} question ${n + 1}: two options say the same thing`);
-      q.opts.forEach(o => plainText(`${x} option`, o[0], n ? 48 : 16));
-    });
-    if (r.q1.opts.length !== 4 || r.q1.opts.some(o => !o[1])) err(`${x}: the first question needs four ideas, each with a few words on what it means`);
-    if (r.q2.opts.length !== 3 || r.q2.opts.some(o => o[1])) err(`${x}: the second question needs three moves, with no extra words`);
-    moveAt[ORDER(r.q2.opts.length, r.who + '|then').indexOf(r.q2.a)]++;
+  if (new Set(raw.rounds.map(r => r.kind)).size !== raw.rounds.length) warn(`${w}: two people get the same kind of first question`);
+  raw.rounds.forEach((p, k) => {
+    const r = d.rounds[k], x = `${w} ${p.who}`, kind = STAFF.KINDS[p.kind];
+    if (whoAt.has(p.who)) err(`${x}: the name ${p.who} is also used on ${whoAt.get(p.who)}`);
+    whoAt.set(p.who, w);
+    if (!kind) { err(`${x}: no kind of idea called ${p.kind}`); return; }
+    const ideas = kind[1].map(o => o[0]);
+    if (!ideas.includes(p.a)) err(`${x}: ${p.a} isn’t one of the ${p.kind} ideas`);
+    /* four ideas show: all of them, or for a kind with more, the four the day picks (always with the answer) */
+    if (ideas.length > 4) {
+      if (!p.opts || p.opts.length !== 4 || new Set(p.opts).size !== 4 || p.opts.some(o => !ideas.includes(o)) || !p.opts.includes(p.a)) err(`${x}: needs opts: four ${p.kind} ideas, including ${p.a}`);
+    } else if (p.opts) err(`${x}: ${p.kind} always shows all four ideas, so leave out opts`);
+    if (r.q1.opts.length !== 4 || r.q1.opts[r.q1.a][0] !== p.a) err(`${x}: the first question doesn’t come out right`);
+    /* the person’s words mustn’t name the answer */
+    const say = p.say.toLowerCase(), ans = p.a.toLowerCase();
+    if (say.includes(ans) || say.includes(ans.replace(/-/g, ' '))) err(`${x}: what they say names the answer, ${p.a}`);
+    uses[p.a] = (uses[p.a] || 0) + 1;
+    plainText(`${x} name`, p.who, 12);
+    plainText(`${x} role`, p.role, 44);
+    plainText(`${x} says`, p.say, 100);
+    if (p.ask) plainText(`${x} question 1`, p.ask, 44);
+    plainText(`${x} reason 1`, p.why, 140);
+    plainText(`${x} question 2`, r.q2.ask, 66);
+    plainText(`${x} reason 2`, r.q2.why, 140);
+    if (r.q2.opts.length !== 3 || new Set(r.q2.opts.map(o => o[0])).size !== 3 || r.q2.a !== 0) err(`${x}: the second question needs three different moves, the best one first`);
+    r.q2.opts.forEach(o => plainText(`${x} move`, o[0], 46));
+    moveAt[ORDER(3, p.who + '|then').indexOf(0)]++;
   });
 });
-if (Math.min(...moveAt) < 2) err(`Staffroom: the best move shows first, second and third ${moveAt.join(', ')} times; spread it more evenly`);
+for (const n of STAFF.CANON) if (!uses[n]) warn(`Staffroom: ${n} never comes up`);
+/* 84 people: the best move should show in each place roughly a third of the time */
+if (Math.min(...moveAt) < 20) err(`Staffroom: the best move shows first, second and third ${moveAt.join(', ')} times; spread it more evenly`);
 
-/* ---------- Shortcut (starting version) ---------- */
+/* ---------- Shortcut: 28 projects ---------- */
+if (PATH.length !== 28) err(`Shortcut has ${PATH.length} projects, expected 28`);
+const projNames = new Set();
 PATH.forEach((p, i) => {
   const w = `Shortcut ${i + 1} (${p.name})`;
-  if (!(p.lvl >= 1 && p.lvl <= 5)) err(`${w}: level ${p.lvl}`);
+  if (p.lvl !== LV[i % 7]) err(`${w}: level ${p.lvl}, expected ${LV[i % 7]}`);
+  if (projNames.has(p.name)) err(`${w}: the same project name twice`);
+  projNames.add(p.name);
   plainText(`${w} what`, p.what, 46);
   plainText(`${w} lesson`, p.lesson, 220);
   if (p.name.length > 18) err(`${w}: project name too long`);
+  if (p.tasks.length < 6 || p.tasks.length > 8) err(`${w}: ${p.tasks.length} tasks; the diagram fits 6 to 8`);
   const T = {}, order = [];
   p.tasks.forEach(([id, name, d, after, col, row], k) => {
     if (id !== 'ABCDEFGH'[k]) err(`${w}: task ${k + 1} should be ${'ABCDEFGH'[k]}`);
-    if (name.length > 16 || name.split(' ').some(x => x.length > 8)) err(`${w}: ${name} won’t fit a task box on a phone`);
+    plainText(`${w} task ${id}`, name, 16);
+    if (name.split(' ').some(x => x.length > 8)) err(`${w}: ${name} won’t fit a task box on a phone`);
     if (!(d >= 1 && d === Math.round(d))) err(`${w}: ${id} takes ${d} days`);
+    if (!(col >= 0 && col <= 3 && row >= 0 && row <= 2)) err(`${w}: ${id} sits off the diagram`);
     after.forEach(a => { if (!T[a]) err(`${w}: ${id} comes after ${a}, which isn’t an earlier task`); else if (T[a].col >= col) err(`${w}: the arrow from ${a} to ${id} would point backwards`); });
     if (Object.values(T).some(t => t.col === col && Math.abs(t.row - row) < 1)) err(`${w}: ${id} sits on top of another task`);
     T[id] = { id, d, after, col, row }; order.push(id);
@@ -213,19 +261,29 @@ PATH.forEach((p, i) => {
   const paths = [];
   const walk = (id, acc) => { const nx = order.filter(x => T[x].after.includes(id)); if (!nx.length) paths.push([...acc, id]); else nx.forEach(n => walk(n, [...acc, id])); };
   order.filter(id => !T[id].after.length).forEach(s => walk(s, []));
-  const long = paths.filter(pp => pp.reduce((a, id) => a + T[id].d, 0) === end);
+  const len = pp => pp.reduce((a, id) => a + T[id].d, 0);
+  const long = paths.filter(pp => len(pp) === end);
   if (long.length !== 1) err(`${w}: ${long.length} critical paths, expected exactly 1`);
   else if (new Set(long[0].map(id => T[id].row)).size === 1) err(`${w}: the critical path is a straight row, which gives it away`);
   if (paths.length < 3) err(`${w}: only ${paths.length} paths, too easy`);
-  const second = Math.max(...paths.map(pp => pp.reduce((a, id) => a + T[id].d, 0)).filter(x => x < end));
-  if (end - second > 2) warn(`${w}: the next-longest path is ${end - second} days shorter, which makes it easy`);
+  const second = Math.max(...paths.map(len).filter(x => x < end));
+  if (end - second > 2) err(`${w}: the next-longest path is ${end - second} days shorter, which makes it easy`);
+  /* a redundant arrow (A to C when A to B to C exists) only clutters the diagram */
+  const reach = (from, to) => order.filter(x => T[x].after.includes(from)).some(n => n === to || reach(n, to));
+  for (const id of order) for (const a of T[id].after) if (T[id].after.some(b => b !== a && reach(a, b))) err(`${w}: the arrow from ${a} to ${id} is already implied`);
+  /* the lesson's numbers must match the diagram */
+  const said = (p.lesson.match(/(\d+) days\b/g) || []).map(x => parseInt(x, 10));
+  if (/sets? (the )?\d+ days/.test(p.lesson) && !said.includes(end)) err(`${w}: the lesson doesn’t give the finish of ${end} days`);
   /* an arrow that skips a column runs along its own row: nothing may sit in its way */
   for (const id of order) for (const a of T[id].after) for (const t of Object.values(T)) {
     if (t.col > T[a].col && t.col < T[id].col && Math.abs(t.row - T[a].row) < 0.75) err(`${w}: the arrow from ${a} to ${id} runs through ${t.id}`);
   }
 });
+/* the critical path's day count shows in the result line; levels rise through the week, so check the spread */
+const crits = PATH.map(p => { const T = {}; p.tasks.forEach(([id, , d, after]) => { T[id] = { d, after, es: 0 }; }); for (const [id] of p.tasks) T[id].es = Math.max(0, ...T[id].after.map(a => T[a].es + T[a].d)); return Math.max(...p.tasks.map(([id]) => T[id].es + T[id].d)); });
+if (new Set(crits).size < 5) warn(`Shortcut: finishes are ${crits.join(', ')}; vary them more`);
 
 warns.forEach(m => console.log('warn:', m));
 errs.forEach(m => console.log('ERROR:', m));
-console.log(errs.length ? `${errs.length} errors` : `extras content OK (${SHOCK.length} Shockwave, ${BRK.length} Breakpoint, ${GAP.length} Cash Gap days; starting versions: ${MIX.length} Mix, ${RANK.length} Pecking Order, ${STAFF.length} Staffroom, ${PATH.length} Shortcut)`);
+console.log(errs.length ? `${errs.length} errors` : `extras content OK (${SHOCK.length} Shockwave, ${BRK.length} Breakpoint, ${GAP.length} Cash Gap days; ${MIX.length} Mix, ${RANK.length} Pecking Order, ${STAFF.length} Staffroom, ${PATH.length} Shortcut days)`);
 process.exit(errs.length ? 1 : 0);
