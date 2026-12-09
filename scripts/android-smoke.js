@@ -3,6 +3,8 @@
 // connection and adb: the game draws in Rubik inside the native app, the back button closes the welcome and help
 // sheets, then leaves a game, then puts the app away; copying reaches the phone's clipboard, the phone's dark mode
 // reaches the page, phones stay upright, and nothing crashes or logs a page error.
+// On a phone whose WebView is older than the app needs (android.minWebViewVersion, e.g. the Android 8 emulator), it
+// checks the app shows the page that asks for a WebView update instead, and doesn't crash.
 // usage: node scripts/android-smoke.js <apk> [package]     (needs adb with one device attached)
 const { execFileSync } = require('child_process');
 const fs = require('fs');
@@ -11,6 +13,8 @@ const PKG = process.argv[3] || 'io.github.umbrit.turnaround.dev';
 const ACT = `${PKG}/io.github.umbrit.turnaround.MainActivity`;
 const SHOTS = process.env.SHOTS || '/tmp/shots';
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 });
+const tryAdb = (...a) => { try { return adb(...a); } catch (e) { return ''; } }; /* for commands older Androids lack */
+const MIN = require('../capacitor.config.json').android.minWebViewVersion;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let fails = 0;
 const ok = (cond, msg, extra) => { console.log(`${cond ? '  ok  ' : '  FAIL'} ${msg}${extra !== undefined ? ' ' + JSON.stringify(extra) : ''}`); if (!cond) fails++; };
@@ -74,19 +78,22 @@ async function inFront(why) {
 
 (async () => {
   /* no crash or "isn't responding" dialogs over the app (crashes and freezes still reach the log, checked at the end) */
-  adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1');
-  adb('shell', 'am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS');
+  tryAdb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1');
+  tryAdb('shell', 'am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS');
   /* and the screen stays on and unlocked for the whole test */
-  adb('shell', 'svc', 'power', 'stayon', 'true');
-  adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
-  adb('shell', 'wm', 'dismiss-keyguard');
+  tryAdb('shell', 'svc', 'power', 'stayon', 'true');
+  tryAdb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
+  tryAdb('shell', 'wm', 'dismiss-keyguard');
   console.log(`installing ${APK}`);
   adb('install', '-r', APK);
   adb('logcat', '-c');
-  adb('shell', 'cmd', 'uimode', 'night', 'no');
+  tryAdb('shell', 'cmd', 'uimode', 'night', 'no');
   adb('shell', 'am', 'start', '-W', '-n', ACT);
   const url = await connect();
   ok(/^https:\/\/localhost\/?/.test(url), 'the app serves its page from https://localhost', url);
+  const wv = +((/Chrome\/(\d+)/.exec(await js('navigator.userAgent')) || [])[1] || 0);
+  console.log(`  Android API level ${tryAdb('shell', 'getprop', 'ro.build.version.sdk').trim()}, WebView ${wv}; the game needs WebView ${MIN} or later`);
+  if (wv < MIN) { await oldWebView(url); return finish(); }
   ok(await until("typeof Shell !== 'undefined' && !!document.querySelector('#view h1, #view .hub')"), 'the Today screen is drawn');
   await sleep(1500);
   shot('today');
@@ -155,8 +162,25 @@ async function inFront(why) {
   shot('today-dark');
   adb('shell', 'cmd', 'uimode', 'night', 'no');
 
-  /* nothing went wrong underneath: no crash or freeze of the app, no error from the page */
-  const pid = adb('shell', 'pidof', PKG).trim();
+  finish();
+})().catch(e => { console.error(e); try { console.log(adb('logcat', '-d', '-t', '120', '-v', 'brief')); } catch (x) { /* no log */ } process.exit(1); });
+
+/* a phone whose WebView is too old for the game: the app shows the page that asks for an update */
+async function oldWebView(url) {
+  ok(/\/update-webview\.html$/.test(url), 'a WebView too old for the game gets the page that asks for an update', url);
+  await sleep(3500); /* the launch screen hides itself after 3 seconds, as the game isn't there to hide it */
+  shot('update-webview');
+  const p = JSON.parse(await js(`JSON.stringify({ play: !!document.querySelector('a[href="https://play.google.com/store/apps/details?id=com.google.android.webview"]'),
+    site: (document.querySelector('.small a') || {}).href || '', fits: document.documentElement.scrollWidth <= innerWidth, size: [innerWidth, innerHeight] })`));
+  ok(p.play, 'it links to Android System WebView on Google Play');
+  ok(/^https:\/\/[^_]+$/.test(p.site), 'and to the website, to play in the browser', p.site);
+  ok(p.fits, 'it fits the screen', p.size);
+  ok(resumed().includes(PKG), 'the app stays open', resumed());
+}
+
+/* nothing went wrong underneath: no crash or freeze of the app, no error from the page */
+function finish() {
+  const pid = tryAdb('shell', 'pidof', PKG).trim();
   const log = adb('logcat', '-d', '-v', 'brief').split('\n');
   const crash = log.filter(l => /^E\/AndroidRuntime/.test(l) && l.includes('Process: ' + PKG + ','));
   const anr = log.filter(l => l.includes('ANR in ' + PKG));
@@ -171,4 +195,4 @@ async function inFront(why) {
   if (ws) ws.close();
   console.log(fails ? `${fails} Android check(s) failed` : 'Android smoke test passed');
   process.exit(fails ? 1 : 0);
-})().catch(e => { console.error(e); try { console.log(adb('logcat', '-d', '-t', '120', '-v', 'brief')); } catch (x) { /* no log */ } process.exit(1); });
+}
