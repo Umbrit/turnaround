@@ -167,3 +167,18 @@ jobs:
           gh release create "v$VERSION" "apk/turnaround-$VERSION.apk" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Turnaround $VERSION" --notes-file notes.md --generate-notes --latest
+
+  verify:
+    name: Check the live website
+    needs: [build, deploy]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: The live site serves this build, and works in Chrome
+        run: node test/live.js "" "${{ needs.build.outputs.version }}"

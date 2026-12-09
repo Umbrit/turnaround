@@ -10,7 +10,7 @@ Jargon, Shockwave, Breakpoint and Cash Gap, with The Mix, Pecking Order, Staffro
 | To | Run |
 | --- | --- |
 | Build everything | `npm ci && npm run build`: `dist/index.html` (the game, one page), `site/` (the website), `www/` (the Android app's page) |
-| Test everything | `npm test` (content checks, every game at seven screen sizes, the website and app page) |
+| Test everything | `npm test` (content checks, every game at seven screen sizes, the website and app page); `node test/live.js` checks the live site |
 | Try the website | `npm run serve`, then open http://localhost:8080/turnaround/ |
 | Build a test APK | `npm run android:build` (needs the Android SDK; CI does this on every pull request) |
 | Redraw the icons | `npm run icons` |
