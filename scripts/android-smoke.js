@@ -86,7 +86,7 @@ async function inFront(why) {
   tryAdb('shell', 'wm', 'dismiss-keyguard');
   console.log(`installing ${APK}`);
   adb('install', '-r', APK);
-  adb('logcat', '-c');
+  tryAdb('logcat', '-c'); /* older emulators sometimes refuse; the log checks only look at this app's lines */
   tryAdb('shell', 'cmd', 'uimode', 'night', 'no');
   adb('shell', 'am', 'start', '-W', '-n', ACT);
   const url = await connect();
