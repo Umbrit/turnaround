@@ -8,6 +8,11 @@ name: CI
 on:
   pull_request:
   workflow_dispatch:
+    inputs:
+      android-versions:
+        description: Android API levels to play the test APK on, as a JSON list
+        type: string
+        default: '[35, 26]'
   workflow_call:
     inputs:
       android:
@@ -100,12 +105,12 @@ jobs:
           retention-days: 7
 
   android:
-    name: Android test build, played on an emulator
+    name: Android test build
     needs: build
     # runs unless the Release workflow calls this with android: false (inputs are empty on other events)
     if: ${{ format('{0}', inputs.android) != 'false' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -143,25 +148,46 @@ jobs:
           name: turnaround-dev-apk
           path: android/app/build/outputs/apk/debug/*.apk
           retention-days: 14
+
+  android-play:
+    name: Android ${{ matrix.api }} emulator
+    needs: android
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # 35: the whole play test on a recent phone. 26 (Android 8, the oldest the app installs on): its built-in
+        # WebView is too old for the game, so it must show the page that asks for an update, without crashing.
+        api: ${{ fromJSON(inputs.android-versions || '[35, 26]') }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v8
+        with:
+          name: turnaround-dev-apk
+          path: apk
       - name: Let the emulator use hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Play it on an Android emulator
+      - name: Play it on the emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: ${{ matrix.api }}
           target: google_apis
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: node scripts/android-smoke.js android/app/build/outputs/apk/debug/app-debug.apk
+          script: node scripts/android-smoke.js apk/app-debug.apk
       - name: Keep the emulator screenshots
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: android-screenshots
+          name: android-${{ matrix.api }}-screenshots
           path: /tmp/shots/android-*.png
           if-no-files-found: ignore
           retention-days: 14
