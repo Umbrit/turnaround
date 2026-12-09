@@ -108,6 +108,7 @@ const PLAY = { case: playCase, jargon: playJargon, shock: playShock, brk: playBr
   /* test mode: another day plays as if it were today */
   const sel0 = await p.evaluate(() => Shell.sel);
   const other = sel0 > 0 ? sel0 - 1 : sel0 + 1;
+  await p.evaluate(() => { Store.set.test = true; Store.save(); }); /* test mode is off by default now */
   await p.evaluate(i => Shell.select(i), other); await p.waitForTimeout(300);
   ok(await p.evaluate(i => Shell.sel === i && Shell.live(i), other), `test mode: day ${other + 1} plays as today`);
   await p.click('[data-act=open][data-g=gap]'); await p.waitForTimeout(400);

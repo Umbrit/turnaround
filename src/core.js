@@ -69,7 +69,7 @@ const U = (() => {
 /* ---------- saved games: this browser only ---------- */
 const Store = (() => {
   const KEY = 'turnaround.app.v1';
-  const SET0 = { review: false, anim: true, hard: false, test: true };
+  const SET0 = { review: false, anim: true, hard: false, test: false };
   const fresh = () => ({ v: 1, set: { ...SET0 }, seen: {}, pretend: null, days: {} });
   let D = fresh(), ok = true;
   try {
@@ -219,7 +219,7 @@ const Shell = (() => {
     review: ['Detailed review', 'After each game, show the full debrief: what every move or guess did, the clues and the best answer.'],
     anim: ['Animate the six months', 'Watch the case’s bank balance move month by month. Off jumps straight to the end.'],
     hard: ['Jargon hard mode', 'No suggestions while you type. Only real terms still count.'],
-    test: ['Test build: open any day', 'Tap any day of the week to play it as if it were today. Off plays by the real rules: past days are practice and future days stay locked.']
+    test: ['Open any day (for testing)', 'Tap any day of the week to play it as if it were today. Off plays by the real rules: past days are practice and future days stay locked.']
   };
   let swN = 0;
   const switchRow = (k, desc) => { const id = 'sw' + (++swN); return `<button type="button" class="switchrow" role="switch" aria-checked="${!!Store.set[k]}" data-act="toggle" data-key="${k}" aria-labelledby="${id}l" aria-describedby="${id}d"><span class="sw-txt"><b id="${id}l">${SWITCH[k][0]}</b><span id="${id}d">${desc || SWITCH[k][1]}</span></span><span class="sw" aria-hidden="true"><i></i></span></button>`; };
@@ -227,7 +227,7 @@ const Shell = (() => {
   function settings(from) {
     sheet(`<h2 id="sheet-t">Settings</h2>
     <div class="setlist">${switchRow('review')}${switchRow('anim')}${switchRow('hard')}</div>
-    <p class="sethead">This test build</p>
+    <p class="sethead">For testing</p>
     <div class="setlist">${switchRow('test')}</div>
     ${EXT.settings.map(f => f() || '').join('')}
     <button type="button" class="linkbtn warn" data-act="wipe">Clear my saved games</button>
@@ -259,7 +259,7 @@ const Shell = (() => {
     Store.save(); syncSwitches();
     if (k === 'test') {
       if (S.view === 'today') { head({ fund: true }); Hub.render(view); }
-      else if (moved) { closeSheet(); render(); toast('Test build is off, so you’re back on today’s game.'); return; }
+      else if (moved) { closeSheet(); render(); toast('Open any day is off, so you’re back on today’s game.'); return; }
     }
     const g = cur(); if (g && g.onSetting) g.onSetting(k);
   }

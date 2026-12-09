@@ -38,7 +38,7 @@ const Hub = (() => {
     const wk = x => Math.floor(x / 7), dayName = U.DAYS[d.getDay()];
     const pill = !Shell.test() ? ''
       : testing || wk(i) !== wk(real) ? `<button type="button" class="testpill" data-act="sel" data-i="${real}" aria-label="You’re testing ${esc(dayName)}. Back to today, ${esc(U.longDate(U.dateOf(real)))}">${ic('clock', 15)}Today</button>`
-        : `<button type="button" class="testpill" data-act="sel" data-i="${i + 7}" aria-label="Test build: try next week, ${esc(U.longDate(U.dateOf(i + 7)))}">${ic('cal', 15)}Next week</button>`;
+        : `<button type="button" class="testpill" data-act="sel" data-i="${i + 7}" aria-label="Testing: try next week, ${esc(U.longDate(U.dateOf(i + 7)))}">${ic('cal', 15)}Next week</button>`;
     el.innerHTML = `<div class="hub">
     <div class="hub-top">
       <div class="hub-date"><h1 tabindex="-1">${U.DAYS[d.getDay()]} <span class="nw">${d.getDate()} ${U.MONTHS[d.getMonth()]}</span></h1><p class="hub-sub"><span>${sub.map(esc).join(' · ')}${past ? ' · <b>Catch-up</b>' : ''}</span>${pill}</p></div>
@@ -100,7 +100,6 @@ const Hub = (() => {
     <li><span class="ico">${ic('coins', 20)}</span><span><b>Your Fund</b> starts at £100,000. A good case grows it. If the company goes under, your stake is gone.</span></li>
     <li><span class="ico">${ic('flame', 20)}</span><span><b>A new day at midnight.</b> Monday is gentle, Saturday is the hardest, and Sunday brings a bigger case.</span></li>
     </ol>
-    <p class="small">This is a test build, so you can tap any day of the week to play it.</p>
     <button class="btn" type="button" data-act="close" data-first>Let’s go</button>`, { name: 'welcome', onClose: () => Store.see('welcome') });
   }
 

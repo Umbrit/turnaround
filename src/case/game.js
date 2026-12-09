@@ -691,7 +691,7 @@ function vResult() {
     <div class="r-acts"><button type="button" class="btn alt" data-act="copy" id="copybtn">${ic('copy')}Copy result</button><button type="button" class="btn" data-act="next" data-from="case">${Shell.nextLabel(nx)} ${ic('right')}</button></div>
     ${Shell.switchRow('review', 'What each move did, the clue, the best line and every plan.')}
   </div>
-  ${canReplay() ? `<p class="small r-test"><button type="button" class="linkbtn" data-act="askreplay" aria-haspopup="dialog">${ic('replay', 16)}Replay this case</button><span>${prac ? 'Practice games can be replayed.' : 'Test build: a replay replaces this result.'}</span></p>` : ''}
+  ${canReplay() ? `<p class="small r-test"><button type="button" class="linkbtn" data-act="askreplay" aria-haspopup="dialog">${ic('replay', 16)}Replay this case</button><span>${prac ? 'Practice games can be replayed.' : 'A replay replaces this result.'}</span></p>` : ''}
   <div id="review">${Store.set.review ? reviewHTML() : ''}</div>`;
 }
 function histHTML(list, r, best) {
@@ -935,7 +935,7 @@ function card(i) {
   const d = dayOf(i), W = d.W, c = Store.peek(i, 'case'), dr = Store.peek(i, 'cdraft'), lock = Shell.locked(i), past = i < Shell.today();
   const k = `${i === Shell.today() ? 'Today' : W.day}’s case`; /* the level is on the line under the date */
   let body;
-  if (lock) body = `<p class="cc-note">${ic('lock', 16)} Opens on ${W.day}. Turn on “Test build: open any day” in Settings to play it now.</p>`;
+  if (lock) body = `<p class="cc-note">${ic('lock', 16)} Opens on ${W.day}. Turn on “Open any day” in Settings to play it now.</p>`;
   else if (c) {
     body = `<div class="cc-res"><span class="stamp ${c.survived ? '' : 'bad'}">${c.survived ? ic('check', 16) + 'Survived' : 'Under in month ' + c.breach}</span><span class="sc">${c.score}<small>/100</small></span>${c.prac ? '<span class="fd">Practice</span>' : `<span class="fd ${c.fund < 0 ? 'down' : ''}">${c.fund ? sgn(c.fund) : '£0'}</span>`}</div>
     <div class="cc-btns"><button type="button" class="btn" data-act="open" data-g="case">See result ${ic('right')}</button><button type="button" class="btn alt" data-act="shareday">${ic('share', 18)}Share day</button></div>`;
