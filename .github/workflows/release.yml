@@ -69,6 +69,11 @@ jobs:
             exit 1
           fi
           if [ ! -f "$KEY" ]; then
+            # a release that started just before this one may have saved the key since this commit
+            git fetch --quiet origin main
+            if git cat-file -e "origin/main:$KEY" 2>/dev/null; then mkdir -p android/signing; git show "origin/main:$KEY" > "$KEY"; fi
+          fi
+          if [ ! -f "$KEY" ]; then
             echo "No signing key yet: making one and saving it in the repo, locked with the passphrase."
             keytool -genkeypair -keystore "$RUNNER_TEMP/release.p12" -storetype PKCS12 -alias turnaround \
               -keyalg RSA -keysize 4096 -validity 25000 -dname "CN=Turnaround, O=Turnaround, C=GB" \
@@ -81,8 +86,10 @@ jobs:
             git commit -m "Save the Android signing key, locked with ANDROID_SIGNING_PASSPHRASE [skip ci]"
             git pull --rebase origin main
             git push origin HEAD:main
-          else
-            openssl enc -d -aes-256-cbc -md sha256 -pbkdf2 -iter 600000 -in "$KEY" -out "$RUNNER_TEMP/release.p12" -pass env:PASS
+          elif ! openssl enc -d -aes-256-cbc -md sha256 -pbkdf2 -iter 600000 -in "$KEY" -out "$RUNNER_TEMP/release.p12" -pass env:PASS 2>/dev/null \
+              || ! keytool -list -keystore "$RUNNER_TEMP/release.p12" -storetype PKCS12 -storepass:env PASS -alias turnaround >/dev/null 2>&1; then
+            echo "::error title=Wrong signing passphrase::ANDROID_SIGNING_PASSPHRASE doesn't unlock $KEY. Put back the passphrase the key was made with: a new key would stop updates installing over the app people have."
+            exit 1
           fi
           echo "TURNAROUND_KEYSTORE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
           echo "signed=true" >> "$GITHUB_OUTPUT"
@@ -107,7 +114,7 @@ jobs:
         run: |
           set -euo pipefail
           npx cap sync android
-          (cd android && ./gradlew assembleRelease --stacktrace -PturnaroundVersionCode="$TURNAROUND_BUILD" -PturnaroundVersionName="$VERSION")
+          scripts/gradle.sh assembleRelease --stacktrace -PturnaroundVersionCode="$TURNAROUND_BUILD" -PturnaroundVersionName="$VERSION"
           APK=android/app/build/outputs/apk/release/app-release.apk
           BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
           "$BT/apksigner" verify --print-certs "$APK" | grep -E "Signer #1 certificate (DN|SHA-256)"
@@ -167,3 +174,18 @@ jobs:
           gh release create "v$VERSION" "apk/turnaround-$VERSION.apk" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "Turnaround $VERSION" --notes-file notes.md --generate-notes --latest
+
+  verify:
+    name: Check the live website
+    needs: [build, deploy]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: The live site serves this build, and works in Chrome
+        run: node test/live.js "" "${{ needs.build.outputs.version }}"

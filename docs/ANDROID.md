@@ -46,7 +46,8 @@ Android only installs an update over an app signed with the same key, so every r
 
 Never change the passphrase or delete that file once the app is out: a new key means people must uninstall the app,
 and lose its saved games, before a new version will install. Without the secret, releases still publish the website and
-skip the APK, with a warning on the run.
+skip the APK, with a warning on the run. If the secret is changed by mistake, the release stops with "Wrong signing
+passphrase" instead of making a new key: set the secret back to the passphrase the key was made with.
 
 To sign by hand: `openssl enc -d -aes-256-cbc -md sha256 -pbkdf2 -iter 600000 -in android/signing/release.p12.enc -out release.p12`,
 then build with `TURNAROUND_KEYSTORE=release.p12 TURNAROUND_KEYSTORE_PASSWORD=<passphrase>`. The key alias is `turnaround`.

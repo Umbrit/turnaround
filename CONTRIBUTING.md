@@ -7,8 +7,9 @@
 3. Build and test what you touched: `npm ci && npm run build`, then for example `npm run test:content`,
    `node test/fit.js 360x640,1280x800 jargon`, `node test/day.js` or `npm run test:web`. `npm test` runs everything.
 4. Push and open a pull request to `main`. CI builds everything, checks the content, plays every game at seven
-   screen sizes, checks the website and the app page, and builds a test APK. The test APK is under the run's
-   Artifacts (`turnaround-dev-apk`); it installs beside the real app as "Turnaround Dev".
+   screen sizes, checks the website and the app page, builds a test APK and plays it on an Android emulator
+   (`scripts/android-smoke.js`). The test APK and the emulator's screenshots are under the run's Artifacts; the APK
+   installs beside the real app as "Turnaround Dev".
 5. Merge when CI is green. Merging publishes: the website updates within a few minutes and a new Android
    release appears on the Releases page.
 
