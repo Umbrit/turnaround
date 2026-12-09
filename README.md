@@ -1,5 +1,9 @@
 # Turnaround
 
+[![CI](https://github.com/Umbrit/turnaround/actions/workflows/ci.yml/badge.svg)](https://github.com/Umbrit/turnaround/actions/workflows/ci.yml)
+[![Release](https://github.com/Umbrit/turnaround/actions/workflows/release.yml/badge.svg)](https://github.com/Umbrit/turnaround/actions/workflows/release.yml)
+[![Latest APK](https://img.shields.io/github/v/release/Umbrit/turnaround?label=Android%20app&color=2448ff)](https://github.com/Umbrit/turnaround/releases/latest)
+
 A free daily business puzzle game. Rescue one made-up company a day in **The Daily Case**, then play quick extras:
 Jargon, Shockwave, Breakpoint and Cash Gap, with The Mix, Pecking Order, Staffroom and Shortcut on the way.
 
