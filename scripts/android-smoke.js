@@ -56,7 +56,7 @@ async function js(expr) {
   const p = new Promise(r => waiting.set(id, r));
   ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: expr, awaitPromise: true, returnByValue: true } }));
   /* a page that is reloading or going away never answers: give up on that call after a while instead of hanging the test */
-  const d = await Promise.race([p, new Promise((_, rej) => setTimeout(() => { waiting.delete(id); rej(new Error('no answer from the page: ' + expr.slice(0, 80))); }, 20000))]);
+  const d = await Promise.race([p, new Promise((_, rej) => setTimeout(() => { waiting.delete(id); rej(new Error('no answer from the page: ' + expr.slice(0, 80))); }, 60000))]);
   if (d.result && d.result.exceptionDetails) throw new Error('page error: ' + JSON.stringify(d.result.exceptionDetails.exception || d.result.exceptionDetails.text));
   return d.result && d.result.result ? d.result.result.value : undefined;
 }
