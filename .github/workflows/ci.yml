@@ -134,6 +134,8 @@ jobs:
         # the test APK asks a pretend website on the emulator's host (10.0.2.2) for updates, which scripts/android-smoke.js serves
         run: |
           TURNAROUND_SITE=http://10.0.2.2:8099/ node scripts/build-web.js
+          # the pretend website is plain http, which the app's https page may only read in this test build
+          node -e "const fs = require('fs'); const c = JSON.parse(fs.readFileSync('capacitor.config.json', 'utf8')); c.android.allowMixedContent = true; fs.writeFileSync('capacitor.config.json', JSON.stringify(c, null, 2) + '\\n')"
           npx cap sync android
       - name: Build the test APK (installs beside the real app as Turnaround Dev)
         run: |
