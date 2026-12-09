@@ -156,18 +156,8 @@ async function inFront(why) {
   adb('shell', 'cmd', 'uimode', 'night', 'yes');
   await sleep(2500);
   if (!ws || ws.readyState !== 1) await connect();
-  let dark = await until("matchMedia('(prefers-color-scheme: dark)').matches", 8000);
-  if (!dark && wv < 109) {
-    /* WebView 91 (Android 12's own) only takes the phone's dark mode when the app opens; 109 and later follow a
-       switch while it's open. Phones update their WebView, so most have the newer behaviour. */
-    console.log(`  note: WebView ${wv} doesn't pass a dark mode switch to an open app, so checking it at the next launch`);
-    adb('shell', 'am', 'force-stop', PKG);
-    adb('shell', 'am', 'start', '-W', '-n', ACT);
-    if (ws) ws.close();
-    await connect();
-    dark = await until("matchMedia('(prefers-color-scheme: dark)').matches", 8000);
-    ok(dark, 'the phone’s dark mode reaches the page when the app opens');
-  } else ok(dark, 'the phone’s dark mode reaches the page');
+  const dark = await until("matchMedia('(prefers-color-scheme: dark)').matches", 8000);
+  ok(dark, 'the phone’s dark mode reaches the page');
   await sleep(500);
   shot('today-dark');
   adb('shell', 'cmd', 'uimode', 'night', 'no');
