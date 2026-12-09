@@ -56,8 +56,30 @@ async function until(expr, ms = 15000) {
 }
 const resumed = () => /(mResumedActivity|topResumedActivity|ResumedActivity)[^\n]*/.exec(adb('shell', 'dumpsys', 'activity', 'activities'))?.[0] || '';
 const back = async () => { adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); await sleep(900); };
+/* the window that gets key presses and may read the clipboard: a CI emulator sometimes puts a system dialog
+   ("System UI isn't responding") over the app, which would swallow every back press */
+const focused = () => ((/mCurrentFocus=([^\n]*)/.exec(adb('shell', 'dumpsys', 'window')) || [])[1] || '').trim();
+async function inFront(why) {
+  for (let i = 0; i < 10; i++) {
+    const f = focused();
+    if (f.includes(PKG)) return true;
+    console.log(`  (before ${why}: the phone's focus is on ${f || 'nothing'}; closing system dialogs and bringing the app back)`);
+    if (i === 0) shot('not-in-focus');
+    adb('shell', 'am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS');
+    adb('shell', 'am', 'start', '-W', '-n', ACT);
+    await sleep(1500);
+  }
+  return false;
+}
 
 (async () => {
+  /* no crash or "isn't responding" dialogs over the app (crashes and freezes still reach the log, checked at the end) */
+  adb('shell', 'settings', 'put', 'global', 'hide_error_dialogs', '1');
+  adb('shell', 'am', 'broadcast', '-a', 'android.intent.action.CLOSE_SYSTEM_DIALOGS');
+  /* and the screen stays on and unlocked for the whole test */
+  adb('shell', 'svc', 'power', 'stayon', 'true');
+  adb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
+  adb('shell', 'wm', 'dismiss-keyguard');
   console.log(`installing ${APK}`);
   adb('install', '-r', APK);
   adb('logcat', '-c');
@@ -81,8 +103,9 @@ const back = async () => { adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); aw
   ok(upd, 'the page for phones with an old WebView is inside the APK');
 
   /* back, as a new player meets it: the welcome sheet, settings, a game's how-to-play, the game, then away */
-  const where = () => js('JSON.stringify({ view: Shell.view, sheet: Shell.sheetOpen, hash: location.hash })');
+  const where = async () => (await js('JSON.stringify({ view: Shell.view, sheet: Shell.sheetOpen, hash: location.hash })')) + ' focus: ' + focused();
   ok(await until('Shell.sheetOpen', 5000), 'a new player is welcomed with a sheet');
+  ok(await inFront('pressing back'), 'the app has the phone’s focus', focused());
   shot('welcome');
   await back();
   ok(await until('!Shell.sheetOpen && Shell.view === "today"', 3000), 'back closes the welcome sheet', await where());
@@ -108,8 +131,9 @@ const back = async () => { adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); aw
   await sleep(1200);
   ok(await until('Shell.view === "today" && !Shell.sheetOpen', 5000), 'opening it again goes straight back to Today', await where());
 
-  /* copying */
-  const clip = await js("(async () => { await navigator.clipboard.writeText('Turnaround No. 3 test'); return (await window.capacitorExports.registerPlugin('Clipboard').read()).value; })()");
+  /* copying (Android lets only the app in focus read the clipboard back) */
+  await inFront('copying');
+  const clip = await js("(async () => { try { await navigator.clipboard.writeText('Turnaround No. 3 test'); return (await window.capacitorExports.registerPlugin('Clipboard').read()).value; } catch (e) { return 'error: ' + e.message; } })()");
   ok(clip === 'Turnaround No. 3 test', 'copying reaches the phone clipboard', clip);
 
   /* phones stay upright */
