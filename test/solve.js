@@ -1,7 +1,7 @@
-// Solver: plays every plan of every case and checks each day is well designed.
-// usage: node test/solve.js [day=all] [rows=14]
+// Solver: plays every plan of every case, in every week, and checks each day is well designed.
+// usage: node test/solve.js [case id or week (w1, w2) = all] [rows=14]
 const ENGINE = require('../src/case/engine.js');
-const CASES = require('../src/case/cases.js');
+const WEEKS = [require('../src/case/cases.js'), require('../src/case/cases2.js')];
 const [only = 'all', rowsArg = '14'] = process.argv.slice(2);
 const ROWS = +rowsArg;
 const k = v => (v / 1000).toFixed(1).replace(/\.0$/, '');
@@ -9,8 +9,8 @@ const name = p => (p.length ? p.join('+') : 'nothing');
 let fails = 0;
 const check = (ok, msg) => { if (!ok) { fails++; console.log('  FAIL:', msg); } else console.log('  ok:  ', msg); };
 
-for (const K of CASES) {
-  if (only !== 'all' && only !== K.id) continue;
+for (const [w, CASES] of WEEKS.entries()) for (const K of CASES) {
+  if (only !== 'all' && only !== K.id && only !== 'w' + (w + 1)) continue;
   const E = ENGINE.make(K);
   const good = K.diag.find(d => d.pts === 20).id;
   console.log(`\n=== ${K.id.toUpperCase()}  start ${k(K.start)}  limit ${k(K.limit)}  headroom ${k(K.headroom)}  best ${name(E.BEST)}  best profit ${k(E.BEST_PROFIT)}${E.PAR != null ? '  par ' + k(E.PAR) : ''}`);

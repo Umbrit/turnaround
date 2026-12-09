@@ -1,12 +1,10 @@
-// Checks that every case has all the words the screens need, and that every glossary link points at a definition.
+// Checks that every case, in every week, has all the words the screens need, and that every glossary link points at a definition.
 // usage: node test/check.js
 const ENGINE = require('../src/case/engine.js');
-const CASES = require('../src/case/cases.js');
-const WORDS = require('../src/case/words.js');
 const ART = require('../src/case/art.js');
+const WEEKS = [[require('../src/case/cases.js'), require('../src/case/words.js')], [require('../src/case/cases2.js'), require('../src/case/words2.js')]];
 const WJ = '⁠', MINUS = '−' + WJ;
 const gbp = v => (Math.round(v) < 0 ? MINUS : '') + '£' + Math.abs(Math.round(v)).toLocaleString('en-GB');
-const WD = WORDS({ gbp }, CASES);
 let bad = 0;
 const fail = m => { bad++; console.log('  FAIL', m); };
 const strings = [];
@@ -15,11 +13,21 @@ const collect = (v, path) => {
   else if (Array.isArray(v)) v.forEach((x, i) => collect(x, path + '[' + i + ']'));
   else if (v && typeof v === 'object') for (const k of Object.keys(v)) collect(v[k], path + '.' + k);
 };
+/* the game merges every week's shared glossary words */
+const SHARED = Object.assign({}, ...WEEKS.map(([CASES, WORDS]) => WORDS({ gbp }, CASES).terms));
+const seenNames = new Map(), seenArt = new Map();
+for (const [CASES, WORDS] of WEEKS) {
+const WD = WORDS({ gbp }, CASES);
+if (Object.keys(WD.days).length !== CASES.length) fail(`week has ${CASES.length} cases but words for ${Object.keys(WD.days).length}`);
 for (const K of CASES) {
   const E = ENGINE.make(K), W = WD.days[K.id];
+  if (!W) { fail('no words for ' + K.id); continue; }
   console.log('==', K.id, W.company);
-  if (!W) { fail('no words'); continue; }
-  const T = Object.assign({}, WD.terms, W.terms || {});
+  const T = Object.assign({}, SHARED, W.terms || {});
+  for (const [map, v, what] of [[seenNames, W.company, 'company'], [seenNames, W.name, 'short name'], [seenArt, W.art, 'picture']]) {
+    if (map.has(v) && map.get(v) !== K.id) fail(`${what} ${v} is used by ${map.get(v)} too`); else map.set(v, K.id);
+  }
+  if (K.peopleExtra && !W.peopleWho) fail('peopleExtra but no peopleWho');
   if (!ART[W.art]) fail('no art ' + W.art);
   for (const d of K.diag) if (!W.diag[d.id] || W.diag[d.id].length !== 5) fail('diag words ' + d.id);
   for (const id of Object.keys(W.diag)) if (!K.diag.some(d => d.id === id)) fail('extra diag words ' + id);
@@ -43,7 +51,7 @@ for (const K of CASES) {
   for (const p of E.plans()) for (const dg of K.diag) {
     const r = E.run(p, 10000, dg.id), has = id => r.picks.includes(id);
     for (const id of r.picks) { const v = W.verdict(id, r, has); if (!v || !v[1] || !v[2]) fail(`verdict ${id} for ${p.join('+')}`); else strings.push(['verdict ' + id, v[2]]); }
-    if (!r.picks.length) strings.push(['noMoves', W.noMoves(r)]);
+    if (!r.picks.length && !r.survived) strings.push(['noMoves', W.noMoves(r)]);
     for (const [i, cb] of W.cb.entries()) { for (const past of [false, true]) { const t = cb.line(has, past, r); if (typeof t !== 'string') fail('cb line ' + i); else strings.push(['cb line', t]); } }
     for (const ph of ['fc', 'mini', 'sim', 'result']) for (let seen = 0; seen <= W.cb.length; seen++) {
       const mk = W.marks({ ph, seen, has, r, done: true });
@@ -61,8 +69,11 @@ for (const K of CASES) {
     if (/\{\{|\}\}/.test(t.replace(/\{\{[a-z0-9]+\|[^}]*\}\}/g, ''))) fail(`${path}: broken markup in "${t.slice(0, 60)}"`);
     if (/ {2}|\s[.,]/.test(t)) fail(`${path}: spacing "${t.slice(0, 80)}"`);
     if (/[—–]/.test(t) && !/\d–\d/.test(t)) fail(`${path}: dash "${t.slice(0, 80)}"`);
-    if (/undefined|NaN|\[object/.test(t)) fail(`${path}: bad value "${t.slice(0, 80)}"`);
+    if (/undefined|NaN|\[object|month 0\b/.test(t)) fail(`${path}: bad value "${t.slice(0, 80)}"`);
+    if (/'/.test(t.replace(/<[^>]*>/g, ''))) fail(`${path}: straight apostrophe "${t.slice(0, 80)}"`);
+    if (/(^|[\s(])-\d|-£/.test(t)) fail(`${path}: hyphen used as a minus sign "${t.slice(0, 80)}"`);
   }
+}
 }
 console.log(bad ? `${bad} problem(s)` : 'All words check out');
 process.exit(bad ? 1 : 0);

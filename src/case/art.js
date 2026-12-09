@@ -125,6 +125,104 @@ ${hop(192, 110, 16)}<path d="M200 84c8-10 18-8 22-4-6 2-12 6-14 12" fill="${INK}
 <path d="M197 88c2-6 8-8 14-6-1 5-6 9-14 6z" fill="${INK}"/>
 ${t ? tag(30, 30, -10, '£2.00', 82, 32) : ''}`);
 
-  return { bike, van, game, bread, coffee, beer, sauce };
+  /* ---------------- week 2 ---------------- */
+
+  /* Tumbledough Pizza: a big slice and a "hiring" sign. */
+  const pizza = t => svg(`${shadow(112, 100)}
+<path d="M34 54Q95 26 156 60L92 130z" fill="${Y}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+<ellipse cx="76" cy="66" rx="10" ry="8.5" fill="${R}" stroke="${INK}" stroke-width="3"/><ellipse cx="114" cy="72" rx="10" ry="8.5" fill="${R}" stroke="${INK}" stroke-width="3"/><ellipse cx="94" cy="98" rx="8.5" ry="7.5" fill="${R}" stroke="${INK}" stroke-width="3"/>
+<circle cx="73" cy="64" r="2" fill="${W}" opacity=".6"/><circle cx="111" cy="70" r="2" fill="${W}" opacity=".6"/>
+<path d="M26 44Q95 8 164 48l-8 14Q95 30 34 56z" fill="#f2b84b" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+<path d="M52 36q14-6 28-8M110 26q16 3 28 10" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" opacity=".4"/>
+<path d="M190 28v12" stroke="${INK}" stroke-width="2"/><circle cx="190" cy="26" r="3.5" fill="${INK}"/>
+<g transform="translate(190 66) rotate(5)"><path d="M-26-26 0-28 26-26" fill="none" stroke="${INK}" stroke-width="2"/><rect x="-32" y="-24" width="64" height="44" rx="5" fill="${W}" stroke="${INK}" stroke-width="3.5"/><rect x="-32" y="-24" width="64" height="11" rx="5" fill="${B}" stroke="${INK}" stroke-width="3"/><text x="0" y="12" text-anchor="middle" font-size="12.5" font-weight="800" fill="${INK}" style="stroke:none">HIRING</text></g>
+${t ? tag(172, 104, -8, '£1 an hour', 160, 88) : ''}`);
+
+  /* Larkwater Leisure: a pool with a ladder and a lane rope, and a kettlebell. */
+  const pool = t => {
+    let rope = '';
+    for (let i = 0; i < 12; i++) rope += `<ellipse cx="${84 + i * 11.5}" cy="99" rx="5.5" ry="4" fill="${i % 2 ? W : Y}" stroke="${INK}" stroke-width="2"/>`;
+    return svg(`${shadow(126, 104)}
+<rect x="70" y="58" width="152" height="14" rx="4" fill="${W}" stroke="${INK}" stroke-width="4"/>
+<path d="M76 72h140v44a10 10 0 0 1-10 10H86a10 10 0 0 1-10-10z" fill="${B}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+<path d="M90 84c7-5 13-5 20 0s13 5 20 0M150 112c7-5 13-5 20 0s13 5 20 0M96 118c6-4 11-4 17 0" fill="none" stroke="${W}" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+${rope}
+<g fill="none" stroke-linecap="round"><path d="M180 92V44c0-10 14-10 14 0M200 92V44c0-10 14-10 14 0" stroke="${INK}" stroke-width="9"/><path d="M180 92V44c0-10 14-10 14 0M200 92V44c0-10 14-10 14 0" stroke="${W}" stroke-width="4"/><path d="M180 66h20M180 80h20" stroke="${INK}" stroke-width="5"/></g>
+<path d="M30 96c-10-12-8-30 10-32h6c18 2 20 20 10 32" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
+<path d="M18 112c0-15 11-24 25-24s25 9 25 24c0 9-5 15-12 17H30c-7-2-12-8-12-17z" fill="${Y}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+<path d="M28 104c2-6 6-9 11-10" fill="none" stroke="${W}" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+${t ? tag(96, 22, -8, '£40', 118, 58) : ''}`);
+  };
+
+  /* Heelstone Socks: two socks and a cone of yarn. */
+  const socks = t => {
+    const sock = (x, y, a, body, band) => `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-18-50h36v58c0 6 3 9 9 11l22 7c10 3 14 11 11 19-3 8-11 10-19 8l-42-13c-13-4-17-13-17-26z" fill="${body}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M-18-34h36v9h-36zM-18-17h36v9h-36z" fill="${band}" stroke="${INK}" stroke-width="2.6"/><path d="M-11-50v10M-4-50v10M3-50v10M10-50v10" stroke="${INK}" stroke-width="2" opacity=".45"/><path d="M34 37c8 1 14 6 14 13" fill="none" stroke="${INK}" stroke-width="2.4" opacity=".4"/></g>`;
+    return svg(`${shadow(118, 102)}
+${sock(56, 76, -6, Y, B)}${sock(108, 72, 6, B, Y)}
+<path d="M168 128h52l-8-70h-36z" fill="${W}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+<path d="M172 120h44M173 110h42M174 100h40M175 90h38M176 80h36M177 70h34" stroke="${R}" stroke-width="5"/>
+<path d="M176 58h36l-2-10h-32z" fill="${INK}"/>
+<path d="M194 48c0-12 6-18 14-20" fill="none" stroke="${R}" stroke-width="3" stroke-linecap="round"/>
+${t ? tag(150, 22, 10, '£2.10', 172, 46) : ''}`);
+  };
+
+  /* Crispwell: an air fryer giving off heat, and a warning sign. */
+  const fryer = t => svg(`${shadow(122, 100)}
+<path d="M78 34c0-8 6-14 14-14h56c8 0 14 6 14 14l6 86c0 5-4 8-9 8H81c-5 0-9-3-9-8z" fill="${W}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+<rect x="96" y="30" width="48" height="16" rx="4" fill="${INK}"/><rect x="102" y="34" width="22" height="8" rx="2" fill="${R}"/><circle cx="135" cy="38" r="3.5" fill="${Y}"/>
+<path d="M82 66h76l4 52H78z" fill="${B}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+<rect x="104" y="80" width="32" height="10" rx="5" fill="${INK}"/>
+<path d="M88 104h64" stroke="${W}" stroke-width="2.4" opacity=".45" stroke-linecap="round"/>
+<path d="M98 4c-6 5 6 9 0 14M120 2c-6 5 6 9 0 14M142 4c-6 5 6 9 0 14" fill="none" stroke="${R}" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M172 124h56l-28-50z" fill="${Y}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+<path d="M200 92v14" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><circle cx="200" cy="115" r="3.6" fill="${INK}"/>
+${t ? tag(166, 30, 10, 'Batch 7', 160, 46) : ''}`);
+
+  /* Gingerbeck Drinks: a swing-top bottle of ginger beer and sugar cubes. */
+  const pop = t => {
+    const cube = (x, y) => `<g transform="translate(${x} ${y})"><path d="M0 0l14-7 14 7v16l-14 7-14-7z" fill="${W}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M0 0l14 7 14-7M14 7v16" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/></g>`;
+    return svg(`${shadow(120, 100)}
+<path d="M94 30h20v18c0 8 18 14 18 34v40c0 5-4 8-9 8H85c-5 0-9-3-9-8V82c0-20 18-26 18-34z" fill="#f2b84b" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+<path d="M80 74c2-10 8-16 12-18" fill="none" stroke="${W}" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+<circle cx="112" cy="64" r="2.6" fill="${W}" opacity=".8"/><circle cx="104" cy="56" r="1.9" fill="${W}" opacity=".8"/><circle cx="116" cy="118" r="2.2" fill="${W}" opacity=".8"/>
+<rect x="78" y="84" width="52" height="30" rx="4" fill="${W}" stroke="${INK}" stroke-width="3"/>
+<path d="M78 92h52M78 106h52" stroke="${B}" stroke-width="4"/>
+<path d="M95 99c4-4 10-4 14 0s10 4 14 0" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
+<rect x="90" y="22" width="28" height="10" rx="4" fill="${W}" stroke="${INK}" stroke-width="3"/>
+<path d="M90 28c-8 2-10 10-6 18M118 28c8 2 10 10 6 18" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
+${cube(150, 106)}${cube(180, 110)}${cube(165, 86)}
+${t ? tag(160, 34, 8, '24p a litre', 118, 30) : ''}`);
+  };
+
+  /* Paperlark Cards: a greeting card with a lark on it, and an envelope. */
+  const cards = t => svg(`${shadow(122, 102)}
+<path d="M120 24 70 40v86l50-12z" fill="${W}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+<path d="M120 24l58 18v86l-58-14z" fill="${Y}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+<path d="M132 74c8-14 22-18 32-12-6 1-10 4-12 8 6-2 12 0 14 4-8-1-14 2-18 8l-6 10c-4-6-8-12-10-18z" fill="${B}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+<circle cx="158" cy="64" r="1.8" fill="${W}"/><path d="M164 63l6 0-5 3" fill="${INK}"/>
+<path d="M82 60l26-7M82 72l26-7M82 84l18-5" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" opacity=".35"/>
+<g transform="translate(40 108) rotate(-8)"><rect x="-30" y="-20" width="60" height="40" rx="3" fill="${W}" stroke="${INK}" stroke-width="3.5"/><path d="M-30-20 0 4 30-20" fill="none" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><circle cx="0" cy="4" r="6" fill="${R}" stroke="${INK}" stroke-width="2.4"/></g>
+<g transform="translate(206 112) rotate(10)"><rect x="-20" y="-16" width="40" height="32" rx="3" fill="${W}" stroke="${INK}" stroke-width="3"/><path d="M-13-6h26M-13 2h26M-13 10h14" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" opacity=".45"/><rect x="-20" y="-16" width="40" height="7" fill="${R}" stroke="${INK}" stroke-width="2.4"/></g>
+${t ? tag(186, 34, 12, '£120,000', 176, 46) : ''}`);
+
+  /* Sablewood Hotel: a hotel with half its windows dark, and a plane overhead. */
+  const hotel = t => {
+    let win = '';
+    const lit = [1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 1];
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) win += `<rect x="${54 + c * 20}" y="${44 + r * 17}" width="12" height="10" rx="1.5" fill="${lit[r * 5 + c] ? Y : B}" stroke="${INK}" stroke-width="2.4"/>`;
+    return svg(`${shadow(118, 104)}
+<rect x="44" y="34" width="110" height="94" fill="${W}" stroke="${INK}" stroke-width="4"/>
+<rect x="38" y="28" width="122" height="10" rx="3" fill="${INK}"/>
+<g transform="translate(99 16)"><rect x="-26" y="-11" width="52" height="20" rx="4" fill="${R}" stroke="${INK}" stroke-width="3"/><text x="0" y="4" text-anchor="middle" font-size="11.5" font-weight="800" fill="${W}" style="stroke:none">HOTEL</text></g>
+<path d="M90 28v-8M108 28v-8" stroke="${INK}" stroke-width="2.4"/>
+${win}
+<rect x="86" y="112" width="26" height="16" fill="${B}" stroke="${INK}" stroke-width="3"/>
+<path d="M80 112h38l-4-8H84z" fill="${Y}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+<g transform="translate(196 40) rotate(-12)"><path d="M-30 0c0-5 4-8 10-8h40c8 0 14 4 14 8s-6 8-14 8h-40c-6 0-10-3-10-8z" fill="${W}" stroke="${INK}" stroke-width="3.5"/><path d="M-6-6 6-26h8L8-6zM-6 6 6 24h8L8 6z" fill="${B}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M-28-4-34-18h8L-18-6z" fill="${B}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M16-3h8" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></g>
+<path d="M164 128c0-10 6-16 14-16s14 6 14 16M196 128c0-8 5-12 11-12s11 4 11 12" fill="#7cc46a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+${t ? tag(170, 70, 8, '£60', 190, 52) : ''}`);
+  };
+
+  return { bike, van, game, bread, coffee, beer, sauce, pizza, pool, socks, fryer, pop, cards, hotel };
 })();
 if (typeof module !== 'undefined') module.exports = ART;

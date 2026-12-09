@@ -68,7 +68,7 @@ const css = [
 /* ---------- JS ---------- */
 const mod = (name, files, names) => `const ${name} = (() => {\n${files.map(lib).join('\n')}\nreturn { ${names.join(', ')} };\n})();`;
 const js = [
-  mod('CASEMOD', ['case/engine.js', 'case/cases.js', 'case/words.js', 'case/art.js'], ['ENGINE', 'CASES', 'WORDS', 'ART']),
+  mod('CASEMOD', ['case/engine.js', 'case/cases.js', 'case/cases2.js', 'case/words.js', 'case/words2.js', 'case/art.js'], ['ENGINE', 'CASES', 'CASES2', 'WORDS', 'WORDS2', 'ART']),
   mod('JGMOD', ['jargon/words.js', 'jargon/engine.js'], ['ENGINE', 'GLOSSARY', 'DAILY']),
   ...['order.js', 'shock/data.js', 'brk/data.js', 'gap/calc.js', 'gap/data.js', 'mix/data.js', 'rank/data.js', 'staff/data.js', 'path/data.js'].filter(has).map(lib),
   R('core.js'),

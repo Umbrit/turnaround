@@ -29,7 +29,7 @@ Every company and person in Turnaround is made up.
 
 ## The game
 
-One page that holds the whole daily game: a Today screen, The Daily Case (a week of 7 cases), the four launch
+One page that holds the whole daily game: a Today screen, The Daily Case (two weeks of 7 cases that take turns), the four launch
 extras (Jargon, Shockwave, Breakpoint, Cash Gap) and four more daily games with 28 days each (The Mix, Pecking
 Order, Staffroom, Shortcut).
 `node build.js` inlines everything into `dist/index.html`; `scripts/build-web.js` then wraps that page into the website and the Android app.
@@ -43,7 +43,7 @@ Order, Staffroom, Shortcut).
 | `src/hub.js` | The Today screen: date, week strip, case card, extras, More games. |
 | `src/extras.js` | `XG`: the parts every quick game shares (how-to sheet, result block, share squares, practice flag), and the stats sheet and streak for the four more games. |
 | `src/order.js` | `ORDER(n, seed)`: a fixed shuffle from a text seed, so an option's position never gives the answer away. |
-| `src/case/` | The Daily Case: `engine.js` (the six-month sim and scoring), `cases.js` (numbers), `words.js` (all text), `art.js` (pictures), `game.js` (screens). |
+| `src/case/` | The Daily Case: `engine.js` (the six-month sim and scoring), `cases.js` and `cases2.js` (numbers for weeks 1 and 2), `words.js` and `words2.js` (all their text), `art.js` (pictures), `game.js` (screens, and which week a day plays). |
 | `src/jargon/` | Jargon: 287-term glossary and 28 daily puzzles (`words.js`), matching and reveals (`engine.js`), screens (`game.js`). |
 | `src/shock/`, `src/brk/` | Shockwave and Breakpoint: `data.js` (7 days each) and `game.js`. |
 | `src/gap/` | Cash Gap: `calc.js` (the forecast maths, solver and hints), `data.js` (7 forecasts), `game.js`. |
@@ -54,24 +54,42 @@ Each content file ends with `if (typeof module !== 'undefined') module.exports =
 
 ## Tests
 
-- `node test/solve.js`, `node test/check.js`, `node test/art.js`: the case week (best lines score 100, text, pictures).
+- `node test/solve.js [id|w1|w2]`, `node test/check.js`, `node test/art.js`: both case weeks (each best line scores 100 and is the only one that does, doing nothing fails, curveballs bite, stakes rescue but cap at 50; text style and glossary links; pictures).
 - `node test/jargon-validate.js`: the Jargon word bank.
 - `node test/extras-validate.js`: content of the extras and the four more games: 28 days each at the weekday levels, text lengths, unique firm and people names (Daily Case companies included), every Cash Gap blank solvable, numbers narrow enough for a 360px phone; in The Mix one fit, one close and one miss per P, with the fit spread across positions; in Pecking Order every figure exact at the precision shown, no ties or near-ties, at most one firm starting in its right place and the top firm starting somewhere new each day; in Staffroom four ideas per first question (always with the answer), words that never name it and the best move spread across positions; in Shortcut one critical path that isn't a straight row, no second path within two days of it, every lesson's day counts right, and no arrow running through a task box.
 - `node test/day.js [WxH]`: a whole day in headless Chrome: welcome, all five games won, Fund +£10,000, streak 1, day share text, reload, test mode.
 - `node test/fit.js [sizes] [games]`: every screen of every game (all nine) at 7 sizes; nothing may spill, and only the case's move list (and its desktop brief board) may scroll. `DARK=1` adds dark mode. The short scripts in `test/play/` play each quick game (a miss or two, then a win, or a loss where that screen is taller); Shortcut's also checks every task name fits its box.
+- `node test/weeks.js [sizes] [days] [parts]`: both weeks of cases. The rotation and the test build's Next week and Today pill; the Today screen for all 14 days at every size (nothing may scroll on phones); every case played to 100 at every size, each screen checked for fit, Fund +£10,000; and every possible plan of every case, with its result and detailed review checked for broken text and the one-screen result for each kind of ending. `JOBS=n` plays n at once, `DARK=1` adds dark mode.
 - `node test/fit-days.js [sizes] [games] [days]`: all 28 days of the four more games, played through at 360x640 and 390x844, then again as practice and (The Mix) as a loss: every day's own words must fit every screen.
 
 UI tests need Playwright (`/opt/node22/lib/node_modules/playwright`) and Chrome.
 
 ## Rules worth knowing
 
-- Day 0 is Monday 7 December 2026. Each day's games come from `i % 7` (the newer games from `i % length`).
+- Day 0 is Monday 7 December 2026. Each day's games come from `i % 7` (the newer games from `i % length`). The Daily Case
+  plays week `floor(i / 7) % 2`: week 1, then week 2, then week 1 again. Results are saved by day number, so a repeat week starts fresh.
 - Test mode (on by default in this build): tap any day of the week and it plays as today, counting towards the Fund and streak.
+  On today, a Next week pill opens the same day a week on (the other week of cases); while testing another day, Today goes back.
   Off: future days lock, past days are practice.
 - Only the Daily Case moves the Fund. Extras count towards the day ("Day done") and the day's share text. The four
   more games are optional: they don't count towards Day done, but each keeps its own stats and streak (games played on
   their own day only), and a finished one adds its line to the day's share text.
 - Cash Gap uses four months, not six, so the table fits a phone without scrolling; negatives are shown in brackets, like exam papers.
+
+## The Daily Case: two weeks
+
+Each case has 8 moves (pick up to 2) and one curveball, with a clue to it in the brief; Sunday's big case has 10 moves
+(pick 3) and two curveballs. Difficulty rises through the week. The right diagnosis sits in a different place each day.
+
+| Day | Level | Week 1 | Week 2 |
+| --- | --- | --- | --- |
+| Mon | Gentle | Fernhollow Cycles: cash flow timing. Best: Factoring | Tumbledough Pizza: labour turnover, staff leave for £1 an hour more. Best: Pay rise |
+| Tue | Steady | Gullrock Creamery: a new van paid for in the quietest months. Best: Lease the van + Christmas vouchers | Larkwater Leisure: competition from a £16 budget gym. Best: Swim school + Raise class prices |
+| Wed | Tricky | Boxfort Games: too much stock. Best: Smaller print runs + Clear old stock | Heelstone Socks: spare capacity, and a supermarket order below full cost. Best: Take the order + Yarn bulk deal |
+| Thu | Tricky | Crustworthy Bakery: a loss on every contract sandwich. Best: Raise the price + Oven instalments | Crispwell: 6,000 air fryers that can overheat. Best: Recall batch 7 + Claim from Thermion |
+| Fri | Hard | Kestrel Coffee Roasters: exchange rates. Best: Lock in the rate + Raise prices | Gingerbeck Drinks: a sugar tax, which starts early. Best: Delay the lorry + New recipes |
+| Sat | Hardest | Stonecrop Brewery: long-term things paid for with the overdraft. Best: Five-year loan + Sell the canning line | Paperlark Cards: £120,000 owed by one customer, which goes into administration. Best: Cash with order + Credit insurance |
+| Sun | Big case | Hotfoot Sauce Co.: overtrading. Best: Lease the machine + Factoring + Fixed chilli price | Sablewood Hotel: empty rooms, housekeepers leaving and a customer that collapses. Best: Crew contract + Pay rise + Payment up front |
 
 ## The four more games (under More games)
 

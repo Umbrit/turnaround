@@ -1,7 +1,8 @@
-/* Turnaround: The Daily Case inside the app. A week of seven cases (Monday to Sunday) that repeats; day 0 is Monday 7 December 2026.
+/* Turnaround: The Daily Case inside the app. Weeks of seven cases (Monday to Sunday) take turns: week 1, week 2, week 1 again, and so on.
+   Day 0 is Monday 7 December 2026.
    Steps: brief (swipeable cards on phones), diagnose, moves, stake, six months, result. Results and half-made plans are saved by day. */
 const CaseGame = (() => {
-const { ENGINE, CASES, WORDS, ART } = CASEMOD;
+const { ENGINE, CASES, CASES2, WORDS, WORDS2, ART } = CASEMOD;
 const FUND = ENGINE.FUND;
 let app = null;
 const RM = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -13,15 +14,20 @@ const NUM = U.NUM;
 const andList = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]);
 const LET = 'ABCDEFGHIJKL';
 
-/* ---------- the week ---------- */
-const WD = WORDS({ gbp }, CASES);
-const DAYS = CASES.map((K, i) => ({ i, id: K.id, K, E: ENGINE.make(K), W: WD.days[K.id] }));
-const dayOf = i => DAYS[((i % 7) + 7) % 7];
+/* ---------- the weeks ---------- */
+const WEEKS = [[CASES, WORDS], [CASES2, WORDS2]].map(([cases, words], w) => {
+  const wd = words({ gbp }, cases);
+  return { w, terms: wd.terms, days: cases.map((K, d) => ({ w, d, id: K.id, K, E: ENGINE.make(K), W: wd.days[K.id] })) };
+});
+const SHARED = Object.assign({}, ...WEEKS.map(x => x.terms));   /* glossary words any day can use */
+const mod = (a, n) => ((a % n) + n) % n;
+const weekOf = i => WEEKS[mod(Math.floor(i / 7), WEEKS.length)];
+const dayOf = i => weekOf(i).days[mod(i, 7)];
 let CUR = -1;          /* the day index being played */
-let DY = DAYS[0];
+let DY = WEEKS[0].days[0];
 let FC = DY.E.forecast();
 const goodDiag = () => DY.K.diag.find(d => d.pts === 20).id;
-const TERMS = () => Object.assign({}, WD.terms, DY.W.terms || {});
+const TERMS = () => Object.assign({}, SHARED, DY.W.terms || {});
 const letter = id => LET[DY.E.MOVES.findIndex(m => m.id === id)];
 const hasR = r => id => !!r && r.picks.includes(id);
 const lastM = r => r.breach || 6;
@@ -621,6 +627,9 @@ function notes(r) {
     if (W.profitTail) profit += txt(W.profitTail(r, E));
   }
   const hits = r.picks.filter(people).map(id => `${txt(W.moves[id].who || 'some stakeholders')} (${MINUS}${people(id)})`);
+  /* goodwill a case takes away for what the plan leaves undone, like a dangerous product left in people's homes */
+  const extra = r.hits - r.picks.reduce((a, id) => a + people(id), 0);
+  if (extra > 0) hits.push(`${txt(W.peopleWho || 'some stakeholders')} (${MINUS}${extra})`);
   const ppl = hits.length ? `You lost goodwill with ${andList(hits)}.` : `You kept every ${term('stakeholders', 'stakeholder')} on side: ${txt(W.everyone)}.`;
   return { cash, profit, people: ppl, judge: txt(W.judge[r.diag] || '') };
 }
@@ -726,7 +735,7 @@ function reviewHTML() {
     <section class="card r-moves"><h2>What you did</h2><ul class="verdicts">
       <li><span class="mini-l q">?</span><div><h3>${txt(dv[0])} <span class="tag ${dv[2]}">${esc(dv[3])}</span></h3><p>${rich(dv[4])}</p></div></li>
       ${r.picks.length ? r.picks.map(id => { const v = W.verdict(id, r, has); return `<li><span class="mini-l">${letter(id)}</span><div><h3>${txt(W.moves[id].t)} <span class="tag ${v[0]}">${esc(v[1])}</span></h3><p>${rich(v[2])}</p></div></li>`; }).join('')
-    : `<li><span class="mini-l">${MINUS}</span><div><h3>No moves <span class="tag bad">Did nothing</span></h3><p>${rich(W.noMoves(r))}</p></div></li>`}
+    : `<li><span class="mini-l">${MINUS}</span><div><h3>No moves <span class="tag bad">Did nothing</span></h3><p>${rich(r.survived ? `With no moves, ${W.name} only survived because of your stake: on its own, the balance would have gone past the limit in month ${r.ownBreach}.` : W.noMoves(r))}</p></div></li>`}
     </ul></section>
     <section class="card r-clue"><h2>${W.notes.length > 1 ? 'The clues in the brief' : 'The clue in the brief'}</h2><div class="clue-notes">${notesHTML()}</div><p>${rich(W.clue)}</p></section>
     <section class="card r-lesson"><h2>${esc(W.lesson[0])}</h2>${W.lesson[1].map(p => `<p>${rich(p)}</p>`).join('')}</section>
@@ -924,7 +933,7 @@ function status(i) {
 }
 function card(i) {
   const d = dayOf(i), W = d.W, c = Store.peek(i, 'case'), dr = Store.peek(i, 'cdraft'), lock = Shell.locked(i), past = i < Shell.today();
-  const k = `${i === Shell.today() ? 'Today' : W.day}’s case · ${W.level}`;
+  const k = `${i === Shell.today() ? 'Today' : W.day}’s case`; /* the level is on the line under the date */
   let body;
   if (lock) body = `<p class="cc-note">${ic('lock', 16)} Opens on ${W.day}. Turn on “Test build: open any day” in Settings to play it now.</p>`;
   else if (c) {
@@ -944,6 +953,8 @@ return {
   id: 'case', name: 'The Daily Case', mount, unmount, act, key, onSetting, status, card, replay,
   level: i => dayOf(i).W.level, company: i => dayOf(i).W.company,
   reset: () => { CUR = -1; },
-  /* for tests */ _days: DAYS
+  /* for tests: the seven days of the week that day i is in, and day i itself */
+  get _days() { return weekOf(Shell.sel).days; },
+  _day: i => dayOf(i), _weeks: WEEKS
 };
 })();

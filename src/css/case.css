@@ -239,8 +239,12 @@ body.fit .cs>.actions{position:static;margin-bottom:0;flex:none}
  .planline .mini-l{width:26px;height:26px;font-size:14px;border-radius:7px}
  .planline .pl-d{margin-right:6px}
  .planline .pl-lock{margin-left:auto;color:var(--mute);display:inline-flex}
+ /* one line, always: a long diagnosis gives way before the move letters do */
+ .planline{flex-wrap:nowrap}
+ .planline .pl-k{flex:none;white-space:nowrap}
+ .planline .pl-d{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
-@media(max-width:399px){.planline .pl-lock{display:none}}
+@media(max-width:399px){.planline .pl-lock{display:none}.planline .pl-k{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
 @media(max-width:719px){
  .stakecard{padding:14px 14px 15px}
  .stakebig{font-size:52px;margin:6px 0 10px}
@@ -285,6 +289,8 @@ body.fit .cs>.actions{position:static;margin-bottom:0;flex:none}
 /* ---------- the six months ---------- */
 .simgrid{display:grid;gap:18px}
 @media(min-width:900px){.simgrid{grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start}}
+/* wide screens: a long month (the big Sunday cases) scrolls inside its card, so the screen itself never needs to */
+@media(min-width:900px){body.fit .simgrid{flex:0 1 auto;min-height:0;grid-template-rows:minmax(0,1fr)}body.fit .mcard{max-height:100%;overflow-y:auto}}
 .simfig{--h:clamp(240px,42vh,380px)}
 .ledgerow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}
 .ledgerow div{border:2px solid var(--rule);border-radius:10px;padding:5px 2px;text-align:center;transition:background .2s,border-color .2s}
@@ -302,7 +308,7 @@ body.fit .cs>.actions{position:static;margin-bottom:0;flex:none}
 .mcard .mh b.bad{color:var(--red)}
 .ledger{list-style:none;margin:0;padding:0}
 .ledger li{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-bottom:1px solid var(--rule);font-size:15px}
-.ledger li b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.ledger li b{flex:none;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ledger li .neg{color:var(--red)}
 .ledger li.tot{border-bottom:0;border-top:var(--bw) solid var(--line);margin-top:2px;font-weight:700}
 .simctl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;flex-wrap:wrap;min-height:30px}
