@@ -17,5 +17,5 @@ module.exports = async (p, snap) => {
     const smallW = (() => { const r2 = document.createRange(); r2.selectNodeContents(sm); const w = r2.getBoundingClientRect().width; return w > b.clientWidth - 2; })();
     return [b.dataset.id, Math.round(n.getBoundingClientRect().height / lh), n.scrollWidth > n.clientWidth + 1, b.scrollHeight > b.clientHeight + 1, smallW, hit];
   }).filter(([, lines, wide, tall, sw, hit]) => lines > 2 || wide || tall || sw || hit));
-  console.log(bad.length ? 'OVER shortcut boxes ' + JSON.stringify(bad) : 'ok   shortcut boxes');
+  if (bad.length) p.errors.push('task names that don’t fit their boxes: ' + JSON.stringify(bad));
 };

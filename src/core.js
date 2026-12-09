@@ -119,7 +119,7 @@ const Shell = (() => {
   const FUND_START = 100000;
   const TITLES = [[0, 'Sole trader'], [115000, 'Partner'], [140000, 'Director'], [175000, 'Managing director'], [250000, 'Chair of a PLC']];
   const ORDER = ['case', 'jargon', 'shock', 'brk', 'gap'];
-  const MORE = ['mix', 'rank', 'staff', 'path']; /* preview games: optional, and not needed for a finished day */
+  const MORE = ['mix', 'rank', 'staff', 'path']; /* the newer games: optional and not needed for a finished day, each with its own stats and streak */
   const HASH = { today: '', case: 'case', jargon: 'jargon', shock: 'shockwave', brk: 'breakpoint', gap: 'cash-gap', mix: 'the-mix', rank: 'pecking-order', staff: 'staffroom', path: 'shortcut' };
   const VIEW_OF = Object.fromEntries(Object.entries(HASH).map(([k, v]) => [v, k]));
   const G = {}; /* the games, by id */
@@ -407,6 +407,8 @@ const Shell = (() => {
     get sel() { return S.sel; }, get real() { return S.real; }, get view() { return S.view; }, get sheetOpen() { return !!S.sheet; },
     G, ORDER, MORE, FUND_START,
     /* for web/platform.js: settings(f) adds f() to the settings sheet, act(name, f) handles data-act="name", where(text) words the save note */
-    extend: { settings: f => { EXT.settings.push(f); }, act: (a, f) => { EXT.acts[a] = f; }, where: t => { EXT.where = t; } }
+    extend: { settings: f => { EXT.settings.push(f); }, act: (a, f) => { EXT.acts[a] = f; }, where: t => { EXT.where = t; } },
+    /* where saved games live, worded for a sentence: "in this browser" on the website, "in this app" on Android */
+    saved: () => EXT.where
   };
 })();

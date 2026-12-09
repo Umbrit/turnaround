@@ -43,3 +43,5 @@
 @media(max-width:399px){.st-say{font-size:17px;padding:10px 13px}.st-o{padding:7px 10px}.st-o b{font-size:15px}}
 @media(max-height:760px){.st-say{font-size:16.5px;padding:10px 13px}.st-av{width:38px;height:38px;font-size:18px}.st-who b{font-size:16.5px}.st-o{min-height:46px}.st-ask{font-size:16px}.st-why{padding:6px 10px;font-size:14px}}
 @media(max-height:680px){.st-k{display:none}.st-say{font-size:15.5px;line-height:1.3;padding:8px 12px}.st-o{min-height:42px;padding:5px 10px}.st-o small{font-size:12.5px}.st-o b{font-size:14.5px}.st-why{font-size:13.5px;line-height:1.35}.st-card{gap:8px}.st-who small{font-size:13px}}
+/* @unscoped: the app bar is outside the view. On the narrowest phones the number pill makes way, so the name fits */
+@media(max-width:369px){body[data-view=staff] .ttl-pill{display:none}}

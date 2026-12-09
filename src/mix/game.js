@@ -1,21 +1,27 @@
-/* Turnaround: The Mix (starting version). A launch brief and a target customer: pick one option for each of the 4 Ps.
-   Four tries; after each, every P says fit, close or miss, like a code-breaking game. Fits lock in. */
+/* Turnaround: The Mix. A launch brief and a target customer: pick one option for each of the 4 Ps.
+   Two tries; after the first, every P says fit, close or miss, and fits lock in. Each P has one fit, one close
+   and one miss, so the second try is a real choice between the two left. */
 const MixGame = (() => {
 const { esc, ic } = U;
+const TRIES = 2;
 const G = {
-  id: 'mix', name: 'The Mix', go: 'See the launch', preview: true,
+  id: 'mix', name: 'The Mix', short: 'Mix', go: 'See the launch', noun: 'launch',
   intro: 'A new product is about to launch. Set its marketing mix, the 4 Ps, so it suits the target customer.',
   rules: [
     ['mix', 'Pick one option for each P: <b>product</b>, <b>price</b>, <b>place</b> and <b>promotion</b>.'],
     ['check', 'Check your mix. Each P shows <b>fit</b> (yellow), <b>close</b> (orange) or <b>miss</b> (grey).'],
-    ['target', 'Fits lock in. Find the whole mix in <b>four tries</b>.'],
-    ['help', 'At the end, tap any P to see why each option works or doesn’t.']
-  ]
+    ['target', 'Fits lock in. Find the whole mix in <b>two tries</b>.'],
+    ['help', 'At the end, tap any P to see why each option works or doesn’t.'],
+    ['flame', 'A new launch every day: gentle on Monday, hardest on Saturday.']
+  ],
+  out: r => (r.st === 'play' ? null : { win: r.st === 'won', b: r.st === 'won' ? r.t.length - 1 : TRIES }),
+  bars: [['1'], ['2'], ['✕', 'Not solved']],
+  barsTitle: 'Tries to solve',
+  streakRule: 'Your streak counts days in a row solved.'
 };
 const P_NAME = { product: 'Product', price: 'Price', place: 'Place', promotion: 'Promotion' };
 const V = { fit: 'y', part: 'o', miss: 'w' };
 const VWORD = { fit: 'Fit', part: 'Close', miss: 'Miss' };
-const TRIES = 4;
 let app = null, DAY = 0, P = MIX[0];
 const pz = i => MIX[((i % MIX.length) + MIX.length) % MIX.length];
 const rec = () => Store.peek(DAY, 'mix') || { t: [], cur: [-1, -1, -1, -1], st: 'play' };
@@ -60,11 +66,11 @@ function render(o = {}) {
   const last = r.t[r.t.length - 1];
   const tally = last ? ['fit', 'part', 'miss'].map(v => [v, last.filter((k, j) => verdict(j, k) === v).length]).filter(x => x[1]).map(([v, n]) => `${n} ${VWORD[v].toLowerCase()}`).join(', ') : '';
   const bar = done
-    ? XG.result(G, DAY, { stamp: r.st === 'won' ? (r.t.length === 1 ? 'First try!' : `Got it in ${r.t.length}`) : 'Not this time', bad: r.st !== 'won', fresh: o.fresh, marks: last ? rowMarks(last) : [], marksLabel: tally, line: r.st === 'won' ? 'Every P suits the target customer.' : 'The right mix is in yellow. Tap a P to see why.', reviewDesc: 'Why each option fits or misses, and the lesson behind this launch.' })
+    ? XG.result(G, DAY, { stamp: r.st === 'won' ? (r.t.length === 1 ? 'First try!' : `Got it in ${r.t.length}`) : 'Not this time', bad: r.st !== 'won', fresh: o.fresh, marks: last ? rowMarks(last) : [], marksLabel: tally, line: r.st === 'won' ? 'Every P suits the customer. Tap one to see why.' : 'The right mix is above. Tap a P to see why.', reviewDesc: 'Why each option fits or misses, and the lesson behind this launch.' })
     : `<div class="xg-play"><span class="xg-count">${XG.sqHTML([...r.t.map(() => 'w'), ...Array(left).fill('e')].slice(0, TRIES))}<small>${left} ${left === 1 ? 'try' : 'tries'} left</small></span><button type="button" class="btn" data-act="mxcheck" id="mxcheck"${set < 4 ? ' disabled' : ''}>Check ${ic('check', 20)}</button></div>`;
   app.innerHTML = `<div class="xg xg-mix${done ? ' done' : ''}">
     <section class="mx-brief" aria-label="The launch">
-      <div class="mx-top"><div><p class="mx-k"><span class="xg-pv">Preview</span>New launch</p><h1 tabindex="-1">${esc(P.name)}</h1><p class="mx-what">${esc(P.what)}</p></div><span class="xlvl" role="img" aria-label="Level ${P.lvl} of 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= P.lvl ? 'f' : ''}"></i>`).join('')}</span></div>
+      <div class="mx-top"><div><p class="mx-k">${XG.practice('mix', DAY) ? '<span class="xg-pr">Practice</span>' : ''}New launch</p><h1 tabindex="-1">${esc(P.name)}</h1><p class="mx-what">${esc(P.what)}</p></div>${XG.lvl(P.lvl)}</div>
       <p class="mx-tg"><b>Target customer:</b> ${esc(P.target)}</p>
     </section>
     ${r.t.length && !done ? `<p class="mx-fb" id="mxfb">Try ${r.t.length}: ${tally}.</p>` : ''}
@@ -104,13 +110,15 @@ function why(j, from) {
     <ul class="mx-why">${ord(j).map(k => [...opts[k], k]).map(([label, v, reason, k]) => `<li class="w-${v}"><b><i aria-hidden="true">${v === 'fit' ? ic('check', 14) : v === 'part' ? '~' : ic('x', 13)}</i>${esc(label)}</b><span><em>${VWORD[v]}${k === mine ? ', your pick' : ''}.</em> ${esc(reason)}</span></li>`).join('')}</ul>
     <button class="btn" type="button" data-act="close" data-first>Got it</button></div>`, { from, name: 'mxwhy' });
 }
-const shareLines = r => [...r.t.map(t => XG.sqText(rowMarks(t))), `${r.st === 'won' ? r.t.length : 'X'}/${TRIES} · Marketing mix`];
+/* share: a row per try, a square per P (fit, close or miss), then the score and the launch */
+const shareLines = r => [...r.t.map(t => XG.sqText(rowMarks(t))), `${r.st === 'won' ? r.t.length : 'X'}/${TRIES} · ${P.name}, level ${P.lvl}`];
 function act(a, t) {
   if (a === 'mxpick') pick(+t.dataset.j, +t.dataset.k);
   else if (a === 'mxcheck') check();
   else if (a === 'mxwhy') why(+t.dataset.j, t);
   else if (a === 'xcopy') Shell.copyText(XG.shareText(G, DAY, shareLines(rec())), t, 'Your Mix result');
   else if (a === 'xhelp') XG.help(G, t);
+  else if (a === 'xstats') XG.statsSheet(G, t);
 }
 function key(e) {
   if (e.key === 'Enter' && rec().st === 'play' && !(document.activeElement && document.activeElement.closest('button'))) { e.preventDefault(); check(); }
@@ -126,9 +134,13 @@ function unmount() { document.body.classList.remove('fit'); app = null; }
 function onSetting(k) { if ((k === 'review' || k === 'test') && app) { XG.head(G, DAY); render(); if (k === 'review' && Store.set.review) XG.toReview(); } }
 function status(i) {
   const r = Store.peek(i, 'mix');
-  if (r && r.st !== 'play') return { state: 'done', done: true, good: r.st === 'won', line: r.st === 'won' ? `Solved in ${r.t.length}` : 'Not this time', say: r.st === 'won' ? `solved in ${r.t.length}` : 'not solved' };
+  if (r && r.st !== 'play') {
+    /* the day's share line: the first try's squares, one per P, and the score */
+    const p = pz(i), sq = r.t[0].map((k, j) => V[p.ps[j][1][k][1]]);
+    return { state: 'done', done: true, good: r.st === 'won', line: r.st === 'won' ? `Solved in ${r.t.length}` : 'Not this time', say: r.st === 'won' ? `solved in ${r.t.length}` : 'not solved', share: `The Mix ${XG.sqText(sq)} ${r.st === 'won' ? r.t.length : 'X'}/${TRIES}${r.a ? ' (practice)' : ''}` };
+  }
   if (r && r.t && r.t.length) { const left = TRIES - r.t.length; return { state: 'play', done: false, line: `${left} ${left === 1 ? 'try' : 'tries'} left`, say: `${left} tries left` }; }
   return { state: 'new', done: false, line: 'Marketing mix', say: 'marketing mix, not played' };
 }
-return { id: 'mix', name: 'The Mix', icon: U.ic('mix', 22), preview: true, blurb: 'Set the 4 Ps for a new product launch.', mount, unmount, act, key, onSetting, status, _data: MIX };
+return { id: 'mix', name: 'The Mix', icon: U.ic('mix', 22), blurb: 'Set the 4 Ps for a new product launch.', mount, unmount, act, key, onSetting, status, _data: MIX };
 })();

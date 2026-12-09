@@ -8,8 +8,8 @@
 .pk-list{display:grid;gap:4px}
 .pk-h,.pk-r{display:grid;grid-template-columns:28px minmax(0,1fr) 60px 64px;align-items:center;gap:8px}
 .done .pk-h,.done .pk-r{grid-template-columns:28px minmax(0,1fr) auto}
-.pk-h{padding:0 12px 0 10px;font-size:11.5px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;line-height:1.15}
-.pk-h span:nth-child(n+3){text-align:right}
+.pk-h{padding:0 12px 0 10px;font-size:12.5px;font-weight:700;color:var(--mute);line-height:1.15}
+.pk-h span:nth-child(n+3){text-align:right;hyphens:manual}
 .pk-ol{list-style:none;margin:0;padding:0;display:grid;gap:7px}
 .pk-r{width:100%;min-height:56px;padding:6px 12px 6px 10px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .12s,box-shadow .12s;box-shadow:2px 2px 0 var(--line)}
 .pk-r:active:not(:disabled){transform:translate(1px,1px)}
@@ -27,10 +27,22 @@
 .pk-r.bad{background:var(--red-pale);border-color:var(--red)}
 .pk-r:disabled{cursor:default}
 .pk-work{margin:0 0 8px;padding-left:20px;display:grid;gap:4px;font-size:15.5px}
-@media(max-width:399px){.pk-h,.pk-r{grid-template-columns:24px minmax(0,1fr) 52px 56px;gap:6px}.done .pk-h,.done .pk-r{grid-template-columns:24px minmax(0,1fr) auto}.pk-r{padding:5px 9px 5px 8px}.pk-pos{width:23px;height:23px;font-size:13px}.pk-n,.pk-v{font-size:13.5px}.pk-f b{font-size:14.5px}.pk-h{padding:0 9px 0 8px;font-size:10.5px}}
+/* three columns of figures (acid test, break-even, operating margin): narrower columns, smaller figures */
+.c3 .pk-h,.c3 .pk-r{grid-template-columns:26px minmax(0,1fr) 54px 54px 58px;gap:6px}
+.c3 .pk-n{font-size:14px}
+.c3.done .pk-h,.c3.done .pk-r{grid-template-columns:28px minmax(0,1fr) auto}
+.pk-fx{text-wrap:balance}
+@media(max-width:399px){.pk-h,.pk-r{grid-template-columns:24px minmax(0,1fr) 52px 56px;gap:6px}.done .pk-h,.done .pk-r{grid-template-columns:24px minmax(0,1fr) auto}.pk-r{padding:5px 9px 5px 8px}.pk-pos{width:23px;height:23px;font-size:13px}.pk-n,.pk-v{font-size:13.5px}.pk-f b{font-size:14.5px}.pk-h{padding:0 9px 0 8px;font-size:11px}
+ .c3 .pk-h,.c3 .pk-r{grid-template-columns:22px minmax(0,1fr) 46px 46px 50px;gap:5px}.c3 .pk-n{font-size:12.5px}.c3 .pk-pos{width:21px;height:21px;font-size:12px}.c3 .pk-f b{font-size:14px}.c3.done .pk-h,.c3.done .pk-r{grid-template-columns:24px minmax(0,1fr) auto}}
 @media(max-height:760px){.pk-m{padding:9px 12px 10px}.pk-m h1{font-size:22px}.pk-r{min-height:52px}.pk-ol{gap:6px}}
 @media(max-height:680px){.pk-k{display:none}.pk-mt .xlvl{display:none}.pk-m h1{margin-top:0;font-size:20px}.pk-fx{font-size:14px}.pk-r{min-height:48px;padding-top:4px;padding-bottom:4px}.pk-f small{display:none}.pk-hint{font-size:13.5px}}
 .done .pk-f small{display:none}
 .done .pk-hint{display:none}
 .done .pk-r{min-height:46px}
 .done .pk-ol{gap:6px}
+/* three columns leave less room for names: let a long one take two lines */
+.c3:not(.done) .pk-f b{white-space:normal;overflow:visible;line-height:1.15}
+@media(max-height:700px){.done .pk-r{min-height:42px;padding-top:3px;padding-bottom:3px}.done .pk-ol{gap:5px}.done .pk-m{padding-bottom:9px}}
+@media(max-height:680px){.done .pk-fx{font-size:13px}}
+/* @unscoped: the app bar is outside the view. "Pecking Order" is long, so on narrow phones its number pill makes way */
+@media(max-width:429px){body[data-view=rank] .ttl-pill{display:none}}
