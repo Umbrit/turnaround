@@ -136,7 +136,11 @@ const back = async () => { adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); aw
   ok(!crash.length && !anr.length, 'no crash or freeze in the log', [...crash, ...anr].slice(0, 5));
   const mine = new RegExp('\\(\\s*' + pid + '\\):');
   const jsErr = log.filter(l => /^E\/Capacitor\/Console/.test(l) || (pid && mine.test(l) && /Uncaught /.test(l)));
-  ok(!jsErr.length, 'no page errors in the log', jsErr.slice(0, 5));
+  /* the update check asks the live website; before the site is up (or with no network) the WebView logs that as an
+     error, which the app shrugs off. test/live.js checks the real thing after each release. */
+  const away = jsErr.filter(l => l.includes('version.json'));
+  if (away.length) console.log(`  note: the update check couldn't reach the website (${away.length}x), so it will try again later`);
+  ok(jsErr.length === away.length, 'no page errors in the log', jsErr.filter(l => !away.includes(l)).slice(0, 5));
   if (ws) ws.close();
   console.log(fails ? `${fails} Android check(s) failed` : 'Android smoke test passed');
   process.exit(fails ? 1 : 0);
