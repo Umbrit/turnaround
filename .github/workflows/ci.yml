@@ -94,7 +94,8 @@ jobs:
   android:
     name: Android test build
     needs: build
-    if: ${{ inputs.android != false }}
+    # runs unless the Release workflow calls this with android: false (inputs are empty on other events)
+    if: ${{ format('{0}', inputs.android) != 'false' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
