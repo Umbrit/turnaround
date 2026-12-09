@@ -32,7 +32,7 @@ let ws = null, seq = 0;
 const waiting = new Map();
 async function connect() {
   for (let i = 0; i < 60; i++) {
-    const pid = adb('shell', 'pidof', PKG).trim();
+    const pid = tryAdb('shell', 'pidof', PKG).trim();
     const sock = pid && adb('shell', 'cat', '/proc/net/unix').split('\n').map(l => (l.match(/@(webview_devtools_remote_\d+)/) || [])[1]).find(s => s === 'webview_devtools_remote_' + pid);
     if (sock) {
       adb('forward', 'tcp:9333', 'localabstract:' + sock);

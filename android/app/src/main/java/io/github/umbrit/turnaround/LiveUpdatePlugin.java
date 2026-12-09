@@ -217,6 +217,18 @@ public class LiveUpdatePlugin extends Plugin {
             if (rel.equals("index.html")) hasIndex = true;
         }
         if (!hasIndex) throw new Exception("no index.html in the update");
+        /* Capacitor's own helper files live next to the page inside the APK: bring them along */
+        for (String name : new String[] {"cordova.js", "cordova_plugins.js"}) {
+            File to = new File(tmp, name);
+            if (to.exists()) continue;
+            try (InputStream in = c.getAssets().open("public/" + name); OutputStream out = new FileOutputStream(to)) {
+                byte[] buf = new byte[16 * 1024];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            } catch (java.io.IOException e) {
+                /* this APK has none */
+            }
+        }
         File fin = new File(root, "b" + build);
         deleteTree(fin);
         if (!tmp.renameTo(fin)) throw new Exception("could not keep the update");
