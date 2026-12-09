@@ -18,6 +18,12 @@ on:
 permissions:
   contents: read
 
+# A new push to a pull request stops the checks still running for its previous commit.
+# (The Release workflow's call gets a group of its own and is never stopped.)
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     name: Build and check content
@@ -125,7 +131,9 @@ jobs:
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
           "$BT/aapt2" dump badging "$APK" | grep -E "^(package|sdkVersion|targetSdkVersion|application-label:|launchable-activity|uses-permission)"
-          unzip -l "$APK" | grep -E "assets/public/(index.html|fonts/rubik-latin-wght-normal.woff2)$"
+          unzip -l "$APK" | grep -E "assets/public/(index.html|update-webview.html|fonts/rubik-latin-wght-normal.woff2)$"
+          # phones with a WebView too old for the game get the update page instead of a blank screen
+          unzip -p "$APK" assets/capacitor.config.json | node -e "const c = JSON.parse(require('fs').readFileSync(0, 'utf8')); console.log('minWebViewVersion', c.android.minWebViewVersion, 'errorPath', c.server.errorPath); if (!(c.android.minWebViewVersion >= 88 && c.server.errorPath === 'update-webview.html')) process.exit(1)"
           unzip -p "$APK" assets/public/index.html > /tmp/app-page.html
           grep -q "window.TURNAROUND_BUILD" /tmp/app-page.html
           grep -q "capacitorExports" /tmp/app-page.html

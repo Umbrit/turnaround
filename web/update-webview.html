@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One update first · Turnaround</title>
+<!-- The Android app shows this instead of the game when the phone's Android System WebView is older than
+     android.minWebViewVersion in capacitor.config.json. Old WebViews read it, so: plain CSS, no script. -->
+<style>
+@font-face{font-family:Rubik;src:url(fonts/rubik-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap}
+html{background:#ffd84d}
+body{margin:0;min-height:100vh;display:-webkit-box;display:flex;-webkit-box-align:center;align-items:center;-webkit-box-pack:center;justify-content:center;background:#ffd84d;color:#111;font:17px/1.5 Rubik,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px;box-sizing:border-box}
+.card{max-width:420px;background:#fff;border:3px solid #111;border-radius:18px;box-shadow:6px 6px 0 #111;padding:28px 24px}
+h1{font-size:28px;line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}
+p{margin:0 0 18px}
+.btn{display:block;text-align:center;padding:12px 20px;border:3px solid #111;border-radius:999px;background:#2448ff;color:#fff;font-weight:700;text-decoration:none;box-shadow:3px 3px 0 #111}
+.small{font-size:15px;color:#333;margin:20px 0 0}
+.small a{color:#2448ff;font-weight:700}
+@media (max-height:640px){body{padding:16px;font-size:16px}.card{padding:22px 20px}h1{font-size:25px;margin-bottom:10px}p{margin-bottom:14px}.small{margin-top:14px;font-size:14px}}
+</style>
+</head>
+<body>
+<main class="card">
+<h1>Your phone needs one update first.</h1>
+<p>Turnaround runs on Android System WebView, and the version on this phone is too old to play it. Update it, then open Turnaround again. Your games are kept.</p>
+<a class="btn" href="https://play.google.com/store/apps/details?id=com.google.android.webview">Update it on Google Play</a>
+<p class="small">No Play Store on this phone? You can play in your browser instead at <a href="__SITE__">__SITE_TEXT__</a>.</p>
+</main>
+</body>
+</html>

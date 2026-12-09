@@ -25,8 +25,14 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const vr = await fetch(site + 'version.json', { headers: { Origin: 'https://localhost' } });
   ok(vr.headers.get('access-control-allow-origin') === '*', 'the Android app may read version.json (CORS)', vr.headers.get('access-control-allow-origin'));
 
-  const page = await fetch(site);
-  const html = await page.text();
+  /* the page itself, past the CDN's copy (Pages caches for up to 10 minutes) */
+  let page = null, html = '';
+  for (let i = 0; i < 12; i++) {
+    page = await fetch(site + '?t=' + Date.now(), { cache: 'no-store' });
+    html = await page.text();
+    if (page.ok && (!want || html.includes(`"version":"${want}"`))) break;
+    await sleep(10000);
+  }
   ok(page.ok && html.includes('window.TURNAROUND_BUILD') && (!want || html.includes(`"version":"${want}"`)), 'the page is this build');
   ok(!html.includes('fonts.googleapis.com'), 'the page uses the bundled font');
   for (const [f, type] of [['manifest.webmanifest', 'application/manifest+json'], ['sw.js', 'javascript'], ['icons/icon-512.png', 'image/png'], ['og.png', 'image/png'], ['fonts/rubik-latin-wght-normal.woff2', 'font/woff2']]) {
@@ -36,7 +42,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const nf = await fetch(site + 'no-such-page-' + Date.now());
   ok(nf.status === 404 && (await nf.text()).includes('gone under'), 'missing pages get the 404 page');
   if (v && v.apk) {
-    const r = await fetch(site + v.apk, { method: 'HEAD' });
+    const r = await fetch(site + v.apk + '?t=' + Date.now(), { method: 'HEAD' });
     const size = +r.headers.get('content-length');
     ok(r.ok && size > 1e6, `the APK is there (${(size / 1048576).toFixed(1)} MB)`, [r.status, r.headers.get('content-type')]);
   }
