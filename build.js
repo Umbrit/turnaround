@@ -70,7 +70,7 @@ const mod = (name, files, names) => `const ${name} = (() => {\n${files.map(lib).
 const js = [
   mod('CASEMOD', ['case/engine.js', 'case/cases.js', 'case/cases2.js', 'case/words.js', 'case/words2.js', 'case/art.js'], ['ENGINE', 'CASES', 'CASES2', 'WORDS', 'WORDS2', 'ART']),
   mod('JGMOD', ['jargon/words.js', 'jargon/engine.js'], ['ENGINE', 'GLOSSARY', 'DAILY']),
-  ...['order.js', 'shock/data.js', 'brk/data.js', 'gap/calc.js', 'gap/data.js', 'mix/data.js', 'rank/data.js', 'staff/data.js', 'path/data.js'].filter(has).map(lib),
+  ...['order.js', 'excl.js', 'shock/data.js', 'brk/data.js', 'gap/calc.js', 'gap/data.js', 'mix/data.js', 'rank/data.js', 'staff/data.js', 'path/data.js'].filter(has).map(lib),
   R('core.js'),
   R('hub.js'),
   has('extras.js') ? R('extras.js') : '',

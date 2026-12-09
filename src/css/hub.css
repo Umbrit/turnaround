@@ -83,10 +83,9 @@
 .ex-more{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 12px 0 9px;border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;box-shadow:var(--sh-s);white-space:nowrap}
 .ex-more:active{transform:translate(2px,2px);box-shadow:none}
 /* the button sits in the header row without making it taller */
-.ex-h .ex-more{margin:-6px 0}
 .ex-wide{display:none}
 /* phones: the More games button takes the place of the subtitle; wide screens list the new games under the extras */
-@media(max-width:859px){.ex-h .ex-sub{display:none}}
+@media(max-width:859px){.ex-h{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0}}
 @media(min-width:860px){.ex-more{display:none}.ex-wide{display:block;margin-top:18px}}
 .xgrid.more{grid-template-columns:1fr;margin:0 0 14px}
 .xt.long{min-height:64px}
@@ -131,3 +130,37 @@
 .ladder li.past{border-color:var(--line)}
 .ladder li.on{background:var(--y);color:#111;border-color:#111;font-weight:700}
 .ladder li.on b{color:#4f4a33}
+
+/* the exclusive slot: this month's special game, set apart with a blue frame and a badge on its top edge */
+.excl{margin:12px 0 0}
+.excl-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 7px}
+.excl-h .ex-more{min-height:30px;font-size:13.5px}
+.xt.xx{border-color:var(--blue);box-shadow:3px 3px 0 var(--blue);padding-right:12px;min-height:64px}
+.xt.xx:hover{box-shadow:4px 4px 0 var(--blue)}
+.xt.xx:active{box-shadow:none}
+.xx-b{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 9px 0 6px;border-radius:999px;background:var(--blue);color:var(--on-blue);font-size:12px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;line-height:1}
+.xx-b svg{fill:currentColor}
+.xx .xt-t{flex:1 1 auto}
+.xx-r{flex:none;display:flex;flex-direction:column;align-items:flex-end;text-align:right;line-height:1.25;gap:1px}
+.xx-r b{font-size:14px;font-weight:800;white-space:nowrap}
+.xx-r span{font-size:12.5px;font-weight:500;color:var(--mute);white-space:nowrap}
+.xt.xx.done .xx-r span{color:var(--ink)}
+@media(max-height:700px) and (max-width:859px){.excl{margin-top:12px}.xt.xx{min-height:56px}}
+@media(max-width:359px){.xx-r span{display:none}}
+
+/* short phones: the date takes one line, and the case hook gives up lines before anything scrolls */
+.hub-date .ds{display:none}
+@media(max-height:700px) and (max-width:859px){
+ .hub-date .dl{display:none}.hub-date .ds{display:inline}
+ .hub-date h1{font-size:clamp(25px,6.4vw,32px)}
+ .wd{padding-top:4px;padding-bottom:4px}
+ .excl{margin-top:10px}.excl-h{margin-bottom:5px}.excl-h .ex-more{min-height:28px}
+}
+.cc.tighter .cc-hook{-webkit-line-clamp:1}
+@media(max-height:660px) and (max-width:859px){
+ .hub{gap:8px;padding-bottom:8px}
+ .xgrid{gap:8px}
+ .xt{min-height:52px;padding:6px 8px}
+ .xt.xx{min-height:52px}
+ .excl{margin-top:8px}.excl-h{margin-bottom:4px}.excl-h .ex-more{min-height:26px}
+}

@@ -79,6 +79,8 @@ jobs:
             run: node test/weeks.js "" "" rotate,today,plans
           - part: both weeks of cases, played at every size
             run: node test/weeks.js "" "" play
+          - part: exclusive slot (every game, phones and desktop)
+            run: node test/exclusive.js
           - part: website and app page
             run: node test/web.js
     steps:
