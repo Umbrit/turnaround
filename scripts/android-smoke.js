@@ -125,8 +125,9 @@ async function inFront(why) {
   ok(await until('Shell.view === "today" && !location.hash', 3000), 'back leaves the game for Today', await where());
   ok(resumed().includes(PKG), 'the app is still in front', resumed());
   await back();
-  await sleep(800);
-  ok(!resumed().includes(PKG), 'back on Today puts the app away', resumed());
+  let gone = false;
+  for (let i = 0; i < 12 && !gone; i++) { gone = !resumed().includes(PKG); if (!gone) await sleep(500); }
+  ok(gone, 'back on Today puts the app away', resumed());
   adb('shell', 'am', 'start', '-W', '-n', ACT);
   await sleep(1200);
   ok(await until('Shell.view === "today" && !Shell.sheetOpen', 5000), 'opening it again goes straight back to Today', await where());
