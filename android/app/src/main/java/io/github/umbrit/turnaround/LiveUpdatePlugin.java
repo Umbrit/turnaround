@@ -221,10 +221,10 @@ public class LiveUpdatePlugin extends Plugin {
         for (String name : new String[] {"cordova.js", "cordova_plugins.js"}) {
             File to = new File(tmp, name);
             if (to.exists()) continue;
-            try (InputStream in = c.getAssets().open("public/" + name); OutputStream out = new FileOutputStream(to)) {
+            try (InputStream in = c.getAssets().open("public/" + name); OutputStream o2 = new FileOutputStream(to)) {
                 byte[] buf = new byte[16 * 1024];
                 int n;
-                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                while ((n = in.read(buf)) > 0) o2.write(buf, 0, n);
             } catch (java.io.IOException e) {
                 /* this APK has none */
             }
