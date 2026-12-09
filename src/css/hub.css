@@ -62,7 +62,8 @@
 .cc-note{margin:0;font-size:14px;font-weight:600;color:#4f4a33}
 .cc .pill{background:#fffbe6;border-color:#111;color:#111;font-size:13px;padding:2px 9px}
 /* once the case is played, the result matters more than the picture */
-@media(max-width:859px){.cc.fin .cc-art{display:none}.cc.fin .cc-mini{display:block}}
+@media(max-width:859px){.cc.fin .cc-art,.cc.nopic .cc-art{display:none}.cc.fin .cc-mini,.cc.nopic .cc-mini{display:block}}
+.cc.tight .cc-hook{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 @media(max-height:779px) and (max-width:859px){
  .cc-art{display:none}
  .cc-mini{display:block}

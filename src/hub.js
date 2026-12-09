@@ -18,7 +18,8 @@ const Hub = (() => {
       if (i === t && i !== real) bits.push('the day you’re testing');
       out.push(`<li><button type="button" class="wd${on ? ' on' : ''}${i === real ? ' real' : ''}${lock ? ' lock' : ''}" data-act="sel" data-i="${i}" aria-pressed="${on}" ${lock ? 'disabled' : ''} aria-label="${esc(bits.join(', '))}"><span class="wd-n">${U.DAYS[d.getDay()].slice(0, 3)}</span><b>${d.getDate()}</b>${st}</button></li>`);
     }
-    return `<nav class="week" aria-label="This week"><ol>${out.join('')}</ol></nav>`;
+    const label = mon === real - (real % 7) ? 'This week' : `The week of ${U.longDate(U.dateOf(mon))}`;
+    return `<nav class="week" aria-label="${esc(label)}"><ol>${out.join('')}</ol></nav>`;
   }
 
   function tile(id, i, long) {
@@ -33,9 +34,14 @@ const Hub = (() => {
     const all = Shell.ORDER.every(id => Shell.G[id].status(i).done);
     const str = Shell.streak(), past = i < t;
     const sub = [`No. ${i + 1}`, CaseGame.level(i)], testing = t !== real;
+    /* test build: one pill, either back to today or on to the same day next week (the weeks of cases take turns) */
+    const wk = x => Math.floor(x / 7), dayName = U.DAYS[d.getDay()];
+    const pill = !Shell.test() ? ''
+      : testing || wk(i) !== wk(real) ? `<button type="button" class="testpill" data-act="sel" data-i="${real}" aria-label="You’re testing ${esc(dayName)}. Back to today, ${esc(U.longDate(U.dateOf(real)))}">${ic('clock', 15)}Today</button>`
+        : `<button type="button" class="testpill" data-act="sel" data-i="${i + 7}" aria-label="Test build: try next week, ${esc(U.longDate(U.dateOf(i + 7)))}">${ic('cal', 15)}Next week</button>`;
     el.innerHTML = `<div class="hub">
     <div class="hub-top">
-      <div class="hub-date"><h1 tabindex="-1">${U.DAYS[d.getDay()]} <span class="nw">${d.getDate()} ${U.MONTHS[d.getMonth()]}</span></h1><p class="hub-sub"><span>${sub.map(esc).join(' · ')}${past ? ' · <b>Catch-up</b>' : ''}</span>${testing ? `<button type="button" class="testpill" data-act="sel" data-i="${real}" aria-label="You’re testing ${esc(U.DAYS[d.getDay()])}. Back to today, ${esc(U.longDate(U.dateOf(real)))}">${ic('clock', 15)}Back to today</button>` : ''}</p></div>
+      <div class="hub-date"><h1 tabindex="-1">${U.DAYS[d.getDay()]} <span class="nw">${d.getDate()} ${U.MONTHS[d.getMonth()]}</span></h1><p class="hub-sub"><span>${sub.map(esc).join(' · ')}${past ? ' · <b>Catch-up</b>' : ''}</span>${pill}</p></div>
       ${all ? `<div class="hub-fin"><span class="stamp in hub-done">${ic('check', 18)}Day done</span>${i === real ? `<span class="hub-cd">Next day in <b data-cd>${U.clock()}</b></span>` : ''}</div>` : `<button type="button" class="streak" data-act="fundsheet" aria-label="Streak: ${str} ${str === 1 ? 'day' : 'days'}">${ic('flame', 22)}<b>${str}</b></button>`}
     </div>
     ${weekStrip(i)}
@@ -49,7 +55,31 @@ const Hub = (() => {
       </section>
     </div>
     </div>`;
+    fitArt();
   }
+
+  /* phones: if the Today screen comes out taller than the screen (a long date, name or hook), the case picture gives
+     up height first, then the small picture takes its place, then the hook keeps to two lines. So nothing scrolls. */
+  const PHONE = matchMedia('(max-width: 859px)');
+  const over = () => document.documentElement.scrollHeight - innerHeight;
+  function fitArt() {
+    const card = document.querySelector('.hub .cc'), art = card && card.querySelector('.cc-art');
+    if (!art) return;
+    art.style.height = '';
+    card.classList.remove('nopic', 'tight');
+    if (!PHONE.matches || over() <= 0) return;
+    if (getComputedStyle(art).display !== 'none') {
+      const h = Math.floor(art.getBoundingClientRect().height - over());
+      if (h >= 90) { art.style.height = `${h}px`; return; }
+      card.classList.add('nopic');
+      if (over() <= 0) return;
+    }
+    card.classList.add('tight');
+  }
+  let fitQ = 0;
+  const refit = () => { cancelAnimationFrame(fitQ); fitQ = requestAnimationFrame(() => { if (Shell.view === 'today') fitArt(); }); };
+  addEventListener('resize', refit);
+  if (document.fonts) { document.fonts.ready.then(refit); document.fonts.addEventListener('loadingdone', refit); }
 
   /* the newer games: optional, outside the day, each with its own stats and streak */
   const more = () => Shell.MORE.filter(id => Shell.G[id]);

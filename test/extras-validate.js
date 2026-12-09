@@ -30,7 +30,7 @@ const firmName = (where, n) => {
   firsts.set(f, n);
 };
 /* the Daily Case companies come first, so no extra reuses one of their names */
-for (const m of fs.readFileSync(path.join(__dirname, '../src/case/words.js'), 'utf8').matchAll(/company: '([^']+)'/g)) firmName('the Daily Case', m[1]);
+for (const f of ['words.js', 'words2.js']) for (const m of fs.readFileSync(path.join(__dirname, '../src/case', f), 'utf8').matchAll(/company: '([^']+)'/g)) firmName('the Daily Case', m[1]);
 
 /* ---------- Shockwave ---------- */
 if (SHOCK.length !== 7) err(`Shockwave has ${SHOCK.length} days, expected 7`);
