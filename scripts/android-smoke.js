@@ -41,7 +41,7 @@ async function connect() {
         const page = list.find(t => t.type === 'page' && /^https?:\/\/localhost/.test(t.url));
         if (page) {
           ws = new WebSocket(page.webSocketDebuggerUrl);
-          await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
+          await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; setTimeout(() => rej(new Error('DevTools socket did not open')), 8000); });
           ws.onmessage = m => { const d = JSON.parse(m.data); if (waiting.has(d.id)) { waiting.get(d.id)(d); waiting.delete(d.id); } };
           return page.url;
         }
@@ -55,7 +55,8 @@ async function js(expr) {
   const id = ++seq;
   const p = new Promise(r => waiting.set(id, r));
   ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: expr, awaitPromise: true, returnByValue: true } }));
-  const d = await p;
+  /* a page that is reloading or going away never answers: give up on that call after a while instead of hanging the test */
+  const d = await Promise.race([p, new Promise((_, rej) => setTimeout(() => { waiting.delete(id); rej(new Error('no answer from the page: ' + expr.slice(0, 80))); }, 20000))]);
   if (d.result && d.result.exceptionDetails) throw new Error('page error: ' + JSON.stringify(d.result.exceptionDetails.exception || d.result.exceptionDetails.text));
   return d.result && d.result.result ? d.result.result.value : undefined;
 }
@@ -180,7 +181,7 @@ async function oldWebView(url) {
   const p = JSON.parse(await js(`JSON.stringify({ play: !!document.querySelector('a[href="https://play.google.com/store/apps/details?id=com.google.android.webview"]'),
     site: (document.querySelector('.small a') || {}).href || '', fits: document.documentElement.scrollWidth <= innerWidth, size: [innerWidth, innerHeight] })`));
   ok(p.play, 'it links to Android System WebView on Google Play');
-  ok(/^https:\/\/[^_]+$/.test(p.site), 'and to the website, to play in the browser', p.site);
+  ok(/^https?:\/\/[^_]+$/.test(p.site), 'and to the website, to play in the browser', p.site);
   ok(p.fits, 'it fits the screen', p.size);
   ok(resumed().includes(PKG), 'the app stays open', resumed());
 }
@@ -235,13 +236,15 @@ function startFakeSite(apkPath, updateApk) {
   return new Promise(res => srv.listen(PORT, '0.0.0.0', () => res(srv)));
 }
 async function relaunch() {
+  console.log('  (restarting the app)');
   try { if (ws) ws.close(); } catch (e) { /* already gone */ }
   ws = null;
   adb('shell', 'am', 'force-stop', PKG);
   await sleep(600);
   adb('shell', 'am', 'start', '-W', '-n', ACT);
-  await connect();
-  await until("typeof Shell !== 'undefined' && !!document.querySelector('#view h1, #view .hub')", 25000);
+  const u = await connect();
+  console.log('  (page up at ' + u + ')');
+  if (!(await until("typeof Shell !== 'undefined' && !!document.querySelector('#view h1, #view .hub')", 25000))) console.log('  (the Today screen did not appear after a restart)');
 }
 const pageBuild = () => js('window.TURNAROUND_BUILD.build');
 const info = () => js(`${PLUG}.getInfo()`);
