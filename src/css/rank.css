@@ -1,0 +1,36 @@
+/* Pecking Order: the measure on a card, then a ranked list of firms that swap places. Scoped to .v-rank by build.js. */
+.pk-m{background:var(--card);border:var(--bw) solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:11px 14px 12px}
+.pk-mt{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pk-k{margin:0;font-size:12.5px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center}
+.pk-m h1{font-size:24px;margin:4px 0 2px;line-height:1.1;letter-spacing:-.02em}
+.pk-fx{margin:0;font-size:15px;font-weight:600;color:var(--ink);background:var(--y-pale);display:inline-block;padding:1px 8px;border-radius:6px}
+.pk-hint{margin:0;font-size:14.5px;font-weight:600;color:var(--mute);text-align:center}
+.pk-list{display:grid;gap:4px}
+.pk-h,.pk-r{display:grid;grid-template-columns:28px minmax(0,1fr) 60px 64px;align-items:center;gap:8px}
+.done .pk-h,.done .pk-r{grid-template-columns:28px minmax(0,1fr) auto}
+.pk-h{padding:0 12px 0 10px;font-size:11.5px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em;line-height:1.15}
+.pk-h span:nth-child(n+3){text-align:right}
+.pk-ol{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.pk-r{width:100%;min-height:56px;padding:6px 12px 6px 10px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;transition:transform .12s,box-shadow .12s;box-shadow:2px 2px 0 var(--line)}
+.pk-r:active:not(:disabled){transform:translate(1px,1px)}
+.pk-pos{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--soft)}
+.pk-f{display:flex;flex-direction:column;min-width:0}
+.pk-f b{font-size:15.5px;line-height:1.2;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-f small{font-size:13px;color:var(--mute);line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-n{text-align:right;font-weight:600;font-size:15px;white-space:nowrap}
+.pk-v{text-align:right;font-weight:800;font-size:17px;white-space:nowrap;padding-left:6px}
+.pk-r.sel{border-color:var(--blue);border-width:2.5px;box-shadow:4px 4px 0 var(--blue);transform:translate(-2px,-2px);background:var(--y-pale)}
+.pk-r.sel .pk-pos{background:var(--blue);color:var(--on-blue);border-color:var(--blue)}
+.pk-r.lk{background:var(--y);color:#111;border-color:#111;cursor:default}
+.pk-r.lk .pk-f small{color:#4f4a33}
+.pk-r.lk .pk-pos{background:#111;color:var(--y);border-color:#111}
+.pk-r.bad{background:var(--red-pale);border-color:var(--red)}
+.pk-r:disabled{cursor:default}
+.pk-work{margin:0 0 8px;padding-left:20px;display:grid;gap:4px;font-size:15.5px}
+@media(max-width:399px){.pk-h,.pk-r{grid-template-columns:24px minmax(0,1fr) 52px 56px;gap:6px}.done .pk-h,.done .pk-r{grid-template-columns:24px minmax(0,1fr) auto}.pk-r{padding:5px 9px 5px 8px}.pk-pos{width:23px;height:23px;font-size:13px}.pk-n,.pk-v{font-size:13.5px}.pk-f b{font-size:14.5px}.pk-h{padding:0 9px 0 8px;font-size:10.5px}}
+@media(max-height:760px){.pk-m{padding:9px 12px 10px}.pk-m h1{font-size:22px}.pk-r{min-height:52px}.pk-ol{gap:6px}}
+@media(max-height:680px){.pk-k{display:none}.pk-mt .xlvl{display:none}.pk-m h1{margin-top:0;font-size:20px}.pk-fx{font-size:14px}.pk-r{min-height:48px;padding-top:4px;padding-bottom:4px}.pk-f small{display:none}.pk-hint{font-size:13.5px}}
+.done .pk-f small{display:none}
+.done .pk-hint{display:none}
+.done .pk-r{min-height:46px}
+.done .pk-ol{gap:6px}

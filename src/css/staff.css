@@ -1,0 +1,45 @@
+/* Staffroom: a person and their words on a speech bubble, then a question with big option buttons. Scoped to .v-staff by build.js. */
+.st-k{margin:0;font-size:12.5px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center}
+.st-k .xlvl{margin-left:auto}
+.st-card{display:grid;gap:10px}
+.st-who{display:flex;align-items:center;gap:10px;min-width:0}
+.st-who>span:last-child{display:flex;flex-direction:column;min-width:0}
+.st-who b{font-size:18px;line-height:1.15}
+.st-who small{font-size:13.5px;color:var(--mute);line-height:1.3}
+.st-av{flex:none;width:44px;height:44px;border-radius:50%;background:var(--c);color:#fff;border:var(--bw) solid var(--line);display:grid;place-items:center;font-weight:800;font-size:20px;box-shadow:2px 2px 0 var(--line)}
+.st-who.sm .st-av{width:34px;height:34px;font-size:16px}
+.st-who.sm b{font-size:16px}
+/* the speech bubble: a sticky note with a tail pointing up at the speaker */
+.st-say{position:relative;margin:4px 0 0;padding:12px 15px;background:var(--y);color:#111;border:var(--bw) solid #111;border-radius:14px;font-size:18px;font-weight:600;line-height:1.35;box-shadow:var(--sh)}
+.st-say::before{content:'';position:absolute;left:16px;top:-11px;width:16px;height:16px;background:var(--y);border-left:var(--bw) solid #111;border-top:var(--bw) solid #111;transform:rotate(45deg)}
+.st-say.in{font-size:16px;margin:12px 0 14px}
+.st-q{display:grid;gap:8px}
+.st-ask{margin:0;font-size:17px;font-weight:700;line-height:1.3}
+.st-n{display:inline-block;margin-right:7px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--blue);vertical-align:1px}
+.st-os{display:grid;gap:7px}
+.st-os.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.st-o{position:relative;min-height:50px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:center;box-shadow:2px 2px 0 var(--line);transition:transform .08s}
+.st-o:active:not(:disabled){transform:translate(2px,2px);box-shadow:none}
+.st-o b{font-size:15.5px;line-height:1.25;font-weight:700}
+.st-o small{font-size:13px;color:var(--mute);line-height:1.25}
+.st-o:disabled{cursor:default}
+.st-o.right{background:var(--y);color:#111;border-color:#111}
+.st-o.right small{color:#4f4a33}
+.st-o.wrong{background:var(--red-pale);border-color:var(--red)}
+.st-o.dim{opacity:.45;box-shadow:none}
+.st-m{position:absolute;top:-8px;right:-7px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--bg);background:#111;color:var(--y)}
+.st-o.wrong .st-m{background:var(--red);color:#fff}
+.st-why{margin:2px 0 0;font-size:14.5px;line-height:1.4;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--y-pale)}
+.st-why.bad{background:var(--red-pale);border-color:var(--red)}
+.st-sum{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.st-row{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 10px;padding:9px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:2px 2px 0 var(--line)}
+.st-row .st-who{grid-column:1}
+.st-row .st-ps{grid-column:1}
+.st-go{grid-column:2;grid-row:1/span 2;color:var(--blue);display:grid;place-items:center}
+.done .st-who small{display:none}
+.st-ps{display:flex;flex-wrap:wrap;gap:6px}
+.st-p{display:inline-flex;align-items:center;gap:4px;padding:2px 9px 2px 6px;border-radius:999px;border:2px solid #111;background:var(--y);color:#111;font-size:13.5px;font-weight:700}
+.st-p.bad{background:var(--red-pale);color:var(--ink);border-color:var(--red)}
+@media(max-width:399px){.st-say{font-size:17px;padding:10px 13px}.st-o{padding:7px 10px}.st-o b{font-size:15px}}
+@media(max-height:760px){.st-say{font-size:16.5px;padding:10px 13px}.st-av{width:38px;height:38px;font-size:18px}.st-who b{font-size:16.5px}.st-o{min-height:46px}.st-ask{font-size:16px}.st-why{padding:6px 10px;font-size:14px}}
+@media(max-height:680px){.st-k{display:none}.st-say{font-size:15.5px;line-height:1.3;padding:8px 12px}.st-o{min-height:42px;padding:5px 10px}.st-o small{font-size:12.5px}.st-o b{font-size:14.5px}.st-why{font-size:13.5px;line-height:1.35}.st-card{gap:8px}.st-who small{font-size:13px}}

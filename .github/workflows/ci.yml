@@ -1,0 +1,124 @@
+# Checks for every pull request (and every branch push): build everything, check the content, play every game
+# in headless Chrome, check the website and the app page, and build a test APK.
+# The Release workflow runs these same checks before it publishes anything.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      android:
+        description: Also build the test APK
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and check content
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Build the game, the website and the app page
+        run: npm run build
+      - name: Check the content (cases, Jargon, extras)
+        run: npm run test:content
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web
+          path: |
+            dist/
+            site/
+            www/
+          include-hidden-files: true
+          retention-days: 7
+
+  ui:
+    name: Play-through (${{ matrix.part }})
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # Each part is one command. New UI test scripts go here (see CONTRIBUTING.md).
+        include:
+          - part: day and pictures
+            run: node test/art.js && node test/day.js
+          - part: small phones
+            run: node test/fit.js 360x640,375x667,390x664
+          - part: big phones
+            run: node test/fit.js 390x844,412x915
+          - part: tablet and desktop
+            run: node test/fit.js 768x1024,1280x800
+          - part: website and app page
+            run: node test/web.js
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: web
+      - name: Put Playwright where the UI tests look for it, and check Chrome
+        run: |
+          sudo mkdir -p /opt/node22/lib/node_modules
+          sudo ln -sfn "$GITHUB_WORKSPACE/node_modules/playwright" /opt/node22/lib/node_modules/playwright
+          google-chrome --version
+          mkdir -p /tmp/shots
+      - name: Run
+        run: ${{ matrix.run }}
+      - name: Keep screenshots of anything that didn't fit
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: shots-${{ strategy.job-index }}
+          path: /tmp/shots/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  android:
+    name: Android test build
+    needs: build
+    if: ${{ inputs.android != false }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: web
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Copy the app page into the Android project
+        run: npx cap sync android
+      - name: Build the test APK (installs beside the real app as Turnaround Dev)
+        working-directory: android
+        run: ./gradlew assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v7
+        with:
+          name: turnaround-dev-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 14

@@ -1,0 +1,49 @@
+/* Shortcut: the project on a card, then a network diagram of task boxes joined by arrows, then the running total.
+   Boxes sit on a grid of columns and rows given by the data (--c, --r), spread to fill the diagram's real size,
+   and are centred on that point so the arrows (drawn by game.js from offsetLeft/offsetTop) meet their edges.
+   Scoped to .v-path by build.js. */
+.ph-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;background:var(--card);border:var(--bw) solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:11px 14px 12px}
+.ph-top>div{min-width:0}
+.ph-k{margin:0 0 4px;font-size:12.5px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;display:flex;align-items:center}
+.ph-top h1{font-size:24px;margin:0;line-height:1.08;letter-spacing:-.02em}
+.ph-what{margin:3px 0 0;font-size:14.5px;color:var(--mute);line-height:1.3}
+.ph-q{margin:0;font-size:15px;font-weight:600;line-height:1.35;text-align:center}
+.ph-q b{font-weight:800}
+/* the diagram: it takes the space that is left, within limits */
+.ph-fig{--w:68px;--h:54px;--px:4px;--py:11px;position:relative;flex:1 1 250px;min-height:196px;max-height:330px}
+.ph-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.ph-e{fill:none;stroke:var(--ink);stroke-width:2}
+.ph-e.c{stroke-width:3.5}
+.ph-e.m{stroke:var(--mute);stroke-width:1.6;stroke-dasharray:4 3}
+.ph-svg marker path{fill:var(--ink)}
+.ph-svg #ph-ahm path{fill:var(--mute)}
+.ph-t{position:absolute;z-index:1;left:calc(var(--px) + var(--w) / 2 + (100% - var(--w) - 2 * var(--px)) * var(--c) / (var(--cols) - 1));top:calc(var(--py) + var(--h) / 2 + (100% - var(--h) - 2 * var(--py)) * var(--r) / (var(--rows) - 1));translate:-50% -50%;width:var(--w);height:var(--h);padding:5px 3px 3px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;text-align:center;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:2px 2px 0 var(--line);transition:transform .08s,box-shadow .08s}
+.ph-t:active:not(:disabled){transform:translate(2px,2px);box-shadow:none}
+.ph-t b{display:block;width:100%;font-size:12px;font-weight:700;line-height:1.15;overflow-wrap:normal;hyphens:none}
+.ph-t small{display:block;font-size:11px;font-weight:600;line-height:1.2;color:var(--mute);white-space:nowrap}
+.ph-id{position:absolute;top:-12px;left:-12px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);border:2px solid var(--bg);font-size:10.5px;font-weight:800;line-height:1}
+.ph-t.on{background:var(--blue);color:var(--on-blue);box-shadow:3px 3px 0 var(--line)}
+.ph-t.on small{color:var(--on-blue);opacity:.88}
+.ph-t.on:not(.lk) .ph-id{background:var(--y);color:#111}
+.ph-t.lk{background:var(--y);color:#111;border-color:#111;box-shadow:2px 2px 0 #111}
+.ph-t.lk small{color:#4f4a33;opacity:1}
+.ph-t:disabled{cursor:default}
+/* the end: critical tasks in yellow, the rest show their spare days */
+.ph-t.crit{background:var(--y);color:#111;border-color:#111;border-width:2.5px;box-shadow:2px 2px 0 #111}
+.ph-t.crit small{color:#111;font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:10px}
+.ph-t.free{border-style:dashed;box-shadow:none}
+.ph-t.free small{color:var(--blue);font-weight:700}
+@media(max-width:399px){.ph-dl{display:none}}
+.ph-tot{margin:0;font-size:15px;line-height:1.35;text-align:center;min-height:1.35em}
+.ph-tot b{font-weight:800;white-space:nowrap}
+.ph-gap{color:var(--mute);font-weight:500}
+.ph-fb{margin:0;font-size:14px;font-weight:600;line-height:1.35;text-align:center;padding:6px 10px;border-radius:10px;background:var(--y-pale);border:2px solid var(--line)}
+.ph-paths{margin:0 0 10px;padding-left:20px;display:grid;gap:4px;font-size:15.5px}
+.ph-paths li.crit{font-weight:700}
+.ph-paths li.crit b{background:var(--y);color:#111;padding:0 5px;border-radius:4px}
+@media(min-width:400px){.ph-fig{--w:76px}.ph-t b{font-size:12.5px}}
+@media(min-width:520px){.ph-fig{--w:100px;--h:60px;--px:4px}.ph-t b{font-size:14px}.ph-t small{font-size:12px}.ph-t.crit small{font-size:11px}}
+@media(min-height:800px){.ph-fig{--h:60px;--py:11px;max-height:380px}.ph-t{gap:2px}}
+@media(max-height:760px){.ph-top{padding:9px 12px 10px}.ph-top h1{font-size:22px}.ph-what{font-size:14px}.ph-fig{min-height:188px}}
+@media(max-height:680px){.ph-k{display:none}.ph-top .xlvl{display:none}.ph-top h1{font-size:20px}.ph-what{font-size:13.5px;margin-top:1px}.ph-q{font-size:14px}.ph-tot{font-size:14px}.ph-fb{font-size:13px;padding:4px 8px}.ph-fig{--h:50px;min-height:180px}.ph-t{padding:3px 3px 2px}}
+.done .ph-q{font-size:14px;font-weight:500;color:var(--mute)}

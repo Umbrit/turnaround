@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The launch screen: sticky-note yellow by day, the app's night background by night -->
+    <color name="splash_background">#FFD84D</color>
+    <!-- Behind the page while it loads -->
+    <color name="window_background">#FFFFFF</color>
+</resources>

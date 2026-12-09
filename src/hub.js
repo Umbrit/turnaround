@@ -1,0 +1,98 @@
+/* Turnaround: the Today screen. The date, the week, today's case and the four extras, all on one phone screen. */
+const Hub = (() => {
+  const { esc, ic } = U;
+  const EXTRAS = ['jargon', 'shock', 'brk', 'gap'];
+
+  function weekStrip(sel) {
+    const mon = sel - (sel % 7), t = Shell.today(), real = Shell.real, out = [];
+    for (let i = mon; i < mon + 7; i++) {
+      const d = U.dateOf(i), c = Store.peek(i, 'case'), lock = Shell.locked(i), on = i === sel;
+      const done = Shell.ORDER.filter(id => Shell.G[id].status(i).done).length;
+      const bits = [U.longDate(d)];
+      let st;
+      if (lock) { st = `<span class="wd-s">${ic('lock', 14)}</span>`; bits.push('opens on the day'); }
+      else if (c) { st = `<span class="wd-s sc${c.survived ? '' : ' bad'}${c.prac ? ' prac' : ''}">${c.score}</span>`; bits.push(`${c.prac ? 'practice case' : 'case'} scored ${c.score}`); }
+      else st = `<span class="wd-s dots" aria-hidden="true">${done ? '•'.repeat(Math.min(4, done)) : ''}</span>`;
+      if (done && !c) bits.push(`${done} of 5 games played`);
+      if (i === real) bits.push('today');
+      if (i === t && i !== real) bits.push('the day you’re testing');
+      out.push(`<li><button type="button" class="wd${on ? ' on' : ''}${i === real ? ' real' : ''}${lock ? ' lock' : ''}" data-act="sel" data-i="${i}" aria-pressed="${on}" ${lock ? 'disabled' : ''} aria-label="${esc(bits.join(', '))}"><span class="wd-n">${U.DAYS[d.getDay()].slice(0, 3)}</span><b>${d.getDate()}</b>${st}</button></li>`);
+    }
+    return `<nav class="week" aria-label="This week"><ol>${out.join('')}</ol></nav>`;
+  }
+
+  function tile(id, i, long) {
+    const g = Shell.G[id], s = g.status(i), lock = Shell.locked(i);
+    const line = long && g.blurb && !s.done && s.state !== 'play' ? g.blurb : s.line;
+    return `<li><button type="button" class="xt ${s.done ? (s.good ? 'done' : 'done meh') : s.state === 'play' ? 'part' : ''}${long ? ' long' : ''}" data-act="open" data-g="${id}" ${lock ? 'disabled' : ''} aria-label="${esc(g.name)}: ${esc(long && g.blurb ? g.blurb + ' ' : '')}${esc(s.say || s.line)}">
+      <span class="xt-ic">${g.icon}</span><span class="xt-t"><b>${esc(g.name)}</b><span>${esc(line)}</span></span>${s.done ? `<span class="xt-ok" aria-hidden="true">${ic('check', 16)}</span>` : ''}</button></li>`;
+  }
+
+  function render(el) {
+    const i = Shell.sel, d = U.dateOf(i), t = Shell.today(), real = Shell.real;
+    const all = Shell.ORDER.every(id => Shell.G[id].status(i).done);
+    const str = Shell.streak(), past = i < t;
+    const sub = [`No. ${i + 1}`, CaseGame.level(i)], testing = t !== real;
+    el.innerHTML = `<div class="hub">
+    <div class="hub-top">
+      <div class="hub-date"><h1 tabindex="-1">${U.DAYS[d.getDay()]} <span class="nw">${d.getDate()} ${U.MONTHS[d.getMonth()]}</span></h1><p class="hub-sub"><span>${sub.map(esc).join(' · ')}${past ? ' · <b>Catch-up</b>' : ''}</span>${testing ? `<button type="button" class="testpill" data-act="sel" data-i="${real}" aria-label="You’re testing ${esc(U.DAYS[d.getDay()])}. Back to today, ${esc(U.longDate(U.dateOf(real)))}">${ic('clock', 15)}Back to today</button>` : ''}</p></div>
+      ${all ? `<div class="hub-fin"><span class="stamp in hub-done">${ic('check', 18)}Day done</span>${i === real ? `<span class="hub-cd">Next day in <b data-cd>${U.clock()}</b></span>` : ''}</div>` : `<button type="button" class="streak" data-act="fundsheet" aria-label="Streak: ${str} ${str === 1 ? 'day' : 'days'}">${ic('flame', 22)}<b>${str}</b></button>`}
+    </div>
+    ${weekStrip(i)}
+    <div class="hub-grid">
+      ${CaseGame.card(i)}
+      <section class="extras" aria-labelledby="xh">
+        <div class="ex-h"><h2 id="xh">Extras</h2><span class="ex-sub">Optional, about a minute each</span>${more().length ? `<button type="button" class="ex-more" data-act="more" aria-haspopup="dialog">${ic('plus', 16)}More games</button>` : ''}</div>
+        <ul class="xgrid">${EXTRAS.map(id => tile(id, i)).join('')}</ul>
+        ${more().length ? `<div class="ex-wide"><div class="ex-h"><h2>New games to try</h2><span class="ex-sub">Starting versions</span></div><ul class="xgrid">${more().map(id => tile(id, i)).join('')}</ul></div>` : ''}
+        ${past && !Shell.test() && !all ? '<p class="small cdline">Catch-up games are practice: they don’t change your Fund, streak or stats.</p>' : ''}
+      </section>
+    </div>
+    </div>`;
+  }
+
+  /* the newer games, in their starting versions */
+  const more = () => Shell.MORE.filter(id => Shell.G[id]);
+  function moreSheet(from) {
+    const i = Shell.sel;
+    Shell.sheet(`<h2 id="sheet-t">More games</h2>
+    <p>Starting versions of ${more().length === 4 ? 'four' : more().length} more games, so you can get a feel for them. They don’t count towards your day, streak or Fund yet.</p>
+    <ul class="xgrid more">${more().map(id => tile(id, i, true)).join('')}</ul>
+    <button class="btn alt" type="button" data-act="close">Back to today</button>`, { from, name: 'more' });
+  }
+  function welcome() {
+    Shell.sheet(`<h2 id="sheet-t">Welcome to Turnaround</h2>
+    <p>Rescue one made-up business a day, then try four quick extras.</p>
+    <ol class="rules">
+    <li><span class="ico">${ic('brief', 20)}</span><span><b>The Daily Case</b>, about 5 minutes. Read the brief, find the real problem, pick your moves and stake your Fund. Then watch six months play out.</span></li>
+    <li><span class="ico">${ic('note', 20)}</span><span><b>Four extras</b>, about a minute each: Jargon, Shockwave, Breakpoint and Cash Gap. They’re optional.</span></li>
+    ${more().length ? `<li><span class="ico">${ic('plus', 20)}</span><span><b>More games</b> to try, in early versions: ${more().map(id => esc(Shell.G[id].name)).join(', ').replace(/, ([^,]*)$/, ' and $1')}.</span></li>` : ''}
+    <li><span class="ico">${ic('coins', 20)}</span><span><b>Your Fund</b> starts at £100,000. A good case grows it. If the company goes under, your stake is gone.</span></li>
+    <li><span class="ico">${ic('flame', 20)}</span><span><b>A new day at midnight.</b> Monday is gentle, Saturday is the hardest, and Sunday brings a bigger case.</span></li>
+    </ol>
+    <p class="small">This is a test build, so you can tap any day of the week to play it.</p>
+    <button class="btn" type="button" data-act="close" data-first>Let’s go</button>`, { name: 'welcome', onClose: () => Store.see('welcome') });
+  }
+
+  function act(a, t) {
+    if (a === 'sel') {
+      const i = +t.dataset.i;
+      Shell.select(i);
+      Shell.render(false);
+      const b = document.querySelector(`.wd[data-i="${Shell.sel}"]`); if (b) b.focus({ preventScroll: true });
+      Shell.say(`${U.longDate(U.dateOf(Shell.sel))}. ${CaseGame.company(Shell.sel)}.`);
+    } else if (a === 'casereplay') { CaseGame.replay(Shell.sel); Shell.open('case'); }
+    else if (a === 'more') moreSheet(t);
+  }
+  function key(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const b = document.activeElement;
+    if (!b || !b.classList || !b.classList.contains('wd')) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      const n = b.closest('li')[e.key === 'ArrowRight' ? 'nextElementSibling' : 'previousElementSibling'];
+      const nb = n && n.querySelector('.wd:not([disabled])');
+      if (nb) { e.preventDefault(); nb.focus(); }
+    }
+  }
+  return { render, act, key, welcome };
+})();

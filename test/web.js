@@ -1,0 +1,201 @@
+// The website and the Android app's page, in headless Chrome (run `npm run build` first).
+// Website (site/, served under /turnaround/ like GitHub Pages): loads clean, asks no other site for anything, uses
+// the bundled Rubik, is installable (manifest, icons, CDP's installability check), the service worker takes over
+// and the game still opens offline, the settings sheet shows the version, and missing pages get the 404 page.
+// App (www/, served at the root like the APK's https://localhost): runs against a stand-in for Android's Capacitor
+// bridge (the real native-bridge.js, with the native side faked), so the launch screen is hidden, the back button
+// closes a sheet, then a game, then puts the app away, copying goes through the native clipboard, and a newer
+// version on the website is announced once with a download in settings.
+// usage: node test/web.js
+const fs = require('fs');
+const path = require('path');
+let pw;
+try { pw = require('playwright'); } catch (e) { pw = require('/opt/node22/lib/node_modules/playwright'); }
+const { serve } = require('../scripts/serve.js');
+const ROOT = path.join(__dirname, '..');
+const CHROME = process.env.CHROME || '/usr/bin/google-chrome';
+const INFO = JSON.parse(fs.readFileSync(path.join(ROOT, 'site', 'version.json'), 'utf8'));
+const SITE = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).turnaround.site;
+let fails = 0;
+const ok = (cond, msg, extra) => { console.log(`${cond ? '  ok  ' : '  FAIL'} ${msg}${!cond && extra !== undefined ? ' ' + JSON.stringify(extra) : ''}`); if (!cond) fails++; };
+const seen = { v: 1, set: { review: false, anim: true, hard: false, test: true }, seen: { welcome: true, case: true, jargon: true, shock: true, brk: true, gap: true, mix: true, rank: true, staff: true, path: true }, pretend: null, days: {} };
+
+function watch(p, origin) {
+  const w = { errors: [], away: [] };
+  p.on('pageerror', e => w.errors.push('pageerror: ' + e.message));
+  p.on('console', m => { if (m.type() === 'error') w.errors.push('console: ' + m.text()); });
+  p.on('request', r => { const u = r.url(); if (!u.startsWith(origin) && !u.startsWith('data:') && !u.startsWith('blob:')) w.away.push(u); });
+  return w;
+}
+
+async function website(browser) {
+  console.log('website');
+  const srv = await serve(path.join(ROOT, 'site'), 0, '/turnaround/');
+  const origin = `http://127.0.0.1:${srv.address().port}`, url = origin + '/turnaround/';
+  const ctx = await browser.newContext({ viewport: { width: 360, height: 640 } });
+  const p = await ctx.newPage();
+  const w = watch(p, origin);
+  await p.addInitScript(s => { if (!localStorage.getItem('turnaround.app.v1')) localStorage.setItem('turnaround.app.v1', JSON.stringify(s)); }, seen);
+  const res = await p.goto(url);
+  ok(res.status() === 200, 'the page loads');
+  await p.evaluate(() => document.fonts.ready);
+  ok(await p.$('#view .hub, #view h1') !== null, 'the Today screen is drawn');
+  ok(await p.evaluate(() => document.fonts.check('800 20px Rubik') && [...document.fonts].some(f => f.family.replace(/"/g, '') === 'Rubik' && f.status === 'loaded')), 'Rubik comes from the bundled fonts');
+  ok(await p.evaluate(() => getComputedStyle(document.querySelector('.logo, h1')).fontFamily.startsWith('Rubik')), 'the page uses Rubik');
+
+  /* the manifest and icons */
+  const man = await (await p.request.get(url + 'manifest.webmanifest')).json();
+  ok(man.name === 'Turnaround' && man.display === 'standalone' && man.start_url === './' && man.scope === './', 'manifest basics', man);
+  for (const ic of [...man.icons, ...(man.screenshots || [])]) {
+    const r = await p.request.get(url + ic.src);
+    const b = await r.body();
+    const dims = `${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`;
+    ok(r.status() === 200 && r.headers()['content-type'] === 'image/png' && dims === ic.sizes, `${ic.src} is a ${ic.sizes} PNG`, { status: r.status(), dims });
+  }
+  ok(man.icons.some(i => i.purpose === 'maskable' && i.sizes === '512x512') && man.icons.some(i => i.purpose === 'any' && i.sizes === '192x192'), 'has the icons Android needs');
+  const cdp = await ctx.newCDPSession(p);
+  /* a test browser is always a private window, which can't install anything: that one complaint doesn't count */
+  const inst = (await cdp.send('Page.getInstallabilityErrors')).installabilityErrors.filter(e => e.errorId !== 'in-incognito');
+  ok(inst.length === 0, 'Chrome says it can be installed', inst);
+  const am = await cdp.send('Page.getAppManifest');
+  ok(!am.errors.length, 'Chrome reads the manifest without complaint', am.errors);
+
+  /* the head */
+  const head = await p.evaluate(() => ({
+    og: document.querySelector('meta[property="og:image"]')?.content, canon: document.querySelector('link[rel=canonical]')?.href,
+    themes: [...document.querySelectorAll('meta[name=theme-color]')].map(m => [m.content, m.media]), robots: document.querySelector('meta[name=robots]')?.content,
+    build: window.TURNAROUND_BUILD
+  }));
+  ok(head.og === SITE + 'og.png' && head.canon === SITE, 'link preview and canonical address point at the live site', head);
+  ok(head.themes.length === 2 && head.themes[0][1] === '(prefers-color-scheme: dark)', 'a dark theme colour comes before the yellow one', head.themes);
+  ok(head.build && head.build.version === INFO.version && head.build.target === 'web', 'the page knows its version', head.build);
+
+  /* settings: the version line and the install rows fit */
+  await p.click('[data-act=settings]');
+  await p.waitForTimeout(250);
+  const set = await p.evaluate(() => ({ ver: document.querySelector('#sheet .app-ver')?.textContent, small: [...document.querySelectorAll('#sheet .small')].map(e => e.textContent).join(' '), wide: document.querySelector('#sheet-in').scrollWidth - document.querySelector('#sheet-in').clientWidth }));
+  ok(set.ver && set.ver.includes(INFO.version), 'settings show the version', set.ver);
+  ok(/saved in this browser only/.test(set.small), 'settings say games are saved in this browser', set.small);
+  ok(set.wide <= 0, 'the settings sheet fits a 360px phone', set.wide);
+  await p.keyboard.press('Escape');
+
+  /* offline */
+  await p.evaluate(() => navigator.serviceWorker.ready);
+  await p.reload();
+  await p.evaluate(() => document.fonts.ready);
+  ok(await p.evaluate(() => !!navigator.serviceWorker.controller), 'the service worker looks after the page');
+  await ctx.setOffline(true);
+  await p.reload();
+  await p.evaluate(() => document.fonts.ready);
+  ok(await p.$('#view .hub, #view h1') !== null, 'with no connection the game still opens');
+  ok(await p.evaluate(() => document.fonts.check('800 20px Rubik')), 'and still has its font');
+  await p.evaluate(() => Shell.open('jargon'));
+  await p.waitForTimeout(300);
+  ok(await p.evaluate(() => Shell.view) === 'jargon', 'and a game opens offline');
+  await ctx.setOffline(false);
+
+  /* the rest of the site */
+  const nf = await p.request.get(url + 'no-such-page');
+  ok(nf.status() === 404 && (await nf.text()).includes('gone under') && (await nf.text()).includes('href="/turnaround/"'), 'missing pages get the 404 page, which links home');
+  const v = await (await p.request.get(url + 'version.json')).json();
+  ok(v.version === INFO.version && Number.isInteger(v.build), 'version.json', v);
+  ok((await p.request.get(url + 'robots.txt')).status() === 200 && (await p.request.get(url + 'og.png')).status() === 200, 'robots.txt and the link preview image');
+  ok(w.away.length === 0, 'nothing is fetched from any other site', w.away.slice(0, 5));
+  ok(w.errors.length === 0, 'no errors in the console', w.errors);
+  await ctx.close();
+  srv.close();
+}
+
+async function app(browser) {
+  console.log('Android app page (with a stand-in for the native side)');
+  const srv = await serve(path.join(ROOT, 'www'), 0, '/');
+  const origin = `http://127.0.0.1:${srv.address().port}`;
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  const w = watch(p, origin);
+  /* the update check goes to the live site: answer it here with a newer build */
+  await ctx.route(SITE + 'version.json', r => r.fulfill({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({ version: '1.0.999', build: 999, date: '1 Jan 2027', apk: 'turnaround.apk' }) }));
+  const bridge = fs.readFileSync(path.join(ROOT, 'node_modules/@capacitor/android/capacitor/src/main/assets/native-bridge.js'), 'utf8');
+  const headers = [
+    { name: 'App', methods: ['exitApp', 'getInfo', 'getLaunchUrl', 'getState', 'minimizeApp', 'removeAllListeners', 'toggleBackButtonHandler'].map(n => ({ name: n, rtype: 'promise' })).concat([{ name: 'addListener', rtype: 'callback' }, { name: 'removeListener', rtype: 'promise' }]) },
+    { name: 'SplashScreen', methods: [{ name: 'show', rtype: 'promise' }, { name: 'hide', rtype: 'promise' }] },
+    { name: 'Clipboard', methods: [{ name: 'write', rtype: 'promise' }, { name: 'read', rtype: 'promise' }] }
+  ];
+  await p.addInitScript(([bridgeJS, hdr, s]) => {
+    if (!localStorage.getItem('turnaround.app.v1')) localStorage.setItem('turnaround.app.v1', JSON.stringify(s));
+    window.Capacitor = { DEBUG: false, isLoggingEnabled: false, Plugins: {} };
+    window.CapacitorNativeConfig = { cookiesEnabled: false, httpEnabled: false };
+    window.__native = { calls: [], listeners: {} };
+    window.androidBridge = {
+      postMessage(json) {
+        const m = JSON.parse(json);
+        if (m.pluginId === 'Console') return;
+        window.__native.calls.push({ plugin: m.pluginId, method: m.methodName, options: m.options });
+        if (m.methodName === 'addListener') { window.__native.listeners[m.options.eventName] = m.callbackId; return; }
+        setTimeout(() => window.Capacitor.fromNative({ callbackId: m.callbackId, pluginId: m.pluginId, methodName: m.methodName, success: true, data: {} }), 0);
+      }
+    };
+    window.__fire = (event, data) => window.Capacitor.fromNative({ callbackId: window.__native.listeners[event], pluginId: 'App', methodName: 'addListener', success: true, data, save: true });
+    (0, eval)(bridgeJS);
+    window.Capacitor.PluginHeaders = hdr;
+  }, [bridge, headers, seen]);
+  await p.goto(origin + '/');
+  await p.evaluate(() => document.fonts.ready);
+  await p.waitForTimeout(400);
+  const calls = () => p.evaluate(() => window.__native.calls.map(c => c.plugin + '.' + c.method));
+  ok(await p.evaluate(() => window.capacitorExports.Capacitor.isNativePlatform() && window.capacitorExports.Capacitor.getPlatform() === 'android'), 'the page sees itself as the Android app');
+  ok((await calls()).includes('SplashScreen.hide'), 'the launch screen is hidden once the first screen is drawn', await calls());
+  ok(await p.evaluate(() => 'backButton' in window.__native.listeners), 'listens for the back button');
+  ok(await p.evaluate(() => !document.querySelector('link[rel=manifest]') && !document.querySelector('meta[property^="og:"]')), 'no website-only tags in the app');
+
+  /* back: sheet, then game, then away */
+  await p.click('[data-act=settings]');
+  await p.waitForTimeout(200);
+  ok(await p.evaluate(() => Shell.sheetOpen), 'settings open');
+  const small = await p.evaluate(() => [...document.querySelectorAll('#sheet .small')].map(e => e.textContent).join(' '));
+  ok(/saved in this app only/.test(small), 'settings say games are saved in this app', small);
+  await p.evaluate(() => window.__fire('backButton', { canGoBack: false }));
+  await p.waitForTimeout(200);
+  ok(await p.evaluate(() => !Shell.sheetOpen && Shell.view === 'today'), 'back closes the sheet and stays on Today');
+  await p.evaluate(() => Shell.open('shock'));
+  await p.waitForTimeout(300);
+  ok(await p.evaluate(() => Shell.view) === 'shock', 'a game opens');
+  await p.evaluate(() => window.__fire('backButton', { canGoBack: true }));
+  await p.waitForTimeout(500);
+  ok(await p.evaluate(() => Shell.view) === 'today', 'back leaves the game for Today');
+  await p.evaluate(() => window.__fire('backButton', { canGoBack: false }));
+  await p.waitForTimeout(200);
+  ok((await calls()).includes('App.minimizeApp'), 'back on Today puts the app away', await calls());
+
+  /* copying */
+  await p.evaluate(() => navigator.clipboard.writeText('Turnaround No. 3'));
+  const clip = await p.evaluate(() => window.__native.calls.filter(c => c.plugin === 'Clipboard').map(c => c.options));
+  ok(clip.length === 1 && clip[0].string === 'Turnaround No. 3', 'copying goes through the native clipboard', clip);
+
+  /* a newer version */
+  await p.waitForTimeout(2800);
+  const toast = await p.evaluate(() => document.getElementById('toast').textContent);
+  ok(/Version 1\.0\.999 of Turnaround is out/.test(toast), 'a newer version is announced on Today', toast);
+  await p.click('[data-act=settings]');
+  await p.waitForTimeout(200);
+  const up = await p.evaluate(() => { const a = document.querySelector('#sheet a.app-row'); return a && { href: a.href, text: a.textContent, target: a.target }; });
+  ok(up && up.href === SITE + 'turnaround.apk' && /Get version 1\.0\.999/.test(up.text) && up.target === '_blank', 'settings offer the new APK from the website', up);
+  await p.keyboard.press('Escape');
+  await p.reload();
+  await p.waitForTimeout(3200);
+  ok(!/is out/.test(await p.evaluate(() => document.getElementById('toast').className.includes('on') ? document.getElementById('toast').textContent : '')), 'the same version is only announced once');
+
+  ok(await p.evaluate(async () => !navigator.serviceWorker || !(await navigator.serviceWorker.getRegistrations()).length), 'no service worker in the app');
+  ok(w.away.every(u => u === SITE + 'version.json'), 'the app only asks the website for version.json', w.away.slice(0, 5));
+  ok(w.errors.length === 0, 'no errors in the console', w.errors);
+  await ctx.close();
+  srv.close();
+}
+
+(async () => {
+  for (const d of ['site/index.html', 'site/sw.js', 'www/index.html']) if (!fs.existsSync(path.join(ROOT, d))) { console.error(`${d} is missing: run npm run build first`); process.exit(1); }
+  const browser = await pw.chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
+  try { await website(browser); await app(browser); } finally { await browser.close(); }
+  console.log(fails ? `${fails} web check(s) failed` : 'web checks passed');
+  process.exit(fails ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

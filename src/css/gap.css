@@ -1,0 +1,59 @@
+/* Cash Gap: a forecast table on a card, a hint strip, a two-row keypad above the bar. Scoped to .v-gap by build.js.
+   Row heights come from --rh (plain rows) and --rb (rows with a blank); --fs is the numbers, --lf the row labels.
+   Rubik's tabular figures widen brackets and commas too, so the table keeps proportional ones: right-aligned, they still line up. */
+.xg-gap{--rh:27px;--rb:36px;--fs:14.5px;--lf:14px;--pad:5px}
+.gp-card{background:var(--card);border:var(--bw) solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:10px 10px 6px}
+.gp-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin:0 2px 6px}
+.gp-top h1{font-size:22px;margin:0;line-height:1.1;letter-spacing:-.02em}
+.gp-note{margin:3px 0 0;font-size:14px;line-height:1.35;color:var(--mute)}
+.gp-note b{font-weight:600;color:var(--ink)}
+.gp-t{width:100%;border-collapse:collapse;table-layout:fixed;font-size:var(--fs)}
+.gp-t th,.gp-t td{height:var(--rh);padding:0 var(--pad);text-align:right;white-space:nowrap;line-height:1}
+.gp-t thead th{height:24px;font-size:12.5px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;border-bottom:2px solid var(--line);vertical-align:bottom;padding-bottom:4px}
+.gp-t thead th:first-child{width:var(--lw,33%);text-align:left;padding-left:2px}
+.gp-t tbody th{text-align:left;font-weight:500;font-size:var(--lf);overflow:hidden;text-overflow:ellipsis;padding-left:2px;padding-right:0}
+.gp-t tr.hb>*{height:var(--rb)}
+.gp-t tr.tot>*{font-weight:600;border-top:1.5px solid var(--line)}
+.gp-t tr.net>*{font-weight:600;border-top:2px solid var(--line)}
+.gp-t tr.close>*{font-weight:700;background:var(--y-pale);border-top:1.5px solid var(--line)}
+.gp-t tr.close>th{border-radius:0 0 0 8px}
+.gp-t tr.close>td:last-child{border-radius:0 0 8px 0}
+.gp-t td.neg{color:var(--red)}
+.gp-t td.z{color:var(--mute);font-weight:400}
+.gp-t td.low{box-shadow:inset 0 0 0 2.5px var(--red);border-radius:6px}
+.gp-t td.bk{padding:2px 1px}
+/* a blank: dashed until it's yours, blue when it's the one you're typing into */
+.gp-b{display:flex;align-items:center;justify-content:flex-end;width:100%;height:100%;min-height:28px;padding:0 4px;border:2px dashed var(--blue);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;cursor:pointer;position:relative;line-height:1}
+.gp-b .ph{color:var(--mute);font-weight:600}
+.gp-b.neg{color:var(--red)}
+.gp-b.sel{border:2.5px solid var(--blue);background:var(--y-pale);box-shadow:2px 2px 0 var(--blue);padding-right:7px}
+/* the caret sits in the padding, so it never pushes the number */
+.gp-b.sel::after{content:'';position:absolute;right:2px;top:50%;width:2px;height:1.1em;margin-top:-.55em;background:var(--blue);animation:gp-caret 1.05s steps(1) infinite}
+@keyframes gp-caret{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.gp-b.sel::after{animation:none}}
+.gp-b.bad{border:2px solid var(--red);background:var(--red-pale)}
+.gp-b.bad.sel{border:2.5px solid var(--blue);box-shadow:2px 2px 0 var(--blue)}
+.gp-b.ok{border:2px solid #111;background:var(--y);color:#111;cursor:default}
+button.gp-b.ok,button.gp-b.bad{cursor:pointer}
+.done .gp-b.bad{color:var(--ink)}
+.gp-fb{margin:0;font-size:14px;line-height:1.4;padding:8px 12px;border-radius:10px;background:var(--y-pale);border:2px solid var(--line)}
+.gp-fb[hidden]{display:none}
+.gp-sum{font-weight:700;white-space:nowrap}
+.gp-tap{margin:-2px 2px 0;font-size:14px;color:var(--mute);text-align:center}
+/* the keypad sits just above the bar, where thumbs are */
+.gp-pad{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:auto}
+.gp-k{height:46px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:20px;font-weight:700;display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:var(--sh-s);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.gp-k:active{transform:translate(2px,2px);box-shadow:none}
+.gp-k.gp-neg{font-size:17px;color:var(--red)}
+.xg-gap:not(.done) .xg-bar{margin-top:0}
+.gp-wk{margin:0 0 12px;font-size:15.5px;line-height:1.55}
+.xg-review .gp-wk{margin-bottom:10px}
+/* widths: wider screens get bigger type; narrow phones get a tighter frame so (1,800) fits in every column */
+@media(min-width:520px){.xg-gap{--fs:15.5px;--lf:15px;--rh:29px;--rb:38px;--lw:31%}.gp-k{height:50px}}
+@media(max-width:430px){.xg-gap{padding-left:10px;padding-right:10px;--fs:14px;--lf:13.5px;--pad:3px;--lw:33.5%}.xg-gap .xg-bar{margin-left:-10px;margin-right:-10px;padding-left:10px;padding-right:10px}.gp-card{padding:8px 6px 5px}.gp-b{padding:0 3px}.gp-b.sel{padding-right:6px}}
+@media(max-width:379px){.xg-gap{--fs:13px;--lf:12.5px;--pad:2px;--lw:33%}.gp-card{padding:8px 5px 5px}.gp-b{padding:0 2px}.gp-b.sel{padding-right:5px}.gp-b.long{font-size:12.5px}.gp-pad{gap:5px}.gp-k{font-size:19px}}
+/* heights */
+@media(max-height:800px){.xg-gap{--rh:25px;--rb:34px}}
+@media(max-height:740px){.xg-gap{--rh:23px;--rb:31px}.gp-k{height:42px}.gp-top h1{font-size:20px}.gp-note{font-size:13.5px}.gp-fb{padding:6px 10px;font-size:13.5px}}
+@media(max-height:680px){.xg-gap{--rh:21.5px;--rb:29px}.gp-k{height:40px}.hinted .gp-note,.done .gp-note{display:none}.gp-top{margin-bottom:2px}.gp-t thead th{height:20px}}
+@media(max-height:600px){.gp-note{display:none}}

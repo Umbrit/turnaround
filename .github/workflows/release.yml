@@ -1,0 +1,169 @@
+# Every change that lands on main: run all the checks, then publish
+#   - the website on GitHub Pages: https://umbrit.github.io/turnaround/
+#   - a signed Android APK, on the website (turnaround.apk) and as a GitHub release (vX.Y.BUILD)
+# Needs two one-time settings (see docs/ANDROID.md):
+#   Settings > Pages > Source: GitHub Actions
+#   Settings > Secrets and variables > Actions: ANDROID_SIGNING_PASSPHRASE (without it the website still goes out, the APK doesn't)
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    name: Checks
+    uses: ./.github/workflows/ci.yml
+    with:
+      android: false
+
+  build:
+    name: Build the website and the Android app
+    needs: checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write # only to save the locked signing key, the first time there is a passphrase
+    env:
+      TURNAROUND_BUILD: ${{ github.run_number }}
+      TURNAROUND_COMMIT: ${{ github.sha }}
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      signed: ${{ steps.key.outputs.signed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Unlock the signing key (or make it, the first time)
+        id: key
+        env:
+          PASS: ${{ secrets.ANDROID_SIGNING_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          KEY=android/signing/release.p12.enc
+          if [ -z "${PASS:-}" ]; then
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=Android app skipped::Add the repository secret ANDROID_SIGNING_PASSPHRASE to publish the APK (see docs/ANDROID.md). The website still goes out."
+            exit 0
+          fi
+          if [ "${#PASS}" -lt 20 ]; then
+            echo "::error title=Passphrase too short::ANDROID_SIGNING_PASSPHRASE must be at least 20 characters."
+            exit 1
+          fi
+          if [ ! -f "$KEY" ]; then
+            echo "No signing key yet: making one and saving it in the repo, locked with the passphrase."
+            keytool -genkeypair -keystore "$RUNNER_TEMP/release.p12" -storetype PKCS12 -alias turnaround \
+              -keyalg RSA -keysize 4096 -validity 25000 -dname "CN=Turnaround, O=Turnaround, C=GB" \
+              -storepass:env PASS -keypass:env PASS
+            mkdir -p android/signing
+            openssl enc -aes-256-cbc -md sha256 -pbkdf2 -iter 600000 -salt -in "$RUNNER_TEMP/release.p12" -out "$KEY" -pass env:PASS
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add "$KEY"
+            git commit -m "Save the Android signing key, locked with ANDROID_SIGNING_PASSPHRASE [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          else
+            openssl enc -d -aes-256-cbc -md sha256 -pbkdf2 -iter 600000 -in "$KEY" -out "$RUNNER_TEMP/release.p12" -pass env:PASS
+          fi
+          echo "TURNAROUND_KEYSTORE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Build the game, the website and the app page
+        env:
+          TURNAROUND_APK: ${{ steps.key.outputs.signed == 'true' && '1' || '0' }}
+        run: npm run build
+
+      - name: Read the version
+        id: version
+        run: echo "version=$(node -p "require('./site/version.json').version")" >> "$GITHUB_OUTPUT"
+
+      - uses: gradle/actions/setup-gradle@v6
+        if: steps.key.outputs.signed == 'true'
+
+      - name: Build and sign the APK
+        if: steps.key.outputs.signed == 'true'
+        env:
+          TURNAROUND_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_SIGNING_PASSPHRASE }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          npx cap sync android
+          (cd android && ./gradlew assembleRelease --stacktrace -PturnaroundVersionCode="$TURNAROUND_BUILD" -PturnaroundVersionName="$VERSION")
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$BT/apksigner" verify --print-certs "$APK" | grep -E "Signer #1 certificate (DN|SHA-256)"
+          "$BT/aapt2" dump badging "$APK" | head -3
+          mkdir -p apk
+          cp "$APK" "apk/turnaround-$VERSION.apk"
+          cp "$APK" site/turnaround.apk
+          rm -f "$RUNNER_TEMP/release.p12"
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/
+
+      - uses: actions/upload-artifact@v7
+        if: steps.key.outputs.signed == 'true'
+        with:
+          name: apk
+          path: apk/
+          retention-days: 30
+
+  deploy:
+    name: Publish the website
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
+
+  release:
+    name: Publish the Android app
+    needs: [build, deploy]
+    if: needs.build.outputs.signed == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: apk
+          path: apk
+      - name: Make the GitHub release
+        run: |
+          cat > notes.md <<EOF
+          **Install on Android:** download \`turnaround-$VERSION.apk\` below (or from the [website](https://umbrit.github.io/turnaround/turnaround.apk)), open it, and allow installs from your browser if your phone asks. Installing over an older Turnaround keeps your games.
+
+          Or play in the browser: https://umbrit.github.io/turnaround/
+          EOF
+          gh release create "v$VERSION" "apk/turnaround-$VERSION.apk" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Turnaround $VERSION" --notes-file notes.md --generate-notes --latest

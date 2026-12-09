@@ -1,0 +1,37 @@
+{
+  "name": "turnaround",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Turnaround: a free daily business puzzle game. One case a day plus quick extras, on the web and Android.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24"
+  },
+  "turnaround": {
+    "site": "https://umbrit.github.io/turnaround/",
+    "title": "Turnaround: the daily business puzzle game",
+    "searchEngines": false
+  },
+  "scripts": {
+    "build": "node build.js && node scripts/build-web.js",
+    "serve": "node scripts/serve.js 8080",
+    "icons": "node scripts/make-icons.js",
+    "test": "npm run test:content && npm run test:ui && npm run test:web",
+    "test:content": "node test/solve.js && node test/check.js && node test/jargon-validate.js && node test/extras-validate.js",
+    "test:ui": "node test/art.js && node test/day.js && node test/fit.js",
+    "test:web": "node test/web.js",
+    "android:sync": "npx cap sync android",
+    "android:build": "npm run build && npx cap sync android && cd android && ./gradlew assembleDebug"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.1.1",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/clipboard": "9.0.2",
+    "@capacitor/core": "9.1.1",
+    "@capacitor/splash-screen": "9.0.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.1.1",
+    "playwright": "1.65.2"
+  }
+}

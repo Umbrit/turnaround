@@ -1,0 +1,68 @@
+// Checks that every case has all the words the screens need, and that every glossary link points at a definition.
+// usage: node test/check.js
+const ENGINE = require('../src/case/engine.js');
+const CASES = require('../src/case/cases.js');
+const WORDS = require('../src/case/words.js');
+const ART = require('../src/case/art.js');
+const WJ = '⁠', MINUS = '−' + WJ;
+const gbp = v => (Math.round(v) < 0 ? MINUS : '') + '£' + Math.abs(Math.round(v)).toLocaleString('en-GB');
+const WD = WORDS({ gbp }, CASES);
+let bad = 0;
+const fail = m => { bad++; console.log('  FAIL', m); };
+const strings = [];
+const collect = (v, path) => {
+  if (typeof v === 'string') strings.push([path, v]);
+  else if (Array.isArray(v)) v.forEach((x, i) => collect(x, path + '[' + i + ']'));
+  else if (v && typeof v === 'object') for (const k of Object.keys(v)) collect(v[k], path + '.' + k);
+};
+for (const K of CASES) {
+  const E = ENGINE.make(K), W = WD.days[K.id];
+  console.log('==', K.id, W.company);
+  if (!W) { fail('no words'); continue; }
+  const T = Object.assign({}, WD.terms, W.terms || {});
+  if (!ART[W.art]) fail('no art ' + W.art);
+  for (const d of K.diag) if (!W.diag[d.id] || W.diag[d.id].length !== 5) fail('diag words ' + d.id);
+  for (const id of Object.keys(W.diag)) if (!K.diag.some(d => d.id === id)) fail('extra diag words ' + id);
+  for (const d of K.diag) if (!W.judge[d.id]) fail('judge ' + d.id);
+  for (const m of K.moves) {
+    const w = W.moves[m.id];
+    if (!w) { fail('move words ' + m.id); continue; }
+    for (const f of ['t', 'short', 'd', 'w']) if (!w[f]) fail(`move ${m.id} has no ${f}`);
+    if (m.people && !w.who) fail(`move ${m.id} hurts people but has no who`);
+    if (w.term && !T[w.term[0]]) fail(`move ${m.id} term ${w.term[0]} missing`);
+  }
+  for (const c of K.clashes || []) if (!W.clash[c[0] + '|' + c[1]] && !W.clash[c[1] + '|' + c[0]]) fail('clash words ' + c.join('|'));
+  for (const k of Object.keys(W.clash)) { const [a, b] = k.split('|'); if (!E.conflict(a, b)) fail('clash words for moves that do not clash: ' + k); }
+  if ((K.cb || []).length !== W.cb.length) fail('curveball count');
+  for (const k of W.words) if (!T[k]) fail('word list term ' + k);
+  // every line label used by any plan
+  const keys = new Set();
+  for (const p of E.plans()) for (const curve of [true, false, 1]) for (const l of E.lines(p, 1000, curve)) keys.add(l.key);
+  for (const k of keys) if (!E.LABEL[k] || E.LABEL[k] === k) fail('no label for line ' + k);
+  // run every plan through every text function
+  for (const p of E.plans()) for (const dg of K.diag) {
+    const r = E.run(p, 10000, dg.id), has = id => r.picks.includes(id);
+    for (const id of r.picks) { const v = W.verdict(id, r, has); if (!v || !v[1] || !v[2]) fail(`verdict ${id} for ${p.join('+')}`); else strings.push(['verdict ' + id, v[2]]); }
+    if (!r.picks.length) strings.push(['noMoves', W.noMoves(r)]);
+    for (const [i, cb] of W.cb.entries()) { for (const past of [false, true]) { const t = cb.line(has, past, r); if (typeof t !== 'string') fail('cb line ' + i); else strings.push(['cb line', t]); } }
+    for (const ph of ['fc', 'mini', 'sim', 'result']) for (let seen = 0; seen <= W.cb.length; seen++) {
+      const mk = W.marks({ ph, seen, has, r, done: true });
+      if (!Array.isArray(mk)) fail('marks');
+      for (const x of mk) if (!(x.at >= 1 && x.at <= 6)) fail('mark month ' + x.at);
+    }
+    if (W.extraNote) strings.push(['extraNote', W.extraNote(r, has)]);
+    if (W.profitTail) strings.push(['profitTail', W.profitTail(r, E)]);
+  }
+  const ideal = E.run(E.BEST, 0, K.diag.find(d => d.pts === 20).id);
+  strings.push(['best', W.best(ideal)]);
+  collect(W, K.id);
+  for (const [path, t] of strings.splice(0)) {
+    for (const m of t.matchAll(/\{\{([a-z0-9]+)\|([^}]*)\}\}/g)) if (!T[m[1]]) fail(`${path}: unknown term ${m[1]}`);
+    if (/\{\{|\}\}/.test(t.replace(/\{\{[a-z0-9]+\|[^}]*\}\}/g, ''))) fail(`${path}: broken markup in "${t.slice(0, 60)}"`);
+    if (/ {2}|\s[.,]/.test(t)) fail(`${path}: spacing "${t.slice(0, 80)}"`);
+    if (/[—–]/.test(t) && !/\d–\d/.test(t)) fail(`${path}: dash "${t.slice(0, 80)}"`);
+    if (/undefined|NaN|\[object/.test(t)) fail(`${path}: bad value "${t.slice(0, 80)}"`);
+  }
+}
+console.log(bad ? `${bad} problem(s)` : 'All words check out');
+process.exit(bad ? 1 : 0);
