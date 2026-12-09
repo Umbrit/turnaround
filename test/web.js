@@ -99,6 +99,14 @@ async function website(browser) {
   ok(nf.status() === 404 && (await nf.text()).includes('gone under') && (await nf.text()).includes('href="/turnaround/"'), 'missing pages get the 404 page, which links home');
   const v = await (await p.request.get(url + 'version.json')).json();
   ok(v.version === INFO.version && Number.isInteger(v.build), 'version.json', v);
+  /* live updates: version.json lists the app's page and fonts, and every listed file is there with the hash it claims */
+  const crypto = require('crypto');
+  const listed = (v.live && v.live.files) || [];
+  const bad = listed.filter(f => { const fp = path.join(ROOT, 'site/app', f.path); return !fs.existsSync(fp) || crypto.createHash('sha256').update(fs.readFileSync(fp)).digest('hex') !== f.sha256 || fs.statSync(fp).size !== f.size; });
+  ok(v.live && v.live.build === v.build && listed.some(f => f.path === 'index.html') && listed.some(f => /\.woff2$/.test(f.path)) && !bad.length, 'version.json lists the app page and fonts for live updates, each with its hash', bad.map(f => f.path));
+  ok(Number.isInteger(v.nativeApi) && v.nativeApi === JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).turnaround.nativeApi, 'version.json says which native side the page needs', v.nativeApi);
+  const java = fs.readFileSync(path.join(ROOT, 'android/app/src/main/java/io/github/umbrit/turnaround/LiveUpdatePlugin.java'), 'utf8');
+  ok(v.nativeApi <= +(java.match(/NATIVE_API = (\d+);/) || [])[1], 'and the app’s native side (LiveUpdatePlugin.NATIVE_API) is at least that new');
   ok((await p.request.get(url + 'robots.txt')).status() === 200 && (await p.request.get(url + 'og.png')).status() === 200, 'robots.txt and the link preview image');
   ok(w.away.length === 0, 'nothing is fetched from any other site', w.away.slice(0, 5));
   ok(w.errors.length === 0, 'no errors in the console', w.errors);
@@ -121,24 +129,26 @@ async function app(browser) {
     { name: 'SplashScreen', methods: [{ name: 'show', rtype: 'promise' }, { name: 'hide', rtype: 'promise' }] },
     { name: 'Clipboard', methods: [{ name: 'write', rtype: 'promise' }, { name: 'read', rtype: 'promise' }] }
   ];
-  await p.addInitScript(([bridgeJS, hdr, s]) => {
+  await p.addInitScript(([bridgeJS, hdr, s, resp]) => {
+    window.__responses = resp;
     if (!localStorage.getItem('turnaround.app.v1')) localStorage.setItem('turnaround.app.v1', JSON.stringify(s));
     window.Capacitor = { DEBUG: false, isLoggingEnabled: false, Plugins: {} };
     window.CapacitorNativeConfig = { cookiesEnabled: false, httpEnabled: false };
-    window.__native = { calls: [], listeners: {} };
+    window.__native = { calls: [], listeners: {}, responses: window.__responses || {} };
     window.androidBridge = {
       postMessage(json) {
         const m = JSON.parse(json);
         if (m.pluginId === 'Console') return;
         window.__native.calls.push({ plugin: m.pluginId, method: m.methodName, options: m.options });
         if (m.methodName === 'addListener') { window.__native.listeners[m.options.eventName] = m.callbackId; return; }
-        setTimeout(() => window.Capacitor.fromNative({ callbackId: m.callbackId, pluginId: m.pluginId, methodName: m.methodName, success: true, data: {} }), 0);
+        const data = window.__native.responses[m.pluginId + '.' + m.methodName];
+        setTimeout(() => window.Capacitor.fromNative({ callbackId: m.callbackId, pluginId: m.pluginId, methodName: m.methodName, success: true, data: data || {} }), 0);
       }
     };
     window.__fire = (event, data) => window.Capacitor.fromNative({ callbackId: window.__native.listeners[event], pluginId: 'App', methodName: 'addListener', success: true, data, save: true });
     (0, eval)(bridgeJS);
     window.Capacitor.PluginHeaders = hdr;
-  }, [bridge, headers, seen]);
+  }, [bridge, headers, seen, {}]);
   await p.goto(origin + '/');
   await p.evaluate(() => document.fonts.ready);
   await p.waitForTimeout(400);
@@ -192,10 +202,92 @@ async function app(browser) {
   srv.close();
 }
 
+/* the app with the update plugin (an APK made since live updates): page updates arrive by themselves, app files on request */
+async function appLive(browser, scenario) {
+  console.log(`Android app page with the update plugin: ${scenario}`);
+  const srv = await serve(path.join(ROOT, 'www'), 0, '/');
+  const origin = `http://127.0.0.1:${srv.address().port}`;
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await ctx.newPage();
+  const w = watch(p, origin);
+  const needsApp = scenario === 'needs a new app file';
+  const remote = { version: '1.0.999', build: 999, date: '1 Jan 2027', apk: 'turnaround.apk', apkSha256: 'ab'.repeat(32), apkSize: 5000000, nativeApi: needsApp ? 2 : 1, live: { build: 999, files: [] } };
+  await ctx.route(SITE + 'version.json', r => r.fulfill({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(remote) }));
+  const bridge = fs.readFileSync(path.join(ROOT, 'node_modules/@capacitor/android/capacitor/src/main/assets/native-bridge.js'), 'utf8');
+  const m = n => ({ name: n, rtype: 'promise' });
+  const headers = [
+    { name: 'App', methods: ['exitApp', 'getInfo', 'getLaunchUrl', 'getState', 'minimizeApp', 'removeAllListeners', 'toggleBackButtonHandler'].map(m).concat([{ name: 'addListener', rtype: 'callback' }, m('removeListener')]) },
+    { name: 'SplashScreen', methods: [m('show'), m('hide')] },
+    { name: 'Clipboard', methods: [m('write'), m('read')] },
+    { name: 'LiveUpdate', methods: ['getInfo', 'ok', 'stage', 'apply', 'downloadApk', 'installApk'].map(m).concat([{ name: 'addListener', rtype: 'callback' }, m('removeListener')]) }
+  ];
+  const responses = {
+    'LiveUpdate.getInfo': { nativeApi: 1, versionCode: 1, versionName: '1.0.1', canInstall: false, apkReady: false },
+    'LiveUpdate.stage': needsApp ? { status: 'needsApk' } : { status: 'staged', version: '1.0.999', build: 999 },
+    'LiveUpdate.downloadApk': { status: 'downloaded', versionCode: 999, versionName: '1.0.999' },
+    'LiveUpdate.installApk': { status: 'needsPermission' }
+  };
+  await p.addInitScript(([bridgeJS, hdr, s, resp]) => {
+    window.__responses = resp;
+    if (!localStorage.getItem('turnaround.app.v1')) localStorage.setItem('turnaround.app.v1', JSON.stringify(s));
+    window.Capacitor = { DEBUG: false, isLoggingEnabled: false, Plugins: {} };
+    window.CapacitorNativeConfig = { cookiesEnabled: false, httpEnabled: false };
+    window.__native = { calls: [], listeners: {}, responses: resp };
+    window.androidBridge = {
+      postMessage(json) {
+        const mm = JSON.parse(json);
+        if (mm.pluginId === 'Console') return;
+        window.__native.calls.push({ plugin: mm.pluginId, method: mm.methodName, options: mm.options });
+        if (mm.methodName === 'addListener') { window.__native.listeners[mm.options.eventName] = mm.callbackId; return; }
+        const data = window.__native.responses[mm.pluginId + '.' + mm.methodName];
+        setTimeout(() => window.Capacitor.fromNative({ callbackId: mm.callbackId, pluginId: mm.pluginId, methodName: mm.methodName, success: true, data: data || {} }), 0);
+      }
+    };
+    (0, eval)(bridgeJS);
+    window.Capacitor.PluginHeaders = hdr;
+  }, [bridge, headers, seen, responses]);
+  await p.goto(origin + '/');
+  await p.evaluate(() => document.fonts.ready);
+  await p.waitForTimeout(3500);
+  const calls = () => p.evaluate(() => window.__native.calls.map(c => c.plugin + '.' + c.method));
+  const names = await calls();
+  ok(names.includes('LiveUpdate.ok'), 'the page tells the native side it has drawn its first screen', names);
+  ok(names.includes('LiveUpdate.getInfo'), 'it asks the native side what it is');
+  const toast = await p.evaluate(() => document.getElementById('toast').textContent);
+  await p.click('[data-act=settings]');
+  await p.waitForTimeout(250);
+  if (!needsApp) {
+    ok(names.includes('LiveUpdate.stage'), 'a newer page is downloaded by the native side', names);
+    const st = await p.evaluate(() => window.__native.calls.find(c => c.method === 'stage').options);
+    ok(st.site === SITE, 'asking the website only', st);
+    ok(/Version 1\.0\.999 is ready/.test(toast), 'and announced once, calmly', toast);
+    ok(await p.evaluate(() => !!document.querySelector('[data-act=live-apply]')), 'settings offer to use it now');
+    ok(await p.evaluate(() => !!document.querySelector('[data-act=apk-install]')), 'a newer app file is offered, but only quietly in Settings');
+    ok(!/needs a new app file/.test(toast), 'and is not announced');
+    await p.click('[data-act=live-apply]');
+    await p.waitForTimeout(250);
+    ok((await calls()).includes('LiveUpdate.apply'), 'tapping it switches to the new page');
+  } else {
+    ok(!names.includes('LiveUpdate.stage'), 'a page that needs a newer app is not downloaded', names);
+    ok(/needs a new app file/.test(toast), 'the player is told why', toast);
+    ok(await p.evaluate(() => !document.querySelector('[data-act=live-apply]')), 'no use-it-now row');
+    await p.click('[data-act=apk-install]');
+    await p.waitForTimeout(500);
+    const dl = await p.evaluate(() => window.__native.calls.find(c => c.method === 'downloadApk').options);
+    ok(dl.url === SITE + 'turnaround.apk' && dl.sha256 === 'ab'.repeat(32) && dl.size === 5000000, 'the app file is fetched from the website with its fingerprint', dl);
+    ok((await calls()).includes('LiveUpdate.installApk'), 'then handed to Android’s installer');
+    const d = await p.evaluate(() => document.getElementById('apk-desc').textContent);
+    ok(/allow Turnaround to install apps/.test(d), 'the one-time permission is explained when Android asks for it', d);
+  }
+  ok(w.errors.length === 0, 'no errors in the console', w.errors);
+  await ctx.close();
+  srv.close();
+}
+
 (async () => {
   for (const d of ['site/index.html', 'site/sw.js', 'www/index.html']) if (!fs.existsSync(path.join(ROOT, d))) { console.error(`${d} is missing: run npm run build first`); process.exit(1); }
   const browser = await pw.chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
-  try { await website(browser); await app(browser); } finally { await browser.close(); }
+  try { await website(browser); await app(browser); await appLive(browser, 'a newer page'); await appLive(browser, 'needs a new app file'); } finally { await browser.close(); }
   console.log(fails ? `${fails} web check(s) failed` : 'web checks passed');
   process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

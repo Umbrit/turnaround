@@ -19,7 +19,11 @@ const version = build ? pkg.version.replace(/\.\d+$/, '') + '.' + build : pkg.ve
 const now = new Date();
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const date = `${now.getUTCDate()} ${MON[now.getUTCMonth()]} ${now.getUTCFullYear()}`;
-const INFO = { version, build, date, commit: (process.env.TURNAROUND_COMMIT || '').slice(0, 12), site, apk: process.env.TURNAROUND_APK === '1' };
+/* nativeApi: the version of the app's native side (android/.../LiveUpdatePlugin.java, NATIVE_API) this page needs.
+   Raise it, together with that constant, only when the page starts needing something a new APK adds. Until then
+   every release reaches installed apps by itself, as a live update of the page (see docs/ANDROID.md). */
+const nativeApi = Number.isInteger(cfg.nativeApi) ? cfg.nativeApi : 1;
+const INFO = { version, build, date, commit: (process.env.TURNAROUND_COMMIT || '').slice(0, 12), site, apk: process.env.TURNAROUND_APK === '1', nativeApi };
 
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const must = (cond, msg) => { if (!cond) { console.error('build-web: ' + msg); process.exit(1); } };
@@ -158,12 +162,8 @@ const hash = crypto.createHash('sha256');
 for (const f of ['index.html', ...precache.slice(1)]) hash.update(fs.readFileSync(path.join(SITE, f)));
 const cacheId = `${version}-${hash.digest('hex').slice(0, 10)}`;
 write(path.join(SITE, 'sw.js'), fs.readFileSync(P('web/sw.js'), 'utf8').replace("'__CACHE__'", () => JSON.stringify(cacheId)).replace("['__PRECACHE__']", () => JSON.stringify(precache)));
-write(path.join(SITE, 'version.json'), JSON.stringify({ version, build, date, commit: INFO.commit, apk: INFO.apk ? 'turnaround.apk' : null }, null, 2) + '\n');
-write(path.join(SITE, '404.html'), fs.readFileSync(P('web/404.html'), 'utf8').replace('__SCOPE__', () => esc(scope)));
-write(path.join(SITE, 'robots.txt'), cfg.searchEngines ? `User-agent: *\nAllow: /\n` : `User-agent: *\nDisallow: /\n`);
-write(path.join(SITE, '.nojekyll'), '');
-
-/* the Android app's files */
+/* the Android app's page, also served from the site (app/): installed apps fetch it as a live update. version.json lists
+   every file with its hash, so an app only ever uses a complete set that matches (scripts/add-apk-info.js adds the APK's own hash later). */
 const WWW = P('www');
 fresh(WWW);
 write(path.join(WWW, 'index.html'), wrap('app'));
@@ -171,6 +171,19 @@ copyDir(P('web/fonts'), path.join(WWW, 'fonts'), f => FONT_FILES.includes(f));
 /* shown instead of the game on a phone whose WebView is too old for it (android.minWebViewVersion in capacitor.config.json) */
 write(path.join(WWW, 'update-webview.html'), fs.readFileSync(P('web/update-webview.html'), 'utf8')
   .replace('__SITE__', () => esc(site)).replace('__SITE_TEXT__', () => esc(site.replace(/^https?:\/\//, '').replace(/\/$/, ''))));
+const listFiles = (dir, rel = '') => fs.readdirSync(path.join(dir, rel)).sort().flatMap(f => {
+  const r = rel ? rel + '/' + f : f;
+  return fs.statSync(path.join(dir, r)).isDirectory() ? listFiles(dir, r) : [r];
+});
+const liveFiles = listFiles(WWW).map(f => {
+  const b = fs.readFileSync(path.join(WWW, f));
+  return { path: f, size: b.length, sha256: crypto.createHash('sha256').update(b).digest('hex') };
+});
+copyDir(WWW, path.join(SITE, 'app'));
+write(path.join(SITE, 'version.json'), JSON.stringify({ version, build, date, commit: INFO.commit, apk: INFO.apk ? 'turnaround.apk' : null, nativeApi, live: { build, files: liveFiles } }, null, 2) + '\n');
+write(path.join(SITE, '404.html'), fs.readFileSync(P('web/404.html'), 'utf8').replace('__SCOPE__', () => esc(scope)));
+write(path.join(SITE, 'robots.txt'), cfg.searchEngines ? `User-agent: *\nAllow: /\n` : `User-agent: *\nDisallow: /\n`);
+write(path.join(SITE, '.nojekyll'), '');
 
 const kb = f => (fs.statSync(f).size / 1024).toFixed(1) + ' KB';
 if (require.main === module) console.log(`built site/ and www/: Turnaround ${version} (${date})${site ? ' for ' + site : ''}; site/index.html ${kb(path.join(SITE, 'index.html'))}, www/index.html ${kb(path.join(WWW, 'index.html'))}`);

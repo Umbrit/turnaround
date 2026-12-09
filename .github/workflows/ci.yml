@@ -131,9 +131,19 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
       - name: Copy the app page into the Android project
-        run: npx cap sync android
+        # the test APK asks a pretend website on the emulator's host (10.0.2.2) for updates, which scripts/android-smoke.js serves
+        run: |
+          TURNAROUND_SITE=http://10.0.2.2:8099/ node scripts/build-web.js
+          npx cap sync android
       - name: Build the test APK (installs beside the real app as Turnaround Dev)
-        run: scripts/gradle.sh assembleDebug --stacktrace
+        run: |
+          scripts/gradle.sh assembleDebug --stacktrace
+          mkdir -p apk-out
+          cp android/app/build/outputs/apk/debug/app-debug.apk apk-out/app-debug.apk
+      - name: Build a newer test APK, for the emulator to update to
+        run: |
+          scripts/gradle.sh assembleDebug --stacktrace -PturnaroundVersionCode=999 -PturnaroundVersionName=9.9.999
+          cp android/app/build/outputs/apk/debug/app-debug.apk apk-out/app-debug-999.apk
       - name: Check what's inside the APK
         run: |
           set -euo pipefail
@@ -150,7 +160,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: turnaround-dev-apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: apk-out/*.apk
           retention-days: 14
 
   android-play:
@@ -186,7 +196,7 @@ jobs:
           arch: x86_64
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: node scripts/android-smoke.js apk/app-debug.apk
+          script: UPDATE_APK=apk/app-debug-999.apk node scripts/android-smoke.js apk/app-debug.apk
       - name: Keep the emulator screenshots
         if: always()
         uses: actions/upload-artifact@v7
