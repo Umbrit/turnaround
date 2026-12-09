@@ -1,19 +1,24 @@
-/* Turnaround: Shortcut (starting version). A project as a network of tasks: tap the critical path, the longest
+/* Turnaround: Shortcut. A project as a network of tasks: tap the critical path, the longest
    chain from start to finish. Three tries; the critical tasks you picked lock in. At the end every task shows its
    spare days (float) and the shortest finish time. */
 const PathGame = (() => {
 const { esc, ic } = U;
+const TRIES = 3;
 const G = {
-  id: 'path', name: 'Shortcut', go: 'See the project', preview: true,
+  id: 'path', name: 'Shortcut', go: 'See the project', noun: 'project',
   intro: 'A project, split into tasks. The arrows show which tasks must finish before others can start.',
   rules: [
     ['path', 'Find the <b>critical path</b>: the longest chain of tasks from start to finish. It sets the shortest time the project can take.'],
-    ['tap', 'Tap tasks to build your chain, from the first task to the last. The total shows as you go.'],
+    ['tap', 'Tap tasks to build your chain, from a first task to the last. The total shows as you go.'],
     ['check', 'Check it. You get <b>three tries</b>, and the critical tasks you picked lock in.'],
-    ['clock', 'Tasks off the critical path have spare days, called float: they can start late without delaying the finish.']
-  ]
+    ['clock', 'Tasks off the critical path have spare days, called float: they can start late without delaying the finish.'],
+    ['flame', 'A new project every day: gentle on Monday, hardest on Saturday.']
+  ],
+  out: r => (r.st === 'play' ? null : { win: r.st === 'won', b: r.st === 'won' ? r.t.length - 1 : TRIES }),
+  bars: [['1'], ['2'], ['3'], ['✕', 'Not solved']],
+  barsTitle: 'Tries to solve',
+  streakRule: 'Your streak counts days in a row solved.'
 };
-const TRIES = 3;
 let app = null, DAY = 0, P = PATH[0], ro = null, C = null;
 const pz = i => PATH[((i % PATH.length) + PATH.length) % PATH.length];
 const rec = () => Store.peek(DAY, 'path') || { sel: [], t: [], lock: [], st: 'play' };
@@ -105,8 +110,8 @@ function render(o = {}) {
   const fb = !done && last ? `<p class="ph-fb">That path took ${plural(days(last), 'day')}, but there’s a longer chain.${r.lock.length ? ` The ${r.lock.length === 1 ? 'task' : 'tasks'} in yellow ${r.lock.length === 1 ? 'is' : 'are'} on it.` : ' None of those tasks is on it.'}</p>` : '';
   app.innerHTML = `<div class="xg xg-path${done ? ' done' : ''}">
     <section class="ph-top" aria-label="The project">
-      <div><p class="ph-k"><span class="xg-pv">Preview</span>Project</p><h1 tabindex="-1">${esc(P.name)}</h1><p class="ph-what">${esc(P.what)}</p></div>
-      <span class="xlvl" role="img" aria-label="Level ${P.lvl} of 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= P.lvl ? 'f' : ''}"></i>`).join('')}</span>
+      <div><p class="ph-k">${XG.practice('path', DAY) ? '<span class="xg-pr">Practice</span>' : ''}Project</p><h1 tabindex="-1">${esc(P.name)}</h1><p class="ph-what">${esc(P.what)}</p></div>
+      ${XG.lvl(P.lvl)}
     </section>
     <p class="ph-q">${done ? 'The critical path is in yellow. The other tasks show their spare days.' : 'Tap the tasks on the <b>critical path</b>: the longest chain from start to finish.'}</p>
     <div class="ph-fig" style="${grid()}"><svg class="ph-svg" aria-hidden="true"></svg>${boxes(r, done)}</div>
@@ -146,12 +151,15 @@ function check() {
   Shell.say(r.st === 'won' ? `Right: ${C.crit.join(', ')}. ${C.end} days.` : r.st === 'lost' ? `Not this time. The critical path is ${C.crit.join(', ')}, ${C.end} days.` : `That path takes ${days(r.t[r.t.length - 1])} days. There’s a longer one.`);
   const nb = app.querySelector(r.st === 'play' ? '.ph-t:not(:disabled)' : '[data-act=next]'); if (nb) nb.focus({ preventScroll: true });
 }
-const shareLines = r => [`${XG.sqText(r.t.map(t => (isRight(t) ? 'y' : 'w')))} ${r.st === 'won' ? r.t.length : 'X'}/${TRIES}`, 'Critical path'];
+/* share: a row per try, a square per task in the path (yellow if it's critical), then the score and the project */
+const rowMarks = t => sorted(t).map(id => (C.crit.includes(id) ? 'y' : 'w'));
+const shareLines = r => [...r.t.map(t => XG.sqText(rowMarks(t))), `${r.st === 'won' ? r.t.length : 'X'}/${TRIES} · ${P.name}, level ${P.lvl}, ${C.end} days`];
 function act(a, t) {
   if (a === 'phtap') tap(t.dataset.id);
   else if (a === 'phcheck') check();
   else if (a === 'xcopy') Shell.copyText(XG.shareText(G, DAY, shareLines(rec())), t, 'Your Shortcut result');
   else if (a === 'xhelp') XG.help(G, t);
+  else if (a === 'xstats') XG.statsSheet(G, t);
 }
 function key(e) {
   if (e.ctrlKey || e.metaKey || e.altKey || rec().st !== 'play') return;
@@ -170,9 +178,12 @@ function unmount() { if (ro) ro.disconnect(); ro = null; document.body.classList
 function onSetting(k) { if ((k === 'review' || k === 'test') && app) { XG.head(G, DAY); render(); if (k === 'review' && Store.set.review) XG.toReview(); } }
 function status(i) {
   const r = Store.peek(i, 'path');
-  if (r && r.st !== 'play') return { state: 'done', done: true, good: r.st === 'won', line: r.st === 'won' ? `Solved in ${r.t.length}` : 'Not this time', say: r.st === 'won' ? `solved in ${r.t.length}` : 'not solved' };
+  if (r && r.st !== 'play') {
+    const c = cpm(pz(i)), sq = r.t.map(t => (t.length === c.crit.length && c.crit.every(id => t.includes(id)) ? 'y' : 'w'));
+    return { state: 'done', done: true, good: r.st === 'won', line: r.st === 'won' ? `Solved in ${r.t.length}` : 'Not this time', say: r.st === 'won' ? `solved in ${r.t.length}` : 'not solved', share: `Shortcut ${XG.sqText(sq)} ${r.st === 'won' ? r.t.length : 'X'}/${TRIES}${r.a ? ' (practice)' : ''}` };
+  }
   if (r && r.t && r.t.length) { const left = TRIES - r.t.length; return { state: 'play', done: false, line: `${left} ${left === 1 ? 'try' : 'tries'} left`, say: `${left} tries left` }; }
   return { state: 'new', done: false, line: 'Critical path', say: 'critical path, not played' };
 }
-return { id: 'path', name: 'Shortcut', icon: U.ic('path', 22), preview: true, blurb: 'Find the critical path through a project’s tasks.', mount, unmount, act, key, onSetting, status, _data: PATH, _cpm: cpm };
+return { id: 'path', name: 'Shortcut', icon: U.ic('path', 22), blurb: 'Find the critical path through a project’s tasks.', mount, unmount, act, key, onSetting, status, _data: PATH, _cpm: cpm };
 })();

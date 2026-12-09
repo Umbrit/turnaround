@@ -293,7 +293,7 @@ function statsSheet(from) {
     <div class="figs"><div><b>${st.played}</b><span>Played</span></div><div><b>${st.pct}%</b><span>Solved</span></div><div><b>${st.cur}</b><span>Streak</span></div><div><b>${st.best}</b><span>Best streak</span></div></div>
     <h3>Tries to solve</h3>
     <div class="dist">${[1, 2, 3, 4].map(n => bar(n, st.dist[n - 1], real && t.st === 'won' && t.g.length === n)).join('')}${bar('✕', st.lost, real && t.st === 'lost', 'Not solved')}</div>
-    <p class="small" style="margin-top:14px">Only terms played on their own day count. ${Store.ok ? 'Saved in this browser only.' : 'This browser isn’t saving games, so these reset when you leave.'}</p></div>`, { from, name: 'jgstats' });
+    <p class="small" style="margin-top:14px">Only terms played on their own day count. ${Store.ok ? `Saved ${Shell.saved()} only.` : 'This browser isn’t saving games, so these reset when you leave.'}</p></div>`, { from, name: 'jgstats' });
 }
 const shareText = () => E.share(PZ, rec(), { practice: practice(), streak: stats().cur });
 

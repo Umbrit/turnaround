@@ -85,7 +85,7 @@ Shell.boot({
   shock: typeof ShockGame !== 'undefined' ? ShockGame : Stub('shock', 'Shockwave', 'bolt'),
   brk: typeof BreakGame !== 'undefined' ? BreakGame : Stub('brk', 'Breakpoint', 'cross'),
   gap: typeof GapGame !== 'undefined' ? GapGame : Stub('gap', 'Cash Gap', 'grid'),
-  /* the newer games, in starting versions; any not built yet are simply left out */
+  /* the four More games; any not built yet are simply left out */
   ...(typeof MixGame !== 'undefined' ? { mix: MixGame } : {}),
   ...(typeof RankGame !== 'undefined' ? { rank: RankGame } : {}),
   ...(typeof StaffGame !== 'undefined' ? { staff: StaffGame } : {}),

@@ -1,11 +1,12 @@
-// Plays one Staffroom day: every answer right except the second.
+// Plays one Staffroom day, checking the screen after every answer (the reason shows then, so it's the tallest).
+// Even days miss the second question (5 of 6, a pass); odd days miss every second question (3 of 6, not a pass).
 module.exports = async (p, snap) => {
-  const qs = await p.evaluate(() => { const d = StaffGame._data[Shell.sel % 3]; return d.rounds.flatMap(r => [r.q1.a, r.q2.a]); });
+  const { qs, day } = await p.evaluate(() => { const d = StaffGame._data[Shell.sel % StaffGame._data.length]; return { qs: d.rounds.flatMap(r => [[r.q1.a, r.q1.opts.length], [r.q2.a, r.q2.opts.length]]), day: Shell.sel }; });
+  const miss = day % 2 ? [1, 3, 5] : [1];
   for (let s = 0; s < 6; s++) {
-    const pick = s === 1 ? (qs[s] + 1) % 3 : qs[s];
+    const [a, n] = qs[s], pick = miss.includes(s) ? (a + 1) % n : a;
     await p.click(`.st-o[data-j="${pick}"]`); await p.waitForTimeout(150);
-    if (s === 0) await snap('staffroom-q1');
-    if (s === 1) await snap('staffroom-q2-wrong');
+    await snap(`staffroom-q${s + 1}${miss.includes(s) ? '-wrong' : ''}`);
     await p.click('#stnext'); await p.waitForTimeout(200);
   }
   await p.waitForTimeout(700);

@@ -1,41 +1,80 @@
-/* Turnaround: Pecking Order (starting version). Five made-up firms and two lines of their accounts.
+/* Turnaround: Pecking Order. Five made-up firms and two or three lines of their figures.
    Put them in order by the day's measure, highest first: tap two firms to swap them. Three tries;
    firms in the right place lock in after each. At the end every firm shows its figure. */
 const RankGame = (() => {
 const { esc, ic } = U;
+const TRIES = 3;
 const G = {
-  id: 'rank', name: 'Pecking Order', go: 'See the firms', preview: true,
-  intro: 'Five made-up firms, a few lines of their accounts, and one measure. Put them in order, highest first.',
+  id: 'rank', name: 'Pecking Order', short: 'Pecking Order', go: 'See the firms', noun: 'set of firms',
+  intro: 'Five made-up firms, a few lines of their figures, and one measure. Put them in order, highest first.',
   rules: [
-    ['order', 'Work out today’s measure for each firm, in your head or on paper.'],
+    ['order', 'Work out today’s measure for each firm, in your head or on paper. The formula is on the card.'],
     ['tap', '<b>Tap two firms to swap them.</b> Highest goes at the top.'],
     ['check', 'Check your order. Firms in the right place lock in. You get <b>three tries</b>.'],
-    ['help', 'At the end, every firm shows its figure, with the working in the detailed review.']
-  ]
+    ['flame', 'A new measure every day: gentle on Monday, hardest on Saturday. At the end, every firm shows its figure.']
+  ],
+  /* stats: solved in 1, 2 or 3 tries, or not */
+  out: (r, i) => (r.st === 'play' ? null : { win: r.st === 'won', b: r.st === 'won' ? r.t.length - 1 : TRIES }),
+  bars: [['1'], ['2'], ['3'], ['✕', 'Not solved']],
+  barsTitle: 'Tries to solve',
+  streakRule: 'Your streak counts days in a row solved.'
 };
-const TRIES = 3;
 let app = null, DAY = 0, P = RANK[0], picked = -1;
 const pz = i => RANK[((i % RANK.length) + RANK.length) % RANK.length];
-const value = (p, f) => f[2 + p.num] / f[2 + p.den] * (p.pct ? 100 : 1);
-/* the right order: firm indexes, highest measure first */
-const right = p => p.firms.map((f, k) => k).sort((a, b) => value(p, p.firms[b]) - value(p, p.firms[a]));
+const value = (p, f) => RANK.value(p, f);
+const right = p => RANK.right(p);
 const fresh = () => ({ o: P.firms.map((f, k) => k), t: [], lock: [0, 0, 0, 0, 0], st: 'play' });
 const rec = () => Store.peek(DAY, 'rank') || fresh();
-/* money in short: £56k, £1m, −£6k */
-const short = v => { const a = Math.abs(v), s = v < 0 ? U.MINUS : ''; return a >= 1e6 ? `${s}£${+(a / 1e6).toFixed(1)}m` : `${s}£${Math.round(a / 1000)}k`; };
-const shown = v => (P.pct ? `${Math.round(v * 10) / 10}%`.replace('-', U.MINUS) : (Math.round(v * 100) / 100).toFixed(2).replace(/0$/, ''));
-const marks = (o) => o.map((k, pos) => (right(P)[pos] === k ? 'y' : 'w'));
+const M = U.MINUS;
+/* a figure in a column: money in short (£56k, £1.46m, £4.50), a count (3,600) or a change (+10%) */
+const trim = (v, d) => String(+v.toFixed(d));
+function money(v) {
+  const a = Math.abs(v), s = v < 0 ? M : '';
+  if (a >= 1e6) return `${s}£${trim(a / 1e6, 2)}m`;
+  if (a >= 1000 && a % 1000 === 0) return `${s}£${a / 1000}k`;
+  if (a >= 10000) return `${s}£${trim(a / 1000, 1)}k`;
+  if (a >= 1000) return `${s}£${a.toLocaleString('en-GB')}`;
+  return `${s}£${Math.round(a) === a ? a : a.toFixed(2)}`;
+}
+const count = v => (v < 0 ? M : '') + Math.abs(v).toLocaleString('en-GB');
+const change = v => (v > 0 ? '+' : v < 0 ? M : '') + Math.abs(v) + '%';
+const cell = (v, fmt) => (fmt === 'n' ? count(v) : fmt === 'p' ? change(v) : money(v));
+/* the measure itself, as the answer shows it */
+function shown(v, p = P) {
+  const u = p.unit;
+  if (u === '%') return (v < 0 ? M : '') + trim(Math.abs(v), 1) + '%';
+  if (u === 'ratio') return (Math.round(v * 100) / 100).toFixed(2).replace(/0$/, '');
+  if (u === 'times') return `${trim(v, 1)} times`;
+  if (u === 'days') return `${Math.round(v)} days`;
+  if (u === 'years') return `${trim(v, 1)} ${v === 1 ? 'year' : 'years'}`;
+  if (u === 'g') return XG.money(Math.round(v * 100) / 100);
+  return count(Math.round(v));
+}
+const marks = o => o.map((k, pos) => (right(P)[pos] === k ? 'y' : 'w'));
+const nc = () => P.cols.length;
 
 function rows(r, done) {
   const ok = right(P);
   return r.o.map((k, pos) => {
     const f = P.firms[k], lk = done ? ok[pos] === k : r.lock[pos], sel = picked === pos;
-    const fig = `<span class="pk-n">${short(f[2])}</span><span class="pk-n">${short(f[3])}</span>`;
-    const label = `${pos + 1}. ${f[0]}, ${f[1]}. ${P.cols[0]} ${U.plain(short(f[2]))}, ${P.cols[1]} ${U.plain(short(f[3]))}.${done ? ` ${P.measure} ${U.plain(shown(value(P, f)))}.` : ''}${lk ? ' In the right place.' : ''}${sel ? ' Picked up: tap another firm to swap.' : ''}`;
+    const figs = P.cols.map(([, fmt], c) => `<span class="pk-n">${cell(f[2 + c], fmt)}</span>`).join('');
+    const said = P.cols.map(([lab, fmt], c) => `${lab} ${U.plain(cell(f[2 + c], fmt))}`).join(', ');
+    const label = `${pos + 1}. ${f[0]}, ${f[1]}. ${said}.${done ? ` ${P.measure} ${U.plain(shown(value(P, f)))}.` : ''}${lk ? ' In the right place.' : ''}${sel ? ' Picked up: tap another firm to swap.' : ''}`;
     return `<li><button type="button" class="pk-r${lk ? ' lk' : ''}${sel ? ' sel' : ''}${done && !lk ? ' bad' : ''}" data-act="pkpick" data-pos="${pos}" aria-label="${esc(label)}"${done || lk ? ' disabled' : ''}>
       <span class="pk-pos" aria-hidden="true">${lk ? ic('check', 15) : pos + 1}</span>
-      <span class="pk-f"><b>${esc(f[0])}</b><small>${esc(f[1])}</small></span>${done ? `<span class="pk-v">${shown(value(P, f))}</span>` : fig}</button></li>`;
+      <span class="pk-f"><b>${esc(f[0])}</b><small>${esc(f[1])}</small></span>${done ? `<span class="pk-v">${shown(value(P, f))}</span>` : figs}</button></li>`;
   }).join('');
+}
+/* the working for one firm, for the review: 45 ÷ 150 × 100 = 30% */
+function working(f) {
+  const v = f.slice(2).map((x, c) => U.plain(cell(x, P.cols[c][1]))), n = P.num, d = P.den;
+  const sum = {
+    pct: () => `${v[n]} ÷ ${v[d]} × 100`, div: () => `${v[n]} ÷ ${v[d]}`, days: () => `${v[n]} ÷ ${v[d]} × 365`,
+    growth: () => `(${v[1]} − ${v[0]}) ÷ ${v[0]} × 100`, sub: () => `${v[0]} − ${v[1]}`, mul: () => `${v[0]} × ${v[1]}`,
+    acid: () => `(${v[0]} − ${v[1]}) ÷ ${v[2]}`, be: () => `${v[0]} ÷ (${v[1]} − ${v[2]})`, opm: () => `(${v[1]} − ${v[2]}) ÷ ${v[0]} × 100`,
+    roce: () => `${v[0]} ÷ (${v[1]} + ${v[2]}) × 100`, mos: () => `(${v[0]} − ${v[1]}) ÷ ${v[0]} × 100`, ped: () => `${v[1]} ÷ ${v[0]}`
+  }[P.fx]();
+  return `${sum} = <b>${shown(value(P, f))}</b>`;
 }
 function render(o = {}) {
   if (!app) return;
@@ -44,18 +83,18 @@ function render(o = {}) {
   const bar = done
     ? XG.result(G, DAY, { stamp: r.st === 'won' ? (r.t.length === 1 ? 'First try!' : `Got it in ${r.t.length}`) : 'Not this time', bad: r.st !== 'won', fresh: o.fresh, marks: marks(r.t[r.t.length - 1]), marksLabel: `${n} of 5 in the right place`, line: r.st === 'won' ? 'All five in the right order.' : 'Here’s the right order, with each firm’s figure.', reviewDesc: 'The working for every firm, and what the measure tells you.' })
     : `<div class="xg-play"><span class="xg-count">${XG.sqHTML([...r.t.map(t => (marks(t).every(x => x === 'y') ? 'y' : 'w')), ...Array(left).fill('e')])}<small>${left} ${left === 1 ? 'try' : 'tries'} left</small></span><button type="button" class="btn" data-act="pkcheck" id="pkcheck">Check ${ic('check', 20)}</button></div>`;
-  app.innerHTML = `<div class="xg xg-rank${done ? ' done' : ''}">
+  app.innerHTML = `<div class="xg xg-rank${done ? ' done' : ''}${nc() === 3 ? ' c3' : ''}">
     <section class="pk-m" aria-label="Today’s measure">
-      <div class="pk-mt"><p class="pk-k"><span class="xg-pv">Preview</span>Today’s measure</p><span class="xlvl" role="img" aria-label="Level ${P.lvl} of 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= P.lvl ? 'f' : ''}"></i>`).join('')}</span></div>
+      <div class="pk-mt"><p class="pk-k">${XG.practice('rank', DAY) ? '<span class="xg-pr">Practice</span>' : ''}Today’s measure</p>${XG.lvl(P.lvl)}</div>
       <h1 tabindex="-1">${esc(P.measure)}</h1>
       <p class="pk-fx">= ${esc(P.formula)}</p>
     </section>
     <p class="pk-hint" id="pkhint">${done ? 'Highest at the top.' : picked >= 0 ? 'Now tap the firm to swap it with.' : r.t.length ? `${n} of 5 in the right place. Swap the others.` : 'Highest at the top. Tap two firms to swap them.'}</p>
     <div class="pk-list">
-      <div class="pk-h" aria-hidden="true"><span></span><span>Firm</span>${done ? `<span>${esc(P.tag || P.measure)}</span>` : `<span>${esc(P.cols[0])}</span><span>${esc(P.cols[1])}</span>`}</div>
+      <div class="pk-h" aria-hidden="true"><span></span><span>Firm</span>${done ? `<span>${esc(P.tag)}</span>` : P.cols.map(([lab]) => `<span>${esc(lab)}</span>`).join('')}</div>
       <ol class="pk-ol" aria-label="Your order, highest first">${rows(r, done)}</ol>
     </div>
-    ${done && Store.set.review ? XG.reviewWrap('The working', `<ol class="pk-work">${right(P).map(k => { const f = P.firms[k]; return `<li><b>${esc(f[0])}</b>: ${U.plain(short(f[2 + P.num]))} ÷ ${U.plain(short(f[2 + P.den]))}${P.pct ? ' × 100' : ''} = <b>${shown(value(P, f))}</b></li>`; }).join('')}</ol><p>${esc(P.lesson)}</p>`) : ''}
+    ${done && Store.set.review ? XG.reviewWrap('The working', `<ol class="pk-work">${right(P).map(k => { const f = P.firms[k]; return `<li><b>${esc(f[0])}</b>: ${working(f)}</li>`; }).join('')}</ol><p>${esc(P.lesson)}</p>`) : ''}
     <div class="xg-bar">${bar}</div>
   </div>`;
   document.body.classList.toggle('fit', !(done && Store.set.review));
@@ -87,12 +126,14 @@ function check() {
   Shell.say(r.st === 'won' ? 'All five in the right order.' : r.st === 'lost' ? 'Not this time. The right order is shown, with each figure.' : `${n} of 5 in the right place. They’re locked in.`);
   const nb = app.querySelector(r.st === 'play' ? '.pk-r:not(:disabled)' : '[data-act=next]'); if (nb) nb.focus({ preventScroll: true });
 }
-const shareLines = r => [...r.t.map(t => XG.sqText(marks(t))), `${r.st === 'won' ? r.t.length : 'X'}/${TRIES} · ${P.measure}`];
+/* share: one row of squares per try, then the score and the measure */
+const shareLines = r => [...r.t.map(t => XG.sqText(marks(t))), `${r.st === 'won' ? r.t.length : 'X'}/${TRIES} · ${P.measure}, level ${P.lvl}`];
 function act(a, t) {
   if (a === 'pkpick') pick(+t.dataset.pos);
   else if (a === 'pkcheck') check();
   else if (a === 'xcopy') Shell.copyText(XG.shareText(G, DAY, shareLines(rec())), t, 'Your Pecking Order result');
   else if (a === 'xhelp') XG.help(G, t);
+  else if (a === 'xstats') XG.statsSheet(G, t);
 }
 function key(e) {
   if (e.key === 'Escape' && picked >= 0) { const p = picked; picked = -1; render(); focusPos(p); return; }
@@ -116,9 +157,12 @@ function unmount() { document.body.classList.remove('fit'); app = null; picked =
 function onSetting(k) { if ((k === 'review' || k === 'test') && app) { XG.head(G, DAY); render(); if (k === 'review' && Store.set.review) XG.toReview(); } }
 function status(i) {
   const r = Store.peek(i, 'rank'), p = pz(i);
-  if (r && r.st !== 'play') return { state: 'done', done: true, good: r.st === 'won', line: r.st === 'won' ? `Solved in ${r.t.length}` : 'Not this time', say: r.st === 'won' ? `solved in ${r.t.length}` : 'not solved' };
+  if (r && r.st !== 'play') {
+    const keep = P; P = p; const first = XG.sqText(marks(r.t[0])); P = keep;
+    return { state: 'done', done: true, good: r.st === 'won', line: r.st === 'won' ? `Solved in ${r.t.length}` : 'Not this time', say: r.st === 'won' ? `solved in ${r.t.length}` : 'not solved', share: `Pecking Order ${first} ${r.st === 'won' ? r.t.length : 'X'}/${TRIES}${r.a ? ' (practice)' : ''}` };
+  }
   if (r && r.t && r.t.length) { const left = TRIES - r.t.length; return { state: 'play', done: false, line: `${left} ${left === 1 ? 'try' : 'tries'} left`, say: `${left} tries left` }; }
-  return { state: 'new', done: false, line: p.tag || p.measure, say: `${p.measure}, not played` };
+  return { state: 'new', done: false, line: p.tag, say: `${p.measure}, not played` };
 }
-return { id: 'rank', name: 'Pecking Order', icon: U.ic('order', 22), preview: true, blurb: 'Rank five firms by a measure from their accounts.', mount, unmount, act, key, onSetting, status, _data: RANK, _right: right };
+return { id: 'rank', name: 'Pecking Order', icon: U.ic('order', 22), blurb: 'Rank five firms by a measure from their accounts.', mount, unmount, act, key, onSetting, status, _data: RANK, _right: right, _shown: shown, _cell: cell };
 })();
