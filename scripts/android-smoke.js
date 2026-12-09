@@ -77,6 +77,8 @@ const back = async () => { adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); aw
   ok(s.build && s.build.target === 'app', 'the app build of the page', s.build);
   ok(s.rubik, 'Rubik is loaded from inside the APK');
   ok(s.view === 'today' && !s.dark, 'opens on Today, light in light mode');
+  const upd = await js("fetch('/update-webview.html').then(r => r.ok ? r.text() : '').then(t => t.includes('play.google.com') && !t.includes('__SITE'))");
+  ok(upd, 'the page for phones with an old WebView is inside the APK');
 
   /* back, as a new player meets it: the welcome sheet, settings, a game's how-to-play, the game, then away */
   const where = () => js('JSON.stringify({ view: Shell.view, sheet: Shell.sheetOpen, hash: location.hash })');

@@ -168,6 +168,9 @@ const WWW = P('www');
 fresh(WWW);
 write(path.join(WWW, 'index.html'), wrap('app'));
 copyDir(P('web/fonts'), path.join(WWW, 'fonts'), f => FONT_FILES.includes(f));
+/* shown instead of the game on a phone whose WebView is too old for it (android.minWebViewVersion in capacitor.config.json) */
+write(path.join(WWW, 'update-webview.html'), fs.readFileSync(P('web/update-webview.html'), 'utf8')
+  .replace('__SITE__', () => esc(site)).replace('__SITE_TEXT__', () => esc(site.replace(/^https?:\/\//, '').replace(/\/$/, ''))));
 
 const kb = f => (fs.statSync(f).size / 1024).toFixed(1) + ' KB';
 if (require.main === module) console.log(`built site/ and www/: Turnaround ${version} (${date})${site ? ' for ' + site : ''}; site/index.html ${kb(path.join(SITE, 'index.html'))}, www/index.html ${kb(path.join(WWW, 'index.html'))}`);

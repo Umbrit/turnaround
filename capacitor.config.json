@@ -3,8 +3,12 @@
   "appName": "Turnaround",
   "webDir": "www",
   "loggingBehavior": "debug",
+  "server": {
+    "errorPath": "update-webview.html"
+  },
   "android": {
-    "allowMixedContent": false
+    "allowMixedContent": false,
+    "minWebViewVersion": 88
   },
   "plugins": {
     "SplashScreen": {

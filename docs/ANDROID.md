@@ -34,6 +34,11 @@ launch screen (dark at night), light and dark themes that follow the phone, edge
 Capacitor's SystemBars, and phones kept upright (`MainActivity`), because every screen is laid out for a phone held
 that way. Tablets turn freely.
 
+The game runs in the phone's Android System WebView, which needs to be version 88 or later (`android.minWebViewVersion`
+in `capacitor.config.json`): the code uses ES2020 and the layout uses flex `gap`, `inset` and `aspect-ratio`. On an
+older WebView the app shows `web/update-webview.html` (a link to update it on Google Play, or to play in the browser)
+instead of a blank screen. Raise the number if the game starts to need something newer.
+
 ## Signing (one-time setup)
 
 Android only installs an update over an app signed with the same key, so every release is signed with one key:
