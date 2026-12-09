@@ -92,12 +92,12 @@ jobs:
           retention-days: 7
 
   android:
-    name: Android test build
+    name: Android test build, played on an emulator
     needs: build
     # runs unless the Release workflow calls this with android: false (inputs are empty on other events)
     if: ${{ format('{0}', inputs.android) != 'false' }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -118,8 +118,41 @@ jobs:
       - name: Build the test APK (installs beside the real app as Turnaround Dev)
         working-directory: android
         run: ./gradlew assembleDebug --stacktrace
+      - name: Check what's inside the APK
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$BT/aapt2" dump badging "$APK" | grep -E "^(package|sdkVersion|targetSdkVersion|application-label:|launchable-activity|uses-permission)"
+          unzip -l "$APK" | grep -E "assets/public/(index.html|fonts/rubik-latin-wght-normal.woff2)$"
+          unzip -p "$APK" assets/public/index.html > /tmp/app-page.html
+          grep -q "window.TURNAROUND_BUILD" /tmp/app-page.html
+          grep -q "capacitorExports" /tmp/app-page.html
+          if grep -q "fonts.googleapis.com" /tmp/app-page.html; then echo "the app page still loads Google Fonts"; exit 1; fi
       - uses: actions/upload-artifact@v7
         with:
           name: turnaround-dev-apk
           path: android/app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+      - name: Let the emulator use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Play it on an Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: node scripts/android-smoke.js android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Keep the emulator screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-screenshots
+          path: /tmp/shots/android-*.png
+          if-no-files-found: ignore
           retention-days: 14

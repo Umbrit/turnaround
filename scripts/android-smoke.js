@@ -1,0 +1,134 @@
+// Smoke test of a real APK on an Android emulator (CI runs it after the test build; see .github/workflows/ci.yml).
+// Installs the APK, opens it, and drives the page inside the app through the WebView's DevTools connection and adb:
+// the game draws in Rubik inside the native app, the back button closes a sheet, then a game, then puts the app away,
+// copying reaches the phone's clipboard, the phone's dark mode reaches the page, and phones stay upright.
+// usage: node scripts/android-smoke.js <apk> [package]     (needs adb with one device attached)
+const { execFileSync } = require('child_process');
+const fs = require('fs');
+const APK = process.argv[2];
+const PKG = process.argv[3] || 'io.github.umbrit.turnaround.dev';
+const ACT = `${PKG}/io.github.umbrit.turnaround.MainActivity`;
+const SHOTS = process.env.SHOTS || '/tmp/shots';
+const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let fails = 0;
+const ok = (cond, msg, extra) => { console.log(`${cond ? '  ok  ' : '  FAIL'} ${msg}${extra !== undefined ? ' ' + JSON.stringify(extra) : ''}`); if (!cond) fails++; };
+fs.mkdirSync(SHOTS, { recursive: true });
+const shot = name => fs.writeFileSync(`${SHOTS}/android-${name}.png`, execFileSync('adb', ['exec-out', 'screencap', '-p']));
+
+/* ---------- the page inside the app, over the WebView's DevTools socket ---------- */
+let ws = null, seq = 0;
+const waiting = new Map();
+async function connect() {
+  for (let i = 0; i < 60; i++) {
+    const pid = adb('shell', 'pidof', PKG).trim();
+    const sock = pid && adb('shell', 'cat', '/proc/net/unix').split('\n').map(l => (l.match(/@(webview_devtools_remote_\d+)/) || [])[1]).find(s => s === 'webview_devtools_remote_' + pid);
+    if (sock) {
+      adb('forward', 'tcp:9333', 'localabstract:' + sock);
+      try {
+        const list = await (await fetch('http://127.0.0.1:9333/json')).json();
+        const page = list.find(t => t.type === 'page' && /^https?:\/\/localhost/.test(t.url));
+        if (page) {
+          ws = new WebSocket(page.webSocketDebuggerUrl);
+          await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
+          ws.onmessage = m => { const d = JSON.parse(m.data); if (waiting.has(d.id)) { waiting.get(d.id)(d); waiting.delete(d.id); } };
+          return page.url;
+        }
+      } catch (e) { /* not ready yet */ }
+    }
+    await sleep(1000);
+  }
+  throw new Error('could not reach the page inside the app');
+}
+async function js(expr) {
+  const id = ++seq;
+  const p = new Promise(r => waiting.set(id, r));
+  ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: expr, awaitPromise: true, returnByValue: true } }));
+  const d = await p;
+  if (d.result && d.result.exceptionDetails) throw new Error('page error: ' + JSON.stringify(d.result.exceptionDetails.exception || d.result.exceptionDetails.text));
+  return d.result && d.result.result ? d.result.result.value : undefined;
+}
+async function until(expr, ms = 15000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) { try { if (await js(expr)) return true; } catch (e) { /* page still loading */ } await sleep(300); }
+  return false;
+}
+const resumed = () => /(mResumedActivity|topResumedActivity|ResumedActivity)[^\n]*/.exec(adb('shell', 'dumpsys', 'activity', 'activities'))?.[0] || '';
+const back = async () => { adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); await sleep(900); };
+
+(async () => {
+  console.log(`installing ${APK}`);
+  adb('install', '-r', APK);
+  adb('logcat', '-c');
+  adb('shell', 'cmd', 'uimode', 'night', 'no');
+  adb('shell', 'am', 'start', '-W', '-n', ACT);
+  const url = await connect();
+  ok(/^https:\/\/localhost\/?/.test(url), 'the app serves its page from https://localhost', url);
+  ok(await until("typeof Shell !== 'undefined' && !!document.querySelector('#view h1, #view .hub')"), 'the Today screen is drawn');
+  await sleep(1500);
+  shot('today');
+  const s = await js(`(async () => { await document.fonts.ready; const cx = window.capacitorExports; return {
+    native: cx.Capacitor.isNativePlatform(), platform: cx.Capacitor.getPlatform(), build: window.TURNAROUND_BUILD,
+    rubik: document.fonts.check('800 20px Rubik'), view: Shell.view, dark: matchMedia('(prefers-color-scheme: dark)').matches,
+    top: getComputedStyle(document.querySelector('.top')).paddingTop, size: [innerWidth, innerHeight], webview: (navigator.userAgent.match(/Chrome\\/[\\d.]+/) || [''])[0] }; })()`);
+  console.log('  page:', JSON.stringify(s));
+  ok(s.native && s.platform === 'android', 'the page knows it is in the Android app');
+  ok(s.build && s.build.target === 'app', 'the app build of the page', s.build);
+  ok(s.rubik, 'Rubik is loaded from inside the APK');
+  ok(s.view === 'today' && !s.dark, 'opens on Today, light in light mode');
+
+  /* back: sheet, game, away */
+  await js("document.querySelector('[data-act=settings]').click()");
+  await sleep(500);
+  ok(await js('Shell.sheetOpen'), 'settings open');
+  shot('settings');
+  const small = await js("[...document.querySelectorAll('#sheet .small')].map(e => e.textContent).join(' ')");
+  ok(/saved in this app only/.test(small), 'settings say games are saved in this app');
+  await back();
+  ok(await js('!Shell.sheetOpen && Shell.view === "today"'), 'back closes the sheet');
+  await js("Shell.open('jargon')");
+  await sleep(600);
+  ok(await js('Shell.view') === 'jargon', 'a game opens');
+  shot('jargon');
+  await back();
+  ok(await until('Shell.view === "today"', 3000), 'back leaves the game for Today');
+  ok(resumed().includes(PKG), 'the app is still in front', resumed());
+  await back();
+  await sleep(800);
+  ok(!resumed().includes(PKG), 'back on Today puts the app away', resumed());
+  adb('shell', 'am', 'start', '-W', '-n', ACT);
+  await sleep(1200);
+  ok(await until('Shell.view === "today"', 5000), 'opening it again goes straight back to Today');
+
+  /* copying */
+  const clip = await js("(async () => { await navigator.clipboard.writeText('Turnaround No. 3 test'); return (await window.capacitorExports.registerPlugin('Clipboard').read()).value; })()");
+  ok(clip === 'Turnaround No. 3 test', 'copying reaches the phone clipboard', clip);
+
+  /* phones stay upright */
+  adb('shell', 'settings', 'put', 'system', 'accelerometer_rotation', '0');
+  adb('shell', 'settings', 'put', 'system', 'user_rotation', '1');
+  await sleep(1500);
+  const orient = await js('screen.orientation.type + " " + innerWidth + "x" + innerHeight');
+  ok(/^portrait/.test(orient), 'turning the phone keeps the game upright', orient);
+  adb('shell', 'settings', 'put', 'system', 'user_rotation', '0');
+
+  /* dark mode follows the phone */
+  adb('shell', 'cmd', 'uimode', 'night', 'yes');
+  await sleep(2500);
+  if (!ws || ws.readyState !== 1) await connect();
+  const dark = await until("matchMedia('(prefers-color-scheme: dark)').matches", 8000);
+  ok(dark, 'the phone’s dark mode reaches the page');
+  await sleep(500);
+  shot('today-dark');
+  adb('shell', 'cmd', 'uimode', 'night', 'no');
+
+  /* nothing went wrong underneath */
+  const log = adb('logcat', '-d', '-v', 'brief');
+  const crash = log.split('\n').filter(l => /FATAL EXCEPTION|AndroidRuntime: |ANR in /.test(l));
+  ok(!crash.length, 'no crashes in the log', crash.slice(0, 5));
+  const jsErr = log.split('\n').filter(l => /^E\/Capacitor\/Console|Uncaught/.test(l));
+  ok(!jsErr.length, 'no page errors in the log', jsErr.slice(0, 5));
+  if (ws) ws.close();
+  console.log(fails ? `${fails} Android check(s) failed` : 'Android smoke test passed');
+  process.exit(fails ? 1 : 0);
+})().catch(e => { console.error(e); try { console.log(adb('logcat', '-d', '-t', '80')); } catch (x) { /* no log */ } process.exit(1); });
