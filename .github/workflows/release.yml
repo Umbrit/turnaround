@@ -107,7 +107,7 @@ jobs:
         run: |
           set -euo pipefail
           npx cap sync android
-          (cd android && ./gradlew assembleRelease --stacktrace -PturnaroundVersionCode="$TURNAROUND_BUILD" -PturnaroundVersionName="$VERSION")
+          scripts/gradle.sh assembleRelease --stacktrace -PturnaroundVersionCode="$TURNAROUND_BUILD" -PturnaroundVersionName="$VERSION"
           APK=android/app/build/outputs/apk/release/app-release.apk
           BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
           "$BT/apksigner" verify --print-certs "$APK" | grep -E "Signer #1 certificate (DN|SHA-256)"

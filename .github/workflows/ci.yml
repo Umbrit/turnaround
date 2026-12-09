@@ -1,12 +1,12 @@
-# Checks for every pull request (and every branch push): build everything, check the content, play every game
-# in headless Chrome, check the website and the app page, and build a test APK.
+# Checks for every pull request: build everything, check the content, play every game in headless Chrome, check the
+# website and the app page, and build a test APK and play it on an Android emulator.
 # The Release workflow runs these same checks before it publishes anything.
+# (Branch pushes alone don't run it, so each commit of a pull request is built once. Run it by hand from the
+# Actions tab for a branch with no pull request.)
 name: CI
 
 on:
   pull_request:
-  push:
-    branches-ignore: [main]
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -116,8 +116,7 @@ jobs:
       - name: Copy the app page into the Android project
         run: npx cap sync android
       - name: Build the test APK (installs beside the real app as Turnaround Dev)
-        working-directory: android
-        run: ./gradlew assembleDebug --stacktrace
+        run: scripts/gradle.sh assembleDebug --stacktrace
       - name: Check what's inside the APK
         run: |
           set -euo pipefail

@@ -1,7 +1,8 @@
 // Smoke test of a real APK on an Android emulator (CI runs it after the test build; see .github/workflows/ci.yml).
-// Installs the APK, opens it, and drives the page inside the app through the WebView's DevTools connection and adb:
-// the game draws in Rubik inside the native app, the back button closes a sheet, then a game, then puts the app away,
-// copying reaches the phone's clipboard, the phone's dark mode reaches the page, and phones stay upright.
+// Installs the APK, opens it as a new player would, and drives the page inside the app through the WebView's DevTools
+// connection and adb: the game draws in Rubik inside the native app, the back button closes the welcome and help
+// sheets, then leaves a game, then puts the app away; copying reaches the phone's clipboard, the phone's dark mode
+// reaches the page, phones stay upright, and nothing crashes or logs a page error.
 // usage: node scripts/android-smoke.js <apk> [package]     (needs adb with one device attached)
 const { execFileSync } = require('child_process');
 const fs = require('fs');
@@ -9,7 +10,7 @@ const APK = process.argv[2];
 const PKG = process.argv[3] || 'io.github.umbrit.turnaround.dev';
 const ACT = `${PKG}/io.github.umbrit.turnaround.MainActivity`;
 const SHOTS = process.env.SHOTS || '/tmp/shots';
-const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let fails = 0;
 const ok = (cond, msg, extra) => { console.log(`${cond ? '  ok  ' : '  FAIL'} ${msg}${extra !== undefined ? ' ' + JSON.stringify(extra) : ''}`); if (!cond) fails++; };
@@ -77,28 +78,33 @@ const back = async () => { adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); aw
   ok(s.rubik, 'Rubik is loaded from inside the APK');
   ok(s.view === 'today' && !s.dark, 'opens on Today, light in light mode');
 
-  /* back: sheet, game, away */
+  /* back, as a new player meets it: the welcome sheet, settings, a game's how-to-play, the game, then away */
+  const where = () => js('JSON.stringify({ view: Shell.view, sheet: Shell.sheetOpen, hash: location.hash })');
+  ok(await until('Shell.sheetOpen', 5000), 'a new player is welcomed with a sheet');
+  shot('welcome');
+  await back();
+  ok(await until('!Shell.sheetOpen && Shell.view === "today"', 3000), 'back closes the welcome sheet', await where());
   await js("document.querySelector('[data-act=settings]').click()");
-  await sleep(500);
-  ok(await js('Shell.sheetOpen'), 'settings open');
+  ok(await until('Shell.sheetOpen', 3000), 'settings open');
   shot('settings');
   const small = await js("[...document.querySelectorAll('#sheet .small')].map(e => e.textContent).join(' ')");
   ok(/saved in this app only/.test(small), 'settings say games are saved in this app');
   await back();
-  ok(await js('!Shell.sheetOpen && Shell.view === "today"'), 'back closes the sheet');
+  ok(await until('!Shell.sheetOpen && Shell.view === "today"', 3000), 'back closes settings', await where());
   await js("Shell.open('jargon')");
-  await sleep(600);
-  ok(await js('Shell.view') === 'jargon', 'a game opens');
+  ok(await until('Shell.view === "jargon" && Shell.sheetOpen', 3000), 'a game opens, with how to play on the first visit', await where());
+  await back();
+  ok(await until('!Shell.sheetOpen && Shell.view === "jargon"', 3000), 'back closes how to play and stays in the game', await where());
   shot('jargon');
   await back();
-  ok(await until('Shell.view === "today"', 3000), 'back leaves the game for Today');
+  ok(await until('Shell.view === "today" && !location.hash', 3000), 'back leaves the game for Today', await where());
   ok(resumed().includes(PKG), 'the app is still in front', resumed());
   await back();
   await sleep(800);
   ok(!resumed().includes(PKG), 'back on Today puts the app away', resumed());
   adb('shell', 'am', 'start', '-W', '-n', ACT);
   await sleep(1200);
-  ok(await until('Shell.view === "today"', 5000), 'opening it again goes straight back to Today');
+  ok(await until('Shell.view === "today" && !Shell.sheetOpen', 5000), 'opening it again goes straight back to Today', await where());
 
   /* copying */
   const clip = await js("(async () => { await navigator.clipboard.writeText('Turnaround No. 3 test'); return (await window.capacitorExports.registerPlugin('Clipboard').read()).value; })()");
@@ -122,13 +128,16 @@ const back = async () => { adb('shell', 'input', 'keyevent', 'KEYCODE_BACK'); aw
   shot('today-dark');
   adb('shell', 'cmd', 'uimode', 'night', 'no');
 
-  /* nothing went wrong underneath */
-  const log = adb('logcat', '-d', '-v', 'brief');
-  const crash = log.split('\n').filter(l => /FATAL EXCEPTION|AndroidRuntime: |ANR in /.test(l));
-  ok(!crash.length, 'no crashes in the log', crash.slice(0, 5));
-  const jsErr = log.split('\n').filter(l => /^E\/Capacitor\/Console|Uncaught/.test(l));
+  /* nothing went wrong underneath: no crash or freeze of the app, no error from the page */
+  const pid = adb('shell', 'pidof', PKG).trim();
+  const log = adb('logcat', '-d', '-v', 'brief').split('\n');
+  const crash = log.filter(l => /^E\/AndroidRuntime/.test(l) && l.includes('Process: ' + PKG + ','));
+  const anr = log.filter(l => l.includes('ANR in ' + PKG));
+  ok(!crash.length && !anr.length, 'no crash or freeze in the log', [...crash, ...anr].slice(0, 5));
+  const mine = new RegExp('\\(\\s*' + pid + '\\):');
+  const jsErr = log.filter(l => /^E\/Capacitor\/Console/.test(l) || (pid && mine.test(l) && /Uncaught /.test(l)));
   ok(!jsErr.length, 'no page errors in the log', jsErr.slice(0, 5));
   if (ws) ws.close();
   console.log(fails ? `${fails} Android check(s) failed` : 'Android smoke test passed');
   process.exit(fails ? 1 : 0);
-})().catch(e => { console.error(e); try { console.log(adb('logcat', '-d', '-t', '80')); } catch (x) { /* no log */ } process.exit(1); });
+})().catch(e => { console.error(e); try { console.log(adb('logcat', '-d', '-t', '120', '-v', 'brief')); } catch (x) { /* no log */ } process.exit(1); });
