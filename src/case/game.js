@@ -41,11 +41,11 @@ const txt = t => esc(t).replace(/([A-Za-z0-9])-(?=[A-Za-z0-9])/g, '$1-' + WJ).re
 const rich = t => txt(t).replace(/\{\{([a-z0-9]+)\|([^}]*)\}\}/g, (_, id, label) => term(id, label));
 const bare = t => plain(String(t).replace(/\{\{[a-z0-9]+\|([^}]*)\}\}/g, '$1'));
 const HOW = d => [
-  ['brief', 'Read the brief', `One page of facts, with ${d.W.notes.length > 1 ? 'clues' : 'a clue'} in it.`],
-  ['diag', 'Diagnose', 'Say what’s really wrong. It’s worth 20 points.'],
-  ['cards', 'Pick your moves', `Up to ${NUM[d.E.maxPicks]} of ${NUM[d.E.MOVES.length]}.`],
-  ['coins', 'Stake your Fund', `Up to ${gbp(FUND.stakeMax)} on your plan.`],
-  ['chart', 'Watch six months', 'Then get your score out of 100.']
+  ['brief', 'Read', 'The brief has clues.'],
+  ['diag', 'Diagnose', 'What’s really wrong? 20 points.'],
+  ['cards', 'Pick', `Up to ${NUM[d.E.maxPicks]} of ${NUM[d.E.MOVES.length]} moves.`],
+  ['coins', 'Stake', `Up to ${gbp(FUND.stakeMax)} of your Fund.`],
+  ['chart', 'Watch', 'Six months, then your score.']
 ];
 const STEPS = [['brief', 'Brief'], ['diag', 'Diagnose'], ['moves', 'Moves'], ['stake', 'Stake'], ['sim', 'Six months'], ['result', 'Result']];
 
@@ -350,9 +350,8 @@ function glanceSheet(from) {
 }
 function helpSheet(from, first) {
   Shell.sheet(`<div class="sh-case"><h2 id="sheet-t">How a case works</h2>
-  <p>A made-up company is in trouble. You have six months to keep it alive.</p>
   <ol class="rules">${HOW(DY).map(h => `<li><span class="ico">${ic(h[0], 20)}</span><span><b>${h[1]}.</b> ${h[2]}</span></li>`).join('')}</ol>
-  <p class="small">Score out of 100: cash 30, profit 30, people 20, judgement 20. If the company goes under, you get 5 for each month it lasted. Survive and your stake comes back with <span class="nw">(score − 50)%</span> on top.</p>
+  <p class="small">Score out of 100: cash 30, profit 30, people 20, judgement 20.</p>
   <button class="btn" type="button" data-act="close" data-first>${first ? 'Read the brief' : 'Got it'}</button></div>`, { from, name: 'casehelp', onClose: () => Store.see('case') });
 }
 
@@ -689,7 +688,7 @@ function vResult() {
   </section>
   <div class="r-bar">
     <div class="r-acts"><button type="button" class="btn alt" data-act="copy" id="copybtn">${ic('copy')}Copy result</button><button type="button" class="btn" data-act="next" data-from="case">${Shell.nextLabel(nx)} ${ic('right')}</button></div>
-    ${Shell.switchRow('review', 'What each move did, the clue, the best line and every plan.')}
+    ${Shell.switchRow('review')}
   </div>
   ${canReplay() ? `<p class="small r-test"><button type="button" class="linkbtn" data-act="askreplay" aria-haspopup="dialog">${ic('replay', 16)}Replay this case</button><span>${prac ? 'Practice games can be replayed.' : 'A replay replaces this result.'}</span></p>` : ''}
   <div id="review">${Store.set.review ? reviewHTML() : ''}</div>`;

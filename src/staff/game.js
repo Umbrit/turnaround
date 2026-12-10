@@ -11,13 +11,10 @@ const Qp = (p, s) => { const r = p.rounds[s >> 1]; return s % 2 ? r.q2 : r.q1; }
 const scoreOf = (p, r) => r.ans.filter((x, s) => x === Qp(p, s).a).length;
 const G = {
   id: 'staff', name: 'Staffroom', go: 'Meet the staff', noun: 'staffroom',
-  intro: 'Three people at work tell you what’s on their mind. Spot the idea behind it, then pick the best thing to do.',
+  intro: '',
   rules: [
-    ['chat', 'Read what each person says. There are <b>three people</b>, with <b>two questions</b> each.'],
-    ['target', 'First: which idea is behind it? A theory, a leadership style, a way to pay, a kind of training and more.'],
-    ['check', 'Then: what should happen next? You get <b>one go</b> at each question.'],
-    ['help', 'The reason shows after every answer, so you learn as you play.'],
-    ['flame', 'Get <b>4 or more</b> right to keep your streak. New people every day: gentle on Monday, hardest on Saturday.']
+    ['chat', 'Three people, two questions each: the idea behind it, then the best move.'],
+    ['check', 'One go per question. <b>4 of 6</b> keeps your streak.']
   ],
   out: (r, i) => { if (r.st !== 'done') return null; const n = scoreOf(pz(i), r); return { win: n >= PASS, b: Math.min(4, 6 - n) }; },
   bars: [['6'], ['5'], ['4'], ['3'], ['0–2', '0 to 2']],
@@ -69,7 +66,7 @@ function render(o = {}) {
   const r = rec(), done = r.st === 'done', n = score(r);
   const answered = !done && r.ans[r.at] >= 0, last = r.at === 5;
   const bar = done
-    ? XG.result(G, DAY, { stamp: n === 6 ? 'All six!' : `${n} of 6`, bad: n < PASS, fresh: o.fresh, marks: marks(r), marksLabel: `${n} of 6 right`, line: n === 6 ? 'You read the staffroom perfectly.' : n >= PASS ? 'You read the staffroom well. Tap a person for the reasons.' : 'Tap a person to see the reasons again.', reviewDesc: 'Every question, with its answer and the reason.' })
+    ? XG.result(G, DAY, { stamp: n === 6 ? 'All six!' : `${n} of 6`, bad: n < PASS, fresh: o.fresh, marks: marks(r), marksLabel: `${n} of 6 right`, line: n === 6 ? 'You read the staffroom perfectly.' : n >= PASS ? 'You read the staffroom well. Tap a person for the reasons.' : 'Tap a person to see the reasons again.' })
     : `<div class="xg-play"><span class="xg-count">${XG.sqHTML(marks(r))}<small>Question ${r.at + 1} of 6</small></span><button type="button" class="btn" data-act="stnext" id="stnext"${answered ? '' : ' disabled'}>${last ? 'Finish' : r.at % 2 ? 'Next person' : 'Next question'} ${ic('right', 20)}</button></div>`;
   app.innerHTML = `<div class="xg xg-staff${done ? ' done' : ''}">
     <p class="st-k">${XG.practice('staff', DAY) ? '<span class="xg-pr">Practice</span>' : ''}${done ? 'How you did' : `Person ${(r.at >> 1) + 1} of 3`}${XG.lvl(P.lvl)}</p>

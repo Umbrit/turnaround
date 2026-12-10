@@ -6,13 +6,11 @@ const { esc, ic } = U;
 const C = GAPCALC;
 const G = {
   id: 'gap', name: 'Cash Gap', go: 'See the forecast',
-  intro: 'A cash flow forecast shows the money a firm expects to come in and go out each month, and where it could run short. Fill in the three blanks.',
+  intro: '',
   rules: [
-    ['grid', 'Tap a blank, then type its number on the keypad.'],
-    ['check', 'Fill all three, then check. You get <b>three checks</b>, and right answers lock in.'],
-    ['help', 'Miss one and you’ll see the rule for that row. Miss it again and you’ll see the numbers too.'],
-    ['bars', '<b>Net cash flow</b> = cash in − cash out. <b>Closing balance</b> = opening balance + net cash flow, and it becomes next month’s opening balance.'],
-    ['minus', 'Brackets mean a negative number: (500) is £500 short. Tap <b>(−)</b> to make yours negative.']
+    ['grid', 'Tap a blank, then type its number.'],
+    ['check', 'Check up to <b>three times</b>. Right answers lock in.'],
+    ['bars', 'Net cash flow = in − out. Closing balance = opening + net. Brackets are negative: tap <b>(−)</b>.']
   ]
 };
 const TRIES = 3;
@@ -100,7 +98,7 @@ function render(o = {}) {
   const solved = r.ok.filter(Boolean).length;
   const showHint = !done && r.miss[sel] > 0 && !r.ok[sel];
   const bar = done
-    ? XG.result(G, DAY, { stamp: r.st === 'won' ? (r.n === 1 ? 'First check!' : `Got it in ${r.n}`) : 'Not this time', bad: r.st !== 'won', fresh: o.fresh, marks: marks(r), marksLabel: `${solved} of 3 blanks right`, line: P.line, reviewDesc: 'The working for every blank, and how the firm could close its gap.' })
+    ? XG.result(G, DAY, { stamp: r.st === 'won' ? (r.n === 1 ? 'First check!' : `Got it in ${r.n}`) : 'Not this time', bad: r.st !== 'won', fresh: o.fresh, marks: marks(r), marksLabel: `${solved} of 3 blanks right`, line: P.line })
     : `<div class="xg-play"><span class="xg-count">${XG.sqHTML(r.ok.map(x => (x ? 'y' : 'e')), `${solved} of 3 blanks right`)}<small id="gpleft">${left} ${left === 1 ? 'check' : 'checks'} left</small></span><button type="button" class="btn" data-act="gpcheck" id="gpcheck"${filled(r) ? '' : ' disabled'}>Check ${ic('check', 20)}</button></div>`;
   app.innerHTML = `<div class="xg xg-gap${done ? ' done' : ''}${showHint ? ' hinted' : ''}">
     <section class="gp-card" aria-label="Cash flow forecast">

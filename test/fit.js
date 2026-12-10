@@ -46,9 +46,11 @@ const PLAY = {
   /* the quick extras and the newer games each have a short script in test/play */
   ...Object.fromEntries(['shockwave', 'breakpoint', 'cash-gap', 'the-mix', 'pecking-order', 'staffroom', 'shortcut'].map(g => [g, require('./play/' + g + '.js')]))
 };
+/* the four monthly games are only playable in their own month */
+const MONTH = { 'the-mix': Date.UTC(2026, 11, 12, 12), 'pecking-order': Date.UTC(2027, 0, 12, 12), staffroom: Date.UTC(2027, 1, 12, 12), shortcut: Date.UTC(2027, 2, 12, 12) };
 (async () => {
   for (const [w, h] of sizes) for (const dark of (process.env.DARK ? [false, true] : [false])) for (const g of games) {
-    const p = await open({ w, h, save: seen(), hash: g, dark });
+    const p = await open({ w, h, save: seen(), hash: g, dark, now: MONTH[g] });
     const tag = `${w}x${h}`;
     const snap = name => check(p, tag, name, dark);
     if (g !== 'case') await snap(g + '-start');

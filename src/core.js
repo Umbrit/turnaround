@@ -133,6 +133,8 @@ const Shell = (() => {
   const today = () => (test() && Number.isInteger(Store.D.pretend) ? Store.D.pretend : S.real);
   const live = i => i === today(); /* a game played on its own day counts towards the Fund, streak and stats */
   const locked = i => !test() && i > S.real;
+  /* the four monthly games can only be played in their own month */
+  const playable = (id, i) => !MORE.includes(id) || EXCL.period(i).id === id;
   function select(i) {
     i = Math.max(0, i);
     if (test()) { Store.D.pretend = i === S.real ? null : i; Store.save(); }
@@ -217,22 +219,20 @@ const Shell = (() => {
 
   /* ---------- settings ---------- */
   const SWITCH = {
-    review: ['Detailed review', 'After each game, show the full debrief: what every move or guess did, the clues and the best answer.'],
+    review: ['Show answers', ''],
     anim: ['Animate the six months', 'Watch the case’s bank balance move month by month. Off jumps straight to the end.'],
     hard: ['Jargon hard mode', 'No suggestions while you type. Only real terms still count.'],
-    test: ['Open any day (for testing)', 'Tap any day of the week to play it as if it were today. Off plays by the real rules: past days are practice and future days stay locked.']
+    test: ['Open any day', 'Play any day as if it were today.']
   };
   let swN = 0;
   const switchRow = (k, desc) => { const id = 'sw' + (++swN); return `<button type="button" class="switchrow" role="switch" aria-checked="${!!Store.set[k]}" data-act="toggle" data-key="${k}" aria-labelledby="${id}l" aria-describedby="${id}d"><span class="sw-txt"><b id="${id}l">${SWITCH[k][0]}</b><span id="${id}d">${desc || SWITCH[k][1]}</span></span><span class="sw" aria-hidden="true"><i></i></span></button>`; };
   const syncSwitches = () => document.querySelectorAll('[data-act=toggle]').forEach(b => b.setAttribute('aria-checked', !!Store.set[b.dataset.key]));
   function settings(from) {
     sheet(`<h2 id="sheet-t">Settings</h2>
-    <div class="setlist">${switchRow('review')}${switchRow('anim')}${switchRow('hard')}</div>
     <p class="sethead">For testing</p>
     <div class="setlist">${switchRow('test')}</div>
     ${EXT.settings.map(f => f() || '').join('')}
-    <button type="button" class="linkbtn warn" data-act="wipe">Clear my saved games</button>
-    <p class="small" style="margin-top:12px">${Store.ok ? `Your games and settings are saved ${EXT.where} only.` : 'This browser isn’t saving games, so they last until you close the page.'} Every company and person in Turnaround is made up.</p>`, { from, name: 'settings' });
+    <button type="button" class="linkbtn warn" data-act="wipe">Clear my saved games</button>${Store.ok ? '' : '\n    <p class="small">Games aren’t saved in this browser.</p>'}`, { from, name: 'settings' });
   }
   let wipeArmed = 0;
   function wipe(btn) {
@@ -314,7 +314,7 @@ const Shell = (() => {
     if (focus) { window.scrollTo(0, 0); const h = view.querySelector('h1, [data-focus]'); if (h) h.focus({ preventScroll: true }); }
   }
   function open(id) {
-    if (!G[id]) return;
+    if (!G[id] || !playable(id, S.sel)) return;
     if (locked(S.sel)) return;
     S.view = id;
     render();
@@ -335,11 +335,11 @@ const Shell = (() => {
   addEventListener('hashchange', () => {
     const v = VIEW_OF[location.hash.slice(1)] || 'today';
     if (v === 'today') { S.wantHome = false; S.pushed = false; }
-    if (v !== S.view && (v === 'today' || !locked(S.sel))) { S.view = v; render(); }
+    if (v !== S.view && (v === 'today' || (!locked(S.sel) && playable(v, S.sel)))) { S.view = v; render(); }
   });
   /* after a game: the next one not yet played today, or back to today */
   function next(from) {
-    const i = S.sel, list = MORE.includes(from) ? MORE.filter(id => G[id]) : ORDER, k = list.indexOf(from);
+    const i = S.sel, list = MORE.includes(from) ? MORE.filter(id => G[id] && playable(id, i)) : ORDER, k = list.indexOf(from);
     for (const id of [...list.slice(k + 1), ...list.slice(0, k)]) { const s = G[id].status(i); if (!s.done) return id; }
     return null;
   }
@@ -398,7 +398,7 @@ const Shell = (() => {
     Object.assign(G, games);
     S.sel = today();
     const v = VIEW_OF[location.hash.slice(1)];
-    if (v && v !== 'today' && G[v]) { S.view = v; S.pushed = false; }
+    if (v && v !== 'today' && G[v] && playable(v, S.sel)) { S.view = v; S.pushed = false; }
     render(false);
     if (!Store.seen('welcome') && S.view === 'today') Hub.welcome();
   }
@@ -406,7 +406,7 @@ const Shell = (() => {
     boot, render, open, home, next, nextLabel, head, sheet, closeSheet, toast, clearToast, say, copyText, dayText, switchRow, syncSwitches, popFund, syncFund,
     fund, titleOf, nextTitle, streak, bestStreak, counted, today, live, locked, select, test,
     get sel() { return S.sel; }, get real() { return S.real; }, get view() { return S.view; }, get sheetOpen() { return !!S.sheet; },
-    G, ORDER, MORE, FUND_START,
+    G, ORDER, MORE, FUND_START, playable,
     /* for web/platform.js: settings(f) adds f() to the settings sheet, act(name, f) handles data-act="name", where(text) words the save note */
     extend: { settings: f => { EXT.settings.push(f); }, act: (a, f) => { EXT.acts[a] = f; }, where: t => { EXT.where = t; } },
     /* where saved games live, worded for a sentence: "in this browser" on the website, "in this app" on Android */

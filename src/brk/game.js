@@ -4,12 +4,10 @@ const BreakGame = (() => {
 const { esc, ic } = U;
 const G = {
   id: 'brk', name: 'Breakpoint', go: 'See the cost card',
-  intro: 'Every firm has a break-even point: the output where its revenue just covers its costs. Find it.',
+  intro: '',
   rules: [
-    ['cross', 'Read the cost card, then slide the marker to your answer on the chart.'],
-    ['target', 'You get <b>three tries</b>. Each miss says if you were too high or too low, and how close.'],
-    ['bars', 'Each miss also draws in another line of the chart: first the revenue, then the total cost.'],
-    ['flame', 'Later in the week: profit targets and price changes.']
+    ['cross', 'Slide the marker to the break-even output.'],
+    ['target', '<b>Three tries.</b> Each miss says too high or too low.']
   ]
 };
 let app = null, DAY = 0, P = BRK[0], ro = null;
@@ -118,7 +116,7 @@ function render(o = {}) {
   const r = rec(), done = r.st !== 'play', a = answer(P), left = TRIES - r.g.length, v = done ? a : (r.v || 0);
   const ms = r.g.map(g => sq(g, P));
   const bar = done
-    ? XG.result(G, DAY, { stamp: r.st === 'won' ? (r.g.length === 1 ? 'First try!' : `Got it in ${r.g.length}`) : 'Not this time', bad: r.st !== 'won', fresh: o.fresh, marks: ms, marksLabel: `${r.st === 'won' ? 'Solved' : 'Not solved'} in ${r.g.length} ${r.g.length === 1 ? 'try' : 'tries'}`, reviewDesc: 'The working, step by step, and what the chart shows.' })
+    ? XG.result(G, DAY, { stamp: r.st === 'won' ? (r.g.length === 1 ? 'First try!' : `Got it in ${r.g.length}`) : 'Not this time', bad: r.st !== 'won', fresh: o.fresh, marks: ms, marksLabel: `${r.st === 'won' ? 'Solved' : 'Not solved'} in ${r.g.length} ${r.g.length === 1 ? 'try' : 'tries'}` })
     : `<div class="xg-play"><span class="xg-count">${XG.sqHTML([...ms, ...Array(left).fill('e')])}<small>${left} ${left === 1 ? 'try' : 'tries'} left</small></span><button type="button" class="btn" data-act="bkcheck" id="bkcheck"${v ? '' : ' disabled'}>Check ${ic('check', 20)}</button></div>`;
   app.innerHTML = `<div class="xg xg-brk${done ? ' done' : ''}">
     ${costCard()}

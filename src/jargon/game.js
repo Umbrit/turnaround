@@ -276,12 +276,9 @@ const focusRes = () => { const b = ctrl && ctrl.querySelector('[data-act=next]')
 const demo = [...'DIVIDEND'].map(c => `<span class="tile win">${c}</span>`).join('');
 function helpSheet(from, first) {
   Shell.sheet(`<div class="jg-sheet"><h2 id="sheet-t">How to play Jargon</h2>
-  <div class="demo" aria-hidden="true"><div class="note"><p>A share of a company’s profit paid out to its shareholders.</p></div><div class="tiles" style="--t:30px"><span class="word">${demo}</span></div></div>
   <ol class="rules">
-  <li><span class="ico">${ic('note', 20)}</span><span>Name the business term from its definition. You get <b>four tries</b>.</span></li>
-  <li><span class="ico">${ic('tile', 20)}</span><span>Type or tap a suggestion. Typos and made-up terms never cost a try.</span></li>
-  <li><span class="ico">${ic('card', 20)}</span><span>Each miss shows a letter. After two, a <b>worked example</b> appears. Stuck? <b>Pass</b> swaps a try for a letter.</span></li>
-  <li><span class="ico">${ic('clock', 20)}</span><span>A new term every day: gentle on Monday, hardest on Saturday.</span></li>
+  <li><span class="ico">${ic('note', 20)}</span><span>Name the business term from its definition. <b>Four tries.</b></span></li>
+  <li><span class="ico">${ic('card', 20)}</span><span>Each miss shows a letter. <b>Pass</b> swaps a try for a letter.</span></li>
   </ol>
   <button class="btn" type="button" data-act="close" data-first>${first ? 'Play today’s term' : 'Back to the game'}</button></div>`, { from, name: 'jghelp', onClose: () => Store.see('jargon') });
 }
@@ -293,7 +290,7 @@ function statsSheet(from) {
     <div class="figs"><div><b>${st.played}</b><span>Played</span></div><div><b>${st.pct}%</b><span>Solved</span></div><div><b>${st.cur}</b><span>Streak</span></div><div><b>${st.best}</b><span>Best streak</span></div></div>
     <h3>Tries to solve</h3>
     <div class="dist">${[1, 2, 3, 4].map(n => bar(n, st.dist[n - 1], real && t.st === 'won' && t.g.length === n)).join('')}${bar('✕', st.lost, real && t.st === 'lost', 'Not solved')}</div>
-    <p class="small" style="margin-top:14px">Only terms played on their own day count. ${Store.ok ? `Saved ${Shell.saved()} only.` : 'This browser isn’t saving games, so these reset when you leave.'}</p></div>`, { from, name: 'jgstats' });
+    <p class="small" style="margin-top:14px"></p></div>`, { from, name: 'jgstats' });
 }
 const shareText = () => E.share(PZ, rec(), { practice: practice(), streak: stats().cur });
 

@@ -6,13 +6,11 @@ const { esc, ic } = U;
 const TRIES = 2;
 const G = {
   id: 'mix', name: 'The Mix', short: 'Mix', go: 'See the launch', noun: 'launch',
-  intro: 'A new product is about to launch. Set its marketing mix, the 4 Ps, so it suits the target customer.',
+  intro: '',
   rules: [
-    ['mix', 'Pick one option for each P: <b>product</b>, <b>price</b>, <b>place</b> and <b>promotion</b>.'],
-    ['check', 'Check your mix. Each P shows <b>fit</b> (yellow), <b>close</b> (orange) or <b>miss</b> (grey).'],
-    ['target', 'Fits lock in. Find the whole mix in <b>two tries</b>.'],
-    ['help', 'At the end, tap any P to see why each option works or doesn’t.'],
-    ['flame', 'A new launch every day: gentle on Monday, hardest on Saturday.']
+    ['mix', 'Pick a <b>product</b>, <b>price</b>, <b>place</b> and <b>promotion</b>.'],
+    ['check', 'Fit is yellow, close orange, miss grey. Fits lock in.'],
+    ['target', '<b>Two tries.</b>']
   ],
   out: r => (r.st === 'play' ? null : { win: r.st === 'won', b: r.st === 'won' ? r.t.length - 1 : TRIES }),
   bars: [['1'], ['2'], ['✕', 'Not solved']],
@@ -66,7 +64,7 @@ function render(o = {}) {
   const last = r.t[r.t.length - 1];
   const tally = last ? ['fit', 'part', 'miss'].map(v => [v, last.filter((k, j) => verdict(j, k) === v).length]).filter(x => x[1]).map(([v, n]) => `${n} ${VWORD[v].toLowerCase()}`).join(', ') : '';
   const bar = done
-    ? XG.result(G, DAY, { stamp: r.st === 'won' ? (r.t.length === 1 ? 'First try!' : `Got it in ${r.t.length}`) : 'Not this time', bad: r.st !== 'won', fresh: o.fresh, marks: last ? rowMarks(last) : [], marksLabel: tally, line: r.st === 'won' ? 'Every P suits the customer. Tap one to see why.' : 'The right mix is above. Tap a P to see why.', reviewDesc: 'Why each option fits or misses, and the lesson behind this launch.' })
+    ? XG.result(G, DAY, { stamp: r.st === 'won' ? (r.t.length === 1 ? 'First try!' : `Got it in ${r.t.length}`) : 'Not this time', bad: r.st !== 'won', fresh: o.fresh, marks: last ? rowMarks(last) : [], marksLabel: tally, line: r.st === 'won' ? 'Every P suits the customer. Tap one to see why.' : 'The right mix is above. Tap a P to see why.' })
     : `<div class="xg-play"><span class="xg-count">${XG.sqHTML([...r.t.map(() => 'w'), ...Array(left).fill('e')].slice(0, TRIES))}<small>${left} ${left === 1 ? 'try' : 'tries'} left</small></span><button type="button" class="btn" data-act="mxcheck" id="mxcheck"${set < 4 ? ' disabled' : ''}>Check ${ic('check', 20)}</button></div>`;
   app.innerHTML = `<div class="xg xg-mix${done ? ' done' : ''}">
     <section class="mx-brief" aria-label="The launch">
