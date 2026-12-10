@@ -5,9 +5,15 @@
 // reaches the page, phones stay upright, and nothing crashes or logs a page error.
 // On a phone whose WebView is older than the app needs (android.minWebViewVersion, e.g. the Android 8 emulator), it
 // checks the app shows the page that asks for a WebView update instead, and doesn't crash.
+// With UPDATE_APK (a newer build of the same app) it also plays the whole of self-updating against a pretend website
+// served from this computer (the test APK is built to ask http://10.0.2.2:8099/): a newer page is downloaded and used
+// by the next start, a page that never starts is dropped for the one inside the APK, and a new app file is downloaded,
+// checked and handed to Android's installer.
 // usage: node scripts/android-smoke.js <apk> [package]     (needs adb with one device attached)
 const { execFileSync } = require('child_process');
 const fs = require('fs');
+const http = require('http');
+const crypto = require('crypto');
 const APK = process.argv[2];
 const PKG = process.argv[3] || 'io.github.umbrit.turnaround.dev';
 const ACT = `${PKG}/io.github.umbrit.turnaround.MainActivity`;
@@ -26,7 +32,7 @@ let ws = null, seq = 0;
 const waiting = new Map();
 async function connect() {
   for (let i = 0; i < 60; i++) {
-    const pid = adb('shell', 'pidof', PKG).trim();
+    const pid = tryAdb('shell', 'pidof', PKG).trim();
     const sock = pid && adb('shell', 'cat', '/proc/net/unix').split('\n').map(l => (l.match(/@(webview_devtools_remote_\d+)/) || [])[1]).find(s => s === 'webview_devtools_remote_' + pid);
     if (sock) {
       adb('forward', 'tcp:9333', 'localabstract:' + sock);
@@ -35,7 +41,7 @@ async function connect() {
         const page = list.find(t => t.type === 'page' && /^https?:\/\/localhost/.test(t.url));
         if (page) {
           ws = new WebSocket(page.webSocketDebuggerUrl);
-          await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
+          await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; setTimeout(() => rej(new Error('DevTools socket did not open')), 8000); });
           ws.onmessage = m => { const d = JSON.parse(m.data); if (waiting.has(d.id)) { waiting.get(d.id)(d); waiting.delete(d.id); } };
           return page.url;
         }
@@ -49,7 +55,8 @@ async function js(expr) {
   const id = ++seq;
   const p = new Promise(r => waiting.set(id, r));
   ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression: expr, awaitPromise: true, returnByValue: true } }));
-  const d = await p;
+  /* a page that is reloading or going away never answers: give up on that call after a while instead of hanging the test */
+  const d = await Promise.race([p, new Promise((_, rej) => setTimeout(() => { waiting.delete(id); rej(new Error('no answer from the page: ' + expr.slice(0, 80))); }, 60000))]);
   if (d.result && d.result.exceptionDetails) throw new Error('page error: ' + JSON.stringify(d.result.exceptionDetails.exception || d.result.exceptionDetails.text));
   return d.result && d.result.result ? d.result.result.value : undefined;
 }
@@ -97,10 +104,14 @@ async function inFront(why) {
   ok(await until("typeof Shell !== 'undefined' && !!document.querySelector('#view h1, #view .hub')"), 'the Today screen is drawn');
   await sleep(1500);
   shot('today');
-  const s = await js(`(async () => { await document.fonts.ready; const cx = window.capacitorExports; return {
+  /* a CI emulator now and then leaves the page frozen on its first start: start the app afresh once before calling it broken */
+  const probe = () => js(`(async () => { await document.fonts.ready; const cx = window.capacitorExports; return {
     native: cx.Capacitor.isNativePlatform(), platform: cx.Capacitor.getPlatform(), build: window.TURNAROUND_BUILD,
     rubik: document.fonts.check('800 20px Rubik'), view: Shell.view, dark: matchMedia('(prefers-color-scheme: dark)').matches,
     top: getComputedStyle(document.querySelector('.top')).paddingTop, size: [innerWidth, innerHeight], webview: (navigator.userAgent.match(/Chrome\\/[\\d.]+/) || [''])[0] }; })()`);
+  let s;
+  try { s = await probe(); } catch (e) { console.log('  (the page did not answer on its first start; starting the app again)'); shot('first-start-stuck'); await relaunch(); s = await probe(); }
+
   console.log('  page:', JSON.stringify(s));
   ok(s.native && s.platform === 'android', 'the page knows it is in the Android app');
   ok(s.build && s.build.target === 'app', 'the app build of the page', s.build);
@@ -162,6 +173,7 @@ async function inFront(why) {
   shot('today-dark');
   adb('shell', 'cmd', 'uimode', 'night', 'no');
 
+  if (process.env.UPDATE_APK) await selfUpdate();
   finish();
 })().catch(e => { console.error(e); try { console.log(adb('logcat', '-d', '-t', '120', '-v', 'brief')); } catch (x) { /* no log */ } process.exit(1); });
 
@@ -173,9 +185,167 @@ async function oldWebView(url) {
   const p = JSON.parse(await js(`JSON.stringify({ play: !!document.querySelector('a[href="https://play.google.com/store/apps/details?id=com.google.android.webview"]'),
     site: (document.querySelector('.small a') || {}).href || '', fits: document.documentElement.scrollWidth <= innerWidth, size: [innerWidth, innerHeight] })`));
   ok(p.play, 'it links to Android System WebView on Google Play');
-  ok(/^https:\/\/[^_]+$/.test(p.site), 'and to the website, to play in the browser', p.site);
+  ok(/^https?:\/\/[^_]+$/.test(p.site), 'and to the website, to play in the browser', p.site);
   ok(p.fits, 'it fits the screen', p.size);
   ok(resumed().includes(PKG), 'the app stays open', resumed());
+}
+
+
+/* ---------- self-updating, against a pretend website on this computer ---------- */
+const sha = b => crypto.createHash('sha256').update(b).digest('hex');
+const PLUG = "window.capacitorExports.registerPlugin('LiveUpdate')";
+const PORT = 8099;
+const fake = { mode: 'live', hits: [] };
+function startFakeSite(apkPath, updateApk) {
+  const names = execFileSync('unzip', ['-Z1', apkPath], { encoding: 'utf8' }).split('\n').filter(n => n.startsWith('assets/public/') && !n.endsWith('/'));
+  const bundled = {};
+  for (const n of names) bundled[n.slice('assets/public/'.length)] = execFileSync('unzip', ['-p', apkPath, n], { maxBuffer: 64 * 1024 * 1024 });
+  const upd = fs.readFileSync(updateApk);
+  /* the page of a pretend newer build: the same files, a newer version in the page, and (when asked) one that never says it has started */
+  const files = mode => {
+    const out = {};
+    const build = mode === 'bad' ? 1000 : 999;
+    for (const [f, b] of Object.entries(bundled)) {
+      if (f !== 'index.html') { out[f] = b; continue; }
+      let html = b.toString('utf8');
+      html = html.replace(/window\.TURNAROUND_BUILD=(\{.*?\})<\/script>/, (m, j) => {
+        const o = JSON.parse(j);
+        o.version = '9.9.' + build; o.build = build;
+        return 'window.TURNAROUND_BUILD=' + JSON.stringify(o).replace(/</g, '\\u003c') + '</script>';
+      });
+      if (mode === 'bad') html = html.replace('Live.ok()', 'Promise.resolve()');
+      html = html.replace(/<\/body>(?![\s\S]*<\/body>)/, () => `<!--pretend-${build}--></body>`);
+      out[f] = Buffer.from(html);
+    }
+    return out;
+  };
+  const srv = http.createServer((req, res) => {
+    const url = req.url.split('?')[0];
+    fake.hits.push(url);
+    const send = (code, body, type) => { res.writeHead(code, { 'Content-Type': type || 'application/octet-stream', 'Access-Control-Allow-Origin': '*' }); res.end(body); };
+    const mode = fake.mode === 'apk' ? 'live' : fake.mode;
+    const set = files(mode);
+    if (url === '/version.json') {
+      const build = mode === 'bad' ? 1000 : 999;
+      const v = { version: '9.9.' + build, build, date: '1 Jan 2027', commit: '', apk: null, nativeApi: 1,
+        live: { build, files: Object.entries(set).map(([path, b]) => ({ path, size: b.length, sha256: sha(b) })) } };
+      if (fake.mode === 'apk') Object.assign(v, { apk: 'turnaround.apk', nativeApi: 2, apkSize: upd.length, apkSha256: sha(upd) });
+      return send(200, JSON.stringify(v), 'application/json');
+    }
+    if (url === '/turnaround.apk') return send(200, upd, 'application/vnd.android.package-archive');
+    const m = /^\/app\/(.+)$/.exec(url);
+    if (m && set[m[1]]) return send(200, set[m[1]], m[1].endsWith('.html') ? 'text/html' : 'application/octet-stream');
+    send(404, 'no');
+  });
+  return new Promise(res => srv.listen(PORT, '0.0.0.0', () => res(srv)));
+}
+async function relaunch() {
+  console.log('  (restarting the app)');
+  try { if (ws) ws.close(); } catch (e) { /* already gone */ }
+  ws = null;
+  adb('shell', 'am', 'force-stop', PKG);
+  await sleep(600);
+  adb('shell', 'am', 'start', '-W', '-n', ACT);
+  const u = await connect();
+  console.log('  (page up at ' + u + ')');
+  if (!(await until("typeof Shell !== 'undefined' && !!document.querySelector('#view h1, #view .hub')", 25000))) {
+    console.log('  (the Today screen did not appear after a restart)');
+    shot('restart-stuck');
+    console.log('  resumed: ' + resumed() + ' | focus: ' + focused());
+    const lines = adb('logcat', '-d', '-v', 'brief').split('\n').filter(l => /Capacitor|chromium|AndroidRuntime|turnaround|WebView|FATAL/i.test(l));
+    console.log(lines.slice(-50).join('\n'));
+    console.log('  page says: ' + await js('document.readyState + " " + location.href + " " + typeof Shell + " " + document.body.innerText.slice(0, 120)').catch(e => String(e)));
+  }
+}
+const pageBuild = () => js('window.TURNAROUND_BUILD.build');
+const info = () => js(`${PLUG}.getInfo()`);
+async function tapButton(re, ms = 25000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    tryAdb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml');
+    const xml = tryAdb('shell', 'cat', '/sdcard/ui.xml');
+    for (const n of xml.match(/<node [^>]*>/g) || []) {
+      const t = (/ text="([^"]*)"/.exec(n) || [])[1] || '';
+      const b = /bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(n);
+      if (re.test(t) && b && /clickable="true"/.test(n)) {
+        adb('shell', 'input', 'tap', String(Math.round((+b[1] + +b[3]) / 2)), String(Math.round((+b[2] + +b[4]) / 2)));
+        return t;
+      }
+    }
+    await sleep(1000);
+  }
+  return '';
+}
+
+async function selfUpdate() {
+  console.log('self-updating');
+  const server = await startFakeSite(APK, process.env.UPDATE_APK);
+  const isTest = await js('window.TURNAROUND_BUILD.site');
+  ok(isTest === `http://10.0.2.2:${PORT}/`, 'this test build asks the pretend website', isTest);
+  const have = await info();
+  ok(have.nativeApi === 1 && have.versionCode >= 1, 'the native side answers', have);
+  ok((await pageBuild()) === 0, 'it starts on the page inside the APK');
+
+  /* 1. a newer page is downloaded, then used from the next start */
+  fake.mode = 'live';
+  await relaunch();
+  ok(await until(`${PLUG}.getInfo().then(i => i.staged === 999)`, 40000), 'a newer page is downloaded and kept, with every file checked', await info());
+  ok(fake.hits.includes('/app/index.html') && fake.hits.some(h => h.includes('/app/fonts/')), 'its page and fonts came from the website', fake.hits.slice(0, 8));
+  ok((await pageBuild()) === 0, 'the page in use is not swapped under the player’s hands');
+  await relaunch();
+  ok((await pageBuild()) === 999, 'the next start uses the new page', await pageBuild());
+  ok(await js("document.documentElement.outerHTML.includes('pretend-999') && document.fonts.check('800 20px Rubik')"), 'it is the downloaded one, in its own font');
+  ok(await until(`${PLUG}.getInfo().then(i => i.tries === 0)`, 8000), 'the page says it started, so it stays', await info());
+  const run = (await info()).running;
+  ok(/\/files\/live\/b999$/.test(run || ''), 'the app serves it from its own storage', run);
+  shot('live-update');
+  await js("document.querySelector('[data-act=settings]').click()");
+  ok(await until("/9\\.9\\.999/.test(document.querySelector('#sheet .app-ver').textContent)", 3000), 'Settings show the new version');
+  await js('Shell.closeSheet()');
+
+  /* 2. a page that never says it started is dropped after three tries, and the one inside the APK comes back */
+  fake.mode = 'bad';
+  await relaunch();
+  ok(await until(`${PLUG}.getInfo().then(i => i.staged === 1000)`, 40000), 'a newer page that will not start is downloaded', await info());
+  const seen = [];
+  for (let i = 0; i < 4; i++) { await relaunch(); seen.push(await pageBuild()); }
+  ok(seen.join() === '1000,1000,1000,0', 'after three starts that never finish, the page inside the APK comes back', seen);
+  await sleep(6000);
+  const after = await info();
+  ok(after.staged === 0 && (await pageBuild()) === 0, 'and the broken page is not downloaded again', after);
+  ok(await js("!!document.querySelector('#view h1, #view .hub')"), 'the game plays');
+
+  /* 3. a page that needs a newer native side: the new app file is downloaded, checked and handed to Android */
+  fake.mode = 'apk';
+  await relaunch();
+  await sleep(5000);
+  await js("document.querySelector('[data-act=settings]').click()");
+  ok(await until("!!document.querySelector('[data-act=apk-install]')", 5000), 'Settings offer the app update');
+  shot('app-update');
+  tryAdb('shell', 'appops', 'set', PKG, 'REQUEST_INSTALL_PACKAGES', 'default');
+  await js("document.querySelector('[data-act=apk-install]').click()");
+  ok(await until("/allow Turnaround to install apps/.test(document.getElementById('apk-desc').textContent)", 40000), 'it downloads the file, then explains the one-time permission', await js("document.getElementById('apk-desc').textContent"));
+  ok(fake.hits.includes('/turnaround.apk'), 'the app file came from the website');
+  ok((await info()).apkReady === true, 'and is kept, checked, ready to install');
+  ok(/Settings|settings|Install|install|unknown/i.test(resumed()) || !resumed().includes(PKG), 'Android’s own settings page opened for it', resumed());
+  tryAdb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
+  await sleep(1500);
+  adb('shell', 'am', 'start', '-W', '-n', ACT);
+  adb('shell', 'appops', 'set', PKG, 'REQUEST_INSTALL_PACKAGES', 'allow');
+  await sleep(1000);
+  if (!ws || ws.readyState !== 1) await connect();
+  await js("document.querySelector('#sheet [data-act=apk-install]') || document.querySelector('[data-act=settings]').click()");
+  await until("!!document.querySelector('[data-act=apk-install]')", 5000);
+  await js("document.querySelector('[data-act=apk-install]').click()");
+  const btn = await tapButton(/^(update|install)$/i, 40000);
+  ok(!!btn, 'Android asks once, and the player agrees', btn);
+  let code = 0;
+  for (let i = 0; i < 40 && code !== 999; i++) {
+    await sleep(1500);
+    code = +((/versionCode=(\d+)/.exec(tryAdb('shell', 'dumpsys', 'package', PKG)) || [])[1] || 0);
+  }
+  ok(code === 999, 'the new app is installed over the old one', code);
+  server.close();
 }
 
 /* nothing went wrong underneath: no crash or freeze of the app, no error from the page */

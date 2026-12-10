@@ -39,12 +39,21 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     const r = await fetch(site + f);
     ok(r.ok && (r.headers.get('content-type') || '').includes(type), `${f} (${type})`, [r.status, r.headers.get('content-type')]);
   }
+  /* live updates: the app's page and every file version.json lists, byte for byte */
+  for (const f of (v && v.live && v.live.files) || []) {
+    const r = await fetch(site + 'app/' + f.path + '?t=' + Date.now());
+    const b = Buffer.from(await r.arrayBuffer());
+    ok(r.ok && b.length === f.size && require('crypto').createHash('sha256').update(b).digest('hex') === f.sha256, `live update file app/${f.path} matches its hash`, [r.status, b.length]);
+  }
   const nf = await fetch(site + 'no-such-page-' + Date.now());
   ok(nf.status === 404 && (await nf.text()).includes('gone under'), 'missing pages get the 404 page');
   if (v && v.apk) {
     const r = await fetch(site + v.apk + '?t=' + Date.now(), { method: 'HEAD' });
     const size = +r.headers.get('content-length');
     ok(r.ok && size > 1e6, `the APK is there (${(size / 1048576).toFixed(1)} MB)`, [r.status, r.headers.get('content-type')]);
+    ok(v.apkSize === size && /^[0-9a-f]{64}$/.test(v.apkSha256 || ''), 'version.json carries the APK’s size and hash', [v.apkSize, v.apkSha256]);
+    const body = Buffer.from(await (await fetch(site + v.apk + '?t=' + Date.now())).arrayBuffer());
+    ok(require('crypto').createHash('sha256').update(body).digest('hex') === v.apkSha256, 'and the hash matches the file the site serves');
   }
 
   /* in a browser */

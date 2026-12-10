@@ -15,10 +15,36 @@ Each keeps its own saved games.
 
 ## Updates
 
-Every merge to `main` makes a new version. The app checks the website's `version.json` when it opens (and when you come
-back to it after a few hours); if there's a newer one it says so once on the Today screen, and Settings shows
-**Get version ...**. Installing the new APK over the old one keeps your games, as long as both are signed with the same
-key (below).
+Players never have to reinstall for a normal release. There are two kinds of update.
+
+**Live updates (nearly every release).** Every release also publishes the app's page under `/app/` on the website,
+and `version.json` lists each file with its SHA-256. When the app opens (and when you come back to it after a few
+hours) `web/platform.js` reads `version.json`; if the page is newer than the one running, the native side
+(`LiveUpdatePlugin.java`) downloads the files, checks every hash and size, and keeps them in the app's own storage.
+Capacitor then serves that copy instead of the one inside the APK, from the next start, or when you return to the app
+after being away, or at once from Settings ("Version x is ready"). Games, fixes and new days all arrive this way, with
+no install and nothing to tap. Offline, or with the website unreachable, the app simply plays the copy it has.
+Safety: a live page must tell the native side it drew its first screen (`LiveUpdate.ok()`); one that fails to do that
+three starts in a row is deleted and the page inside the APK comes back, and that build is never downloaded again.
+A newly installed APK always starts from its own page.
+
+**App updates (only when the native side changes).** `package.json` `turnaround.nativeApi` says which native side a
+page needs, and `NATIVE_API` in `LiveUpdatePlugin.java` is what the installed APK offers. When a release raises
+`nativeApi` (a new plugin, permission or Android setting), installed apps see that the new page needs a newer app:
+they don't take the live update, and Settings shows **Update the app**. Tapping it downloads the APK from the website
+inside the app (checked against the size and hash the release wrote into `version.json`, the package name and a
+higher version), then hands it to Android's installer. The first time, Android asks to allow Turnaround to install
+apps (one switch in its settings); then the installer asks the player to confirm. On Android 12 and later, once the app
+itself has installed an update, later ones go through without the question. A newer APK that isn't required is still
+offered quietly in Settings. Installing over the old app keeps the games, as long as both are signed with the same key
+(below). Raise `nativeApi` in both places together, and rarely: every raise means one confirmation for every player.
+
+Apps made before live updates existed (v1.0.9 and older) only show the old "Get version" download link, once. After
+that one manual install they update by themselves.
+
+Android doesn't allow a sideloaded app to replace itself with no confirmation at all. The one route that is fully
+automatic is the Play Store (a one-time $25 developer fee, plus Google's identity checks and a short review); the
+website already works as the app too, for anyone who prefers that.
 
 ## What the app adds to the page
 
@@ -27,7 +53,7 @@ key (below).
 - the launch screen stays until the first screen is drawn;
 - the back button closes a sheet, then leaves a game for Today, then puts the app away;
 - copying a result goes through the native clipboard;
-- the update notice above.
+- the update checks and the in-app app update above.
 
 Native side (`android/app/src/main`): the icon (adaptive, with a themed version for Android 13 and later), the yellow
 launch screen (dark at night), light and dark themes that follow the phone, edge to edge with safe areas handled by

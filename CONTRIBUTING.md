@@ -37,8 +37,9 @@ and rerun the tests before you merge.
   can't find them.
 - The game talks to the website and app layer only through `Shell.extend` in `src/core.js` (a block in settings,
   its own buttons, how saved games are described). Games themselves need no changes to work in the app.
-- New content (cases, puzzles, games) needs nothing on the Android side: the next release carries it, and the app tells
-  players a new version is out.
+- New content (cases, puzzles, games) needs nothing on the Android side: the next release carries it, and installed apps
+  download it by themselves (live updates, docs/ANDROID.md). Only a change to `android/` or a new native plugin needs a new
+  APK: raise `turnaround.nativeApi` in `package.json` and `NATIVE_API` in `LiveUpdatePlugin.java` together.
 - A new UI test script? Add it to the matrix in `.github/workflows/ci.yml`, or CI won't run it.
 - Saved games live in `localStorage` under `turnaround.app.v1`. If you change their shape, migrate old saves in `Store`
   (`src/core.js`), or players lose their streaks and Fund.
