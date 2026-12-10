@@ -46,6 +46,20 @@ Android doesn't allow a sideloaded app to replace itself with no confirmation at
 automatic is the Play Store (a one-time $25 developer fee, plus Google's identity checks and a short review); the
 website already works as the app too, for anyone who prefers that.
 
+### Updating without opening the website
+
+Android doesn't let a sideloaded app replace itself silently (only the Play Store can), so the in-app notice is the
+manual route. To get updates automatically with no Play Store, install the free, open-source
+[Obtainium](https://github.com/ImranR98/Obtainium) app once, then add this repository to it:
+
+1. In Obtainium, tap **Add app** and paste `https://github.com/Umbrit/turnaround`.
+2. Under the app's settings, leave the defaults (it reads the APK from the latest release).
+3. Obtainium now checks in the background and offers each new release as a one-tap update; the app keeps its games
+   because every release is signed with the same key.
+
+The other route is the Play Store (a one-off developer fee): it would update the app itself, but needs an app bundle
+and a store listing, which this project doesn't have yet.
+
 ## What the app adds to the page
 
 `web/platform.js`, only when it runs inside the app:

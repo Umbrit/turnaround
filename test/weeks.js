@@ -42,7 +42,7 @@ async function rotation() {
   const state = () => p.evaluate(() => {
     const pill = document.querySelector('.hub .testpill'), r = pill && pill.getBoundingClientRect(), sub = document.querySelector('.hub-sub').getBoundingClientRect();
     return {
-      sel: Shell.sel, today: Shell.today(), real: Shell.real, h1: document.querySelector('.hub h1').textContent, card: document.querySelector('.cc h2').textContent,
+      sel: Shell.sel, today: Shell.today(), real: Shell.real, h1: document.querySelector('.hub h1').getAttribute('aria-label'), card: document.querySelector('.cc h2').textContent,
       pill: pill ? pill.textContent.trim() : null, inside: !!r && r.right <= innerWidth && r.left >= 0 && r.top >= sub.top - 1 && r.bottom <= sub.bottom + 1,
       week: document.querySelector('nav.week').getAttribute('aria-label')
     };
