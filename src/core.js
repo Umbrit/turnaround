@@ -232,7 +232,8 @@ const Shell = (() => {
     <p class="sethead">For testing</p>
     <div class="setlist">${switchRow('test')}</div>
     ${EXT.settings.map(f => f() || '').join('')}
-    <button type="button" class="linkbtn warn" data-act="wipe">Clear my saved games</button>${Store.ok ? '' : '\n    <p class="small">Games aren’t saved in this browser.</p>'}`, { from, name: 'settings' });
+    <button type="button" class="linkbtn warn" data-act="wipe">Clear my saved games</button>
+    <p class="small">${Store.ok ? `Saved ${EXT.where} only.` : 'Games aren’t saved in this browser.'}</p>`, { from, name: 'settings' });
   }
   let wipeArmed = 0;
   function wipe(btn) {

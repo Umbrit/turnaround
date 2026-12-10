@@ -36,14 +36,14 @@ const Hub = (() => {
     const s = g.status(i), lock = Shell.locked(i);
     const nxt = Shell.G[P.next], when = U.dateOf(P.to + 1);
     const left = P.left === 1 ? 'Last day' : `${P.left} days left`;
-    const teaser = nxt ? `<p class="xx-next">Next: ${esc(nxt.name)}, ${esc(U.MONTHS[when.getMonth()])}</p>` : '';
+    const teaser = nxt ? `<span class="xx-next">Next: ${esc(nxt.name)}, ${esc(U.MONTHS[when.getMonth()])}</span>` : '';
     const kind = EXCL.noun();
     const line = s.done || s.state === 'play' ? s.line : (g.blurb || s.line);
     return `<section class="excl" aria-label="${kind} exclusive">
-      <div class="excl-h"><span class="xx-b" aria-hidden="true">${ic('star', 13)}${kind} exclusive</span></div>
+      <div class="excl-h"><span class="xx-b" aria-hidden="true">${ic('star', 13)}${kind} exclusive</span>${teaser}</div>
       <button type="button" class="xt xx ${s.done ? (s.good ? 'done' : 'done meh') : s.state === 'play' ? 'part' : ''}" data-act="open" data-g="${id}" ${lock ? 'disabled' : ''} aria-label="${kind} exclusive: ${esc(g.name)}. ${esc(s.say || s.line)}. ${esc(left)}.">
         <span class="xt-ic">${g.icon}</span><span class="xt-t"><b>${esc(g.name)}</b><span>${esc(line)}</span></span>
-        <span class="xx-r" aria-hidden="true"><b>${esc(left)}</b></span>${s.done ? `<span class="xt-ok" aria-hidden="true">${ic('check', 16)}</span>` : ''}</button>${teaser}</section>`;
+        <span class="xx-r" aria-hidden="true"><b>${esc(left)}</b></span>${s.done ? `<span class="xt-ok" aria-hidden="true">${ic('check', 16)}</span>` : ''}</button></section>`;
   }
 
   function render(el) {
