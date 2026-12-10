@@ -104,10 +104,14 @@ async function inFront(why) {
   ok(await until("typeof Shell !== 'undefined' && !!document.querySelector('#view h1, #view .hub')"), 'the Today screen is drawn');
   await sleep(1500);
   shot('today');
-  const s = await js(`(async () => { await document.fonts.ready; const cx = window.capacitorExports; return {
+  /* a CI emulator now and then leaves the page frozen on its first start: start the app afresh once before calling it broken */
+  const probe = () => js(`(async () => { await document.fonts.ready; const cx = window.capacitorExports; return {
     native: cx.Capacitor.isNativePlatform(), platform: cx.Capacitor.getPlatform(), build: window.TURNAROUND_BUILD,
     rubik: document.fonts.check('800 20px Rubik'), view: Shell.view, dark: matchMedia('(prefers-color-scheme: dark)').matches,
     top: getComputedStyle(document.querySelector('.top')).paddingTop, size: [innerWidth, innerHeight], webview: (navigator.userAgent.match(/Chrome\\/[\\d.]+/) || [''])[0] }; })()`);
+  let s;
+  try { s = await probe(); } catch (e) { console.log('  (the page did not answer on its first start; starting the app again)'); shot('first-start-stuck'); await relaunch(); s = await probe(); }
+
   console.log('  page:', JSON.stringify(s));
   ok(s.native && s.platform === 'android', 'the page knows it is in the Android app');
   ok(s.build && s.build.target === 'app', 'the app build of the page', s.build);
