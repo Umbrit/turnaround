@@ -24,9 +24,6 @@
 
         </activity>
 
-        <!-- Android's installer reports back here when the app updates itself -->
-        <receiver android:name=".InstallReceiver" android:exported="false" />
-
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -41,6 +38,4 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- lets the app hand its own new APK to Android's installer (the player allows it once, in Android's settings) -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 </manifest>

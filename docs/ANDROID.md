@@ -31,13 +31,10 @@ A newly installed APK always starts from its own page.
 **App updates (only when the native side changes).** `package.json` `turnaround.nativeApi` says which native side a
 page needs, and `NATIVE_API` in `LiveUpdatePlugin.java` is what the installed APK offers. When a release raises
 `nativeApi` (a new plugin, permission or Android setting), installed apps see that the new page needs a newer app:
-they don't take the live update, and Settings shows **Update the app**. Tapping it downloads the APK from the website
-inside the app (checked against the size and hash the release wrote into `version.json`, the package name and a
-higher version), then hands it to Android's installer. The first time, Android asks to allow Turnaround to install
-apps (one switch in its settings); then the installer asks the player to confirm. On Android 12 and later, once the app
-itself has installed an update, later ones go through without the question. A newer APK that isn't required is still
-offered quietly in Settings. Installing over the old app keeps the games, as long as both are signed with the same key
-(below). Raise `nativeApi` in both places together, and rarely: every raise means one confirmation for every player.
+they don't take the live update, and Settings shows **Get version …**, a plain link to the APK on the website. The
+app never installs anything itself: it has no install permission (Play Protect flagged the earlier in-app installer),
+so the player opens the downloaded file as usual. A newer APK that isn't required is still offered quietly in Settings. Installing over the old app keeps the games, as long as both are signed with the same key
+(below). Raise `nativeApi` in both places together, and rarely: every raise means one manual install for every player.
 
 Apps made before live updates existed (v1.0.9 and older) only show the old "Get version" download link, once. After
 that one manual install they update by themselves.

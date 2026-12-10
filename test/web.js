@@ -219,13 +219,11 @@ async function appLive(browser, scenario) {
     { name: 'App', methods: ['exitApp', 'getInfo', 'getLaunchUrl', 'getState', 'minimizeApp', 'removeAllListeners', 'toggleBackButtonHandler'].map(m).concat([{ name: 'addListener', rtype: 'callback' }, m('removeListener')]) },
     { name: 'SplashScreen', methods: [m('show'), m('hide')] },
     { name: 'Clipboard', methods: [m('write'), m('read')] },
-    { name: 'LiveUpdate', methods: ['getInfo', 'ok', 'stage', 'apply', 'downloadApk', 'installApk'].map(m).concat([{ name: 'addListener', rtype: 'callback' }, m('removeListener')]) }
+    { name: 'LiveUpdate', methods: ['getInfo', 'ok', 'stage', 'apply'].map(m).concat([{ name: 'addListener', rtype: 'callback' }, m('removeListener')]) }
   ];
   const responses = {
-    'LiveUpdate.getInfo': { nativeApi: 1, versionCode: 1, versionName: '1.0.1', canInstall: false, apkReady: false },
-    'LiveUpdate.stage': needsApp ? { status: 'needsApk' } : { status: 'staged', version: '1.0.999', build: 999 },
-    'LiveUpdate.downloadApk': { status: 'downloaded', versionCode: 999, versionName: '1.0.999' },
-    'LiveUpdate.installApk': { status: 'needsPermission' }
+    'LiveUpdate.getInfo': { nativeApi: 1, versionCode: 1, versionName: '1.0.1' },
+    'LiveUpdate.stage': needsApp ? { status: 'needsApk' } : { status: 'staged', version: '1.0.999', build: 999 }
   };
   await p.addInitScript(([bridgeJS, hdr, s, resp]) => {
     window.__responses = resp;
@@ -262,7 +260,7 @@ async function appLive(browser, scenario) {
     ok(st.site === SITE, 'asking the website only', st);
     ok(/Version 1\.0\.999 is ready/.test(toast), 'and announced once, calmly', toast);
     ok(await p.evaluate(() => !!document.querySelector('[data-act=live-apply]')), 'settings offer to use it now');
-    ok(await p.evaluate(() => !!document.querySelector('[data-act=apk-install]')), 'a newer app file is offered, but only quietly in Settings');
+    ok(await p.evaluate(() => !!document.querySelector('a[href$="turnaround.apk"]') && !document.querySelector('[data-act=apk-install]')), 'a newer app file is offered as a plain link, but only quietly in Settings');
     ok(!/needs a new app file/.test(toast), 'and is not announced');
     await p.click('[data-act=live-apply]');
     await p.waitForTimeout(250);
@@ -271,13 +269,9 @@ async function appLive(browser, scenario) {
     ok(!names.includes('LiveUpdate.stage'), 'a page that needs a newer app is not downloaded', names);
     ok(/needs a new app file/.test(toast), 'the player is told why', toast);
     ok(await p.evaluate(() => !document.querySelector('[data-act=live-apply]')), 'no use-it-now row');
-    await p.click('[data-act=apk-install]');
-    await p.waitForTimeout(500);
-    const dl = await p.evaluate(() => window.__native.calls.find(c => c.method === 'downloadApk').options);
-    ok(dl.url === SITE + 'turnaround.apk' && dl.sha256 === 'ab'.repeat(32) && dl.size === 5000000, 'the app file is fetched from the website with its fingerprint', dl);
-    ok((await calls()).includes('LiveUpdate.installApk'), 'then handed to Android’s installer');
-    const d = await p.evaluate(() => document.getElementById('apk-desc').textContent);
-    ok(/allow Turnaround to install apps/.test(d), 'the one-time permission is explained when Android asks for it', d);
+    const l = await p.evaluate(() => { const a = document.querySelector('a[href$="turnaround.apk"]'); return a && { href: a.href, text: a.textContent }; });
+    ok(l && l.href === SITE + 'turnaround.apk' && /Get version 1\.0\.999/.test(l.text), 'the new app file is a plain download link to the website', l);
+    ok(!(await calls()).some(c => /downloadApk|installApk/.test(c)), 'nothing is installed from inside the app');
   }
   ok(w.errors.length === 0, 'no errors in the console', w.errors);
   await ctx.close();
