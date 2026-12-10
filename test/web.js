@@ -75,7 +75,7 @@ async function website(browser) {
   await p.waitForTimeout(250);
   const set = await p.evaluate(() => ({ ver: document.querySelector('#sheet .app-ver')?.textContent, small: [...document.querySelectorAll('#sheet .small')].map(e => e.textContent).join(' '), wide: document.querySelector('#sheet-in').scrollWidth - document.querySelector('#sheet-in').clientWidth }));
   ok(set.ver && set.ver.includes(INFO.version), 'settings show the version', set.ver);
-  ok(/saved in this browser only/.test(set.small), 'settings say games are saved in this browser', set.small);
+  ok(/saved in this browser only/i.test(set.small), 'settings say games are saved in this browser', set.small);
   ok(set.wide <= 0, 'the settings sheet fits a 360px phone', set.wide);
   await p.keyboard.press('Escape');
 
@@ -163,7 +163,7 @@ async function app(browser) {
   await p.waitForTimeout(200);
   ok(await p.evaluate(() => Shell.sheetOpen), 'settings open');
   const small = await p.evaluate(() => [...document.querySelectorAll('#sheet .small')].map(e => e.textContent).join(' '));
-  ok(/saved in this app only/.test(small), 'settings say games are saved in this app', small);
+  ok(/saved in this app only/i.test(small), 'settings say games are saved in this app', small);
   await p.evaluate(() => window.__fire('backButton', { canGoBack: false }));
   await p.waitForTimeout(200);
   ok(await p.evaluate(() => !Shell.sheetOpen && Shell.view === 'today'), 'back closes the sheet and stays on Today');

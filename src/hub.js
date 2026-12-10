@@ -36,7 +36,7 @@ const Hub = (() => {
     const s = g.status(i), lock = Shell.locked(i);
     const nxt = Shell.G[P.next], when = U.dateOf(P.to + 1);
     const left = P.left === 1 ? 'Last day' : `${P.left} days left`;
-    const teaser = nxt ? `<span class="xx-next">Next: ${esc(nxt.name)}, ${esc(U.MONTHS[when.getMonth()])}</span>` : '';
+    const teaser = nxt ? `<span class="xx-next" aria-label="Next, ${esc(nxt.name)} in ${esc(U.MONTHS[when.getMonth()])}">${esc(U.MONTHS[when.getMonth()].slice(0, 3))}: ${esc(nxt.name)}</span>` : '';
     const kind = EXCL.noun();
     const line = s.done || s.state === 'play' ? s.line : (g.blurb || s.line);
     return `<section class="excl" aria-label="${kind} exclusive">
