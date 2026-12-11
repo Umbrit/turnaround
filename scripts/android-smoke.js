@@ -7,8 +7,8 @@
 // checks the app shows the page that asks for a WebView update instead, and doesn't crash.
 // With UPDATE_APK (a newer build of the same app) it also plays the whole of self-updating against a pretend website
 // served from this computer (the test APK is built to ask http://10.0.2.2:8099/): a newer page is downloaded and used
-// by the next start, a page that never starts is dropped for the one inside the APK, and a new app file is downloaded,
-// checked and handed to Android's installer.
+// by the next start, a page that never starts is dropped for the one inside the APK, and a new app file is offered as a plain
+// download link (the app never installs anything itself).
 // usage: node scripts/android-smoke.js <apk> [package]     (needs adb with one device attached)
 const { execFileSync } = require('child_process');
 const fs = require('fs');
@@ -320,31 +320,11 @@ async function selfUpdate() {
   await relaunch();
   await sleep(5000);
   await js("document.querySelector('[data-act=settings]').click()");
-  ok(await until("!!document.querySelector('[data-act=apk-install]')", 5000), 'Settings offer the app update');
+  ok(await until("!!document.querySelector('a[href$=\"turnaround.apk\"]')", 5000), 'Settings offer the app update as a plain download link');
   shot('app-update');
-  tryAdb('shell', 'appops', 'set', PKG, 'REQUEST_INSTALL_PACKAGES', 'default');
-  await js("document.querySelector('[data-act=apk-install]').click()");
-  ok(await until("/allow Turnaround to install apps/.test(document.getElementById('apk-desc').textContent)", 40000), 'it downloads the file, then explains the one-time permission', await js("document.getElementById('apk-desc').textContent"));
-  ok(fake.hits.includes('/turnaround.apk'), 'the app file came from the website');
-  ok((await info()).apkReady === true, 'and is kept, checked, ready to install');
-  ok(/Settings|settings|Install|install|unknown/i.test(resumed()) || !resumed().includes(PKG), 'Android’s own settings page opened for it', resumed());
-  tryAdb('shell', 'input', 'keyevent', 'KEYCODE_BACK');
-  await sleep(1500);
-  adb('shell', 'am', 'start', '-W', '-n', ACT);
-  adb('shell', 'appops', 'set', PKG, 'REQUEST_INSTALL_PACKAGES', 'allow');
-  await sleep(1000);
-  if (!ws || ws.readyState !== 1) await connect();
-  await js("document.querySelector('#sheet [data-act=apk-install]') || document.querySelector('[data-act=settings]').click()");
-  await until("!!document.querySelector('[data-act=apk-install]')", 5000);
-  await js("document.querySelector('[data-act=apk-install]').click()");
-  const btn = await tapButton(/^(update|install)$/i, 40000);
-  ok(!!btn, 'Android asks once, and the player agrees', btn);
-  let code = 0;
-  for (let i = 0; i < 40 && code !== 999; i++) {
-    await sleep(1500);
-    code = +((/versionCode=(\d+)/.exec(tryAdb('shell', 'dumpsys', 'package', PKG)) || [])[1] || 0);
-  }
-  ok(code === 999, 'the new app is installed over the old one', code);
+  ok(!(await js("!!document.querySelector('[data-act=apk-install]')")), 'the app does not install anything itself');
+  const perms = tryAdb('shell', 'dumpsys', 'package', PKG);
+  ok(!/REQUEST_INSTALL_PACKAGES/.test(perms), 'and holds no install permission');
   server.close();
 }
 

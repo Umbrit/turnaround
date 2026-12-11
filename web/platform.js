@@ -3,7 +3,7 @@
    Website: registers the service worker (offline play, new versions as soon as you're online) and offers to install.
    Android app (Capacitor): hides the launch screen once the first screen is drawn, makes the back button close
    sheets and games, copies through the native clipboard, and keeps itself up to date: new pages arrive as live
-   updates (android/.../LiveUpdatePlugin.java) and a new native side as a new APK, downloaded and installed from here. */
+   updates (android/.../LiveUpdatePlugin.java) and a new native side as a new APK, offered as a plain download link (the app never installs anything itself). */
 (() => {
   const B = window.TURNAROUND_BUILD || { version: 'dev', build: 0, date: '', site: '', apk: false };
   const { esc, ic } = U;
@@ -38,10 +38,7 @@
     const rows = [];
     if (native) {
       if (staged) rows.push(row(txt(`Version ${esc(staged.version)} is ready`, 'It opens by itself next time. Tap to use it now. Your games stay.') + go('down'), 'type="button" data-act="live-apply"'));
-      if (apk && Live) rows.push(row(txt(`Update the app to ${esc(apk.version)}`, apk.required
-        ? 'This needs the newer app. It downloads here and Android asks once before installing it. Your games stay.'
-        : 'Optional. The newest app file, downloaded here. Android asks once before installing it. Your games stay.', 'apk-desc') + go('down'), 'type="button" data-act="apk-install"'));
-      else if (apk) rows.push(row(txt(`Get version ${esc(apk.version)}`, 'Downloads the new app. Open the file to install it over this one. Your games stay.') + go('down'),
+      if (apk) rows.push(row(txt(`Get version ${esc(apk.version)}`, 'Opens the download for the new app. Open the file to install it over this one. Your games stay.') + go('down'),
         `href="${esc(site + (P.remote && P.remote.apk || 'turnaround.apk'))}" target="_blank" rel="noopener"`, 'a'));
     } else if (!standalone()) {
       if (installEv) rows.push(row(txt('Install the app', 'Adds Turnaround to your home screen. It works offline and keeps your games.') + go('down'), 'type="button" data-act="app-install"'));
@@ -107,8 +104,7 @@
   /* Updates. At launch (and on coming back after a few hours) the website's version.json says what is newest:
        - a newer page: downloaded by the native side, checked, and used from the next start (or when you come back to
          the app, or at once from Settings). No install, nothing to do.
-       - a newer app file, only when this page needs a newer native side than the installed app has (nativeApi), or
-         when you ask for it: downloaded here, then handed to Android's installer.
+       - a newer app file (offered as a download link in Settings; quietly unless this page needs a newer native side).
      Offline, or with the site unreachable, nothing happens and the app plays as it is. */
   const toNum = n => Number(n) || 0;
   async function loadInfo() {
@@ -159,35 +155,6 @@
     Shell.extend.act('live-apply', async () => {
       Shell.closeSheet();
       try { await Live.apply(); } catch (e) { Shell.toast('Couldn’t switch just now. It opens by itself next time.'); }
-    });
-    const bar = pct => { const el = document.getElementById('apk-desc'); if (el) el.textContent = pct; };
-    Live.addListener('apkProgress', e => { if (e && e.total > 0) bar(`Downloading… ${Math.min(100, Math.round(100 * e.done / e.total))}%`); });
-    Live.addListener('installResult', e => {
-      if (e && e.status === 'failed') { apkBusy = false; bar('Android couldn’t install it' + (e.message ? ` (${esc(e.message)})` : '') + '. Tap to try again.'); }
-      else if (e && e.status === 'prompted') bar('Android is asking. Choose Update to finish.');
-    });
-    Shell.extend.act('apk-install', async () => {
-      const v = P.remote;
-      if (apkBusy || !v || !v.apk) return;
-      apkBusy = true;
-      try {
-        let st = info && info.apkReady && P.apkFile === v.build ? { status: 'downloaded' } : null;
-        if (!st) {
-          bar('Downloading…');
-          st = await Live.downloadApk({ url: site + v.apk, sha256: v.apkSha256, size: v.apkSize });
-        }
-        if (st.status !== 'downloaded') {
-          bar(st.status === 'old' ? 'You already have the newest app.' : 'The download didn’t work' + (st.message ? ` (${esc(st.message)})` : '') + '. Tap to try again.');
-          apkBusy = false;
-          return;
-        }
-        P.apkFile = v.build; keep();
-        info = await Live.getInfo().catch(() => info);
-        const r = await Live.installApk();
-        if (r.status === 'needsPermission') { bar('Android needs your OK once: allow Turnaround to install apps, then come back and tap this again.'); apkBusy = false; }
-        else if (r.status === 'installing') { bar('Installing…'); setTimeout(() => { apkBusy = false; }, 15000); }
-        else { bar('Couldn’t start the install' + (r.message ? ` (${esc(r.message)})` : '') + '. Tap to try again.'); apkBusy = false; }
-      } catch (e) { bar('Couldn’t update just now. Tap to try again.'); apkBusy = false; }
     });
   }
   setTimeout(async () => {
