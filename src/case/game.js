@@ -410,7 +410,7 @@ function vDiag() {
   const { K, W } = DY;
   return `${head('What’s the real problem?', 'Diagnose before you treat. It’s worth 20 points, and you’ll find out at the end.')}
   <div class="diaggrid">
-    <div class="opts" role="group" aria-label="Pick one diagnosis">${K.diag.map(d => { const x = W.diag[d.id]; return `<button type="button" class="opt" data-act="diag" data-id="${d.id}" aria-pressed="${S.diag === d.id}"><span class="opt-top"><b>${txt(x[0])}</b><span class="radio" aria-hidden="true"></span></span><span class="opt-term">${esc(x[1])}</span></button>`; }).join('')}</div>
+    <div class="opts" role="group" aria-label="Pick one diagnosis">${K.diag.map(d => { const x = W.diag[d.id]; return `<button type="button" class="opt" data-act="diag" data-id="${d.id}" aria-pressed="${S.diag === d.id}"><span class="opt-top"><b>${txt(x[0])}</b><span class="radio" aria-hidden="true"></span></span></button>`; }).join('')}</div>
     ${WIDE.matches ? `<aside>${glance()}</aside>` : ''}
   </div>
   <div class="actions">${backBtn('brief')}<button type="button" class="btn" data-act="go" data-to="moves" id="next" ${S.diag ? '' : 'disabled'}>Next: pick moves ${ic('right')}</button></div>`;

@@ -75,5 +75,21 @@ for (const K of CASES) {
   }
 }
 }
+/* giveaways: the right diagnosis must not be the longest label, case after case */
+{
+  let longest = 0, n = 0;
+  for (const [CASES, WORDS] of WEEKS) {
+    const WD = WORDS({ gbp }, CASES);
+    for (const K of CASES) {
+      const W = WD.days[K.id], good = K.diag.find(d => d.pts === 20).id;
+      const L = Object.entries(W.diag).map(([id, x]) => [id, x[0].length]), mx = Math.max(...L.map(x => x[1]));
+      n++;
+      if (L.find(x => x[0] === good)[1] === mx && L.filter(x => x[1] === mx).length === 1) longest++;
+      for (const [id, len] of L) if (len < 24) fail(`${K.id}: diagnosis ${id} is only ${len} characters; make it as specific as the right one`);
+    }
+  }
+  console.log(`  the right diagnosis is the longest label in ${longest} of ${n} cases`);
+  if (longest / n > 0.4) fail(`the right diagnosis is the longest label in ${longest} of ${n} cases (limit 40%)`);
+}
 console.log(bad ? `${bad} problem(s)` : 'All words check out');
 process.exit(bad ? 1 : 0);

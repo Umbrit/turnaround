@@ -134,9 +134,9 @@ const WORDS = (f, CASES) => {
       job: 'Keep Gullrock going for six months, to the end of May, and keep as much of its profit and goodwill as you can.',
       glance: [['Cash now', '£20,000'], ['Overdraft limit', '−£35,000'], ['Winter, months 1 to 4', '−£4k, −£9k, −£8k, −£6k'], ['New van, month 2', '£36,000'], ['Easter and May', '+£12k, +£16k'], ['Winter price elasticity', '−0.3'], ['The old van', 'Won’t last past February']],
       diag: {
-        demand: ['People have gone off its ice cream', 'Falling demand', 'bad', 'Not this', 'Winter sales are where they always are, and the summer was busy. Nothing says people have gone off it.'],
+        demand: ['People have gone off its ice cream lately', 'Falling demand', 'bad', 'Not this', 'Winter sales are where they always are, and the summer was busy. Nothing says people have gone off it.'],
         season: ['Ice cream doesn’t sell in winter', 'Seasonal demand', 'meh', 'Half right', 'Winter is always slow, and Gullrock has got through eleven of them. What’s different this year is a £36,000 bill landing in the quietest months.'],
-        van: ['A big bill lands in its quietest months', 'Capital spending at the wrong time', 'good', 'Spot on', 'A normal winter dips but survives. Paying £36,000 for the van in January is what pushes Gullrock past its limit. Spread that cost, and the winter is manageable.'],
+        van: ['A big bill lands in the quiet months', 'Capital spending at the wrong time', 'good', 'Spot on', 'A normal winter dips but survives. Paying £36,000 for the van in January is what pushes Gullrock past its limit. Spread that cost, and the winter is manageable.'],
         staff: ['It has too many staff for the winter', 'High costs', 'bad', 'Not this', 'Wages are steady all year, and Gullrock needs its team for the summer rush. Staff costs aren’t what changed.']
       },
       judge: { van: 'You named the real problem: a big capital bill in the quietest months.', season: 'Half right. Winter is always slow, but the van bill was the real problem.', demand: 'The real problem was the van bill landing in winter, not demand.', staff: 'The real problem was the van bill landing in winter, not staff costs.' },
@@ -222,10 +222,10 @@ const WORDS = (f, CASES) => {
     job: 'Keep Boxfort going for six months, and keep as much of its profit and goodwill as you can.',
     glance: [['Cash now', '£2,000'], ['Overdraft limit', '−£30,000'], ['Sales less running costs', '+£20,000 a month'], ['Big print run, months 1 and 2', '£42k, £42k'], ['Price a copy', '£3.50 in a big run, £4.00 in small ones'], ['Old Moth Mayhem stock', '2,500 copies'], ['Searches for Pigeon Post', 'Down 40% since October']],
     diag: {
-      stock: ['It’s about to tie up its cash in far too much stock', 'Too much stock', 'good', 'Spot on', 'Eight months of a game whose craze may be fading is a huge bet. The bulk price looks cheap, but it locks £84,000 of cash into boxes in a warehouse.'],
+      stock: ['It’s tying up its cash in too much stock', 'Too much stock', 'good', 'Spot on', 'Eight months of a game whose craze may be fading is a huge bet. The bulk price looks cheap, but it locks £84,000 of cash into boxes in a warehouse.'],
       timing: ['The printer wants paying before the games sell', 'Cash flow timing', 'meh', 'Half right', 'The timing hurts, but the deeper problem is the size of the order. Even with longer to pay, Boxfort would be stuck with 24,000 copies of a fading game.'],
-      price: ['Its game is too cheap', 'Pricing', 'bad', 'Not this', 'At £10, every copy makes a healthy profit. The price isn’t the problem.'],
-      staff: ['It has too many staff', 'High costs', 'bad', 'Not this', 'Three people run the whole company. Running costs of £10,000 a month are small next to an £84,000 print bill.']
+      price: ['Its game is priced too low to profit', 'Pricing', 'bad', 'Not this', 'At £10, every copy makes a healthy profit. The price isn’t the problem.'],
+      staff: ['It pays too many staff for a tiny firm', 'High costs', 'bad', 'Not this', 'Three people run the whole company. Running costs of £10,000 a month are small next to an £84,000 print bill.']
     },
     judge: { stock: 'You named the real problem: too much cash about to be tied up in stock.', timing: 'Half right. The timing hurt, but the size of the order was the real problem.', price: 'The real problem was too much stock, not the price.', staff: 'The real problem was too much stock, not staff costs.' },
     moves: {
@@ -311,7 +311,7 @@ const WORDS = (f, CASES) => {
     glance: [['Cash now', '£6,000'], ['Overdraft limit', '−£20,000'], ['The two shops', '+£7,000 a month'], ['Hopwell sandwiches', '24,000 a month'], ['Price and cost of each', '£2.10 and £2.45'], ['Oven repair, month 2', '£12,000'], ['Hopwell in the spring', 'Wants lots more']],
     diag: {
       contribution: ['Every Hopwell sandwich loses money', 'Negative contribution', 'good', 'Spot on', 'Each sandwich sells for £2.10 but costs £2.45 to make: 35p lost on every one, £8,400 a month. The more Crustworthy sells to Hopwell, the faster the cash goes.'],
-      costs: ['Its costs are too high', 'High costs', 'meh', 'Half right', 'The sandwiches do cost more than Hopwell pays, but the shops make good money with the same kitchen. The real problem is the contract price: it’s below the cost of each sandwich.'],
+      costs: ['Its costs are far too high overall', 'High costs', 'meh', 'Half right', 'The sandwiches do cost more than Hopwell pays, but the shops make good money with the same kitchen. The real problem is the contract price: it’s below the cost of each sandwich.'],
       oven: ['The oven broke down at a bad time', 'Bad luck', 'bad', 'Not this', 'The £12,000 repair hurts, but it’s a one-off. Without the contract losses, the bakery could absorb it.'],
       demand: ['People are buying fewer sandwiches', 'Falling demand', 'bad', 'Not this', 'Demand is strong: the shops are busy and Hopwell wants more. That’s the trouble.']
     },
@@ -402,9 +402,9 @@ const WORDS = (f, CASES) => {
       job: 'Keep Kestrel going for six months, and keep as much of its profit and goodwill as you can.',
       glance: [['Cash now', '£6,000'], ['Overdraft limit', '−£30,000'], ['Sales', '£64,000 a month'], ['Beans', '$36,000 a month'], ['Other costs', '£36,000 a month'], ['Roaster payment, month 3', '£25,000'], ['Exchange rate', '£1 = $1.20, was $1.35'], ['Cafés’ price elasticity', '−0.4']],
       diag: {
-        fx: ['The weaker pound has made its beans dearer', 'Exchange rates', 'good', 'Spot on', 'The beans cost the same in dollars. It’s the pound that fell, from $1.35 to $1.20, so every bean bill costs Kestrel more in pounds, and its prices haven’t kept up.'],
-        costs: ['Its costs keep going up', 'Rising costs', 'meh', 'Half right', 'The bean bill has gone up in pounds, but only because the pound fell. Name the cause, and you can protect against it.'],
-        demand: ['Cafés are buying less coffee', 'Falling demand', 'bad', 'Not this', 'Sales are steady at £64,000 a month, and cafés are loyal. The problem is on the cost side.'],
+        fx: ['The weak pound makes beans dearer', 'Exchange rates', 'good', 'Spot on', 'The beans cost the same in dollars. It’s the pound that fell, from $1.35 to $1.20, so every bean bill costs Kestrel more in pounds, and its prices haven’t kept up.'],
+        costs: ['Its running costs keep rising', 'Rising costs', 'meh', 'Half right', 'The bean bill has gone up in pounds, but only because the pound fell. Name the cause, and you can protect against it.'],
+        demand: ['Cafés are buying a lot less coffee', 'Falling demand', 'bad', 'Not this', 'Sales are steady at £64,000 a month, and cafés are loyal. The problem is on the cost side.'],
         roaster: ['It spent too much on the new roaster', 'Over-investment', 'bad', 'Not this', 'The £25,000 roaster payment is a one-off that Kestrel could carry. What it can’t carry is losing money every month.']
       },
       judge: { fx: 'You named the real problem: the weaker pound.', costs: 'Half right. Costs rose, but because the pound fell.', demand: 'The real problem was the weaker pound, not demand.', roaster: 'The real problem was the weaker pound, not the roaster.' },
@@ -489,10 +489,10 @@ const WORDS = (f, CASES) => {
     job: 'Keep Stonecrop going for six months, and keep as much of its profit and goodwill as you can.',
     glance: [['Balance now', '−£55,000'], ['Overdraft limit', '−£80,000'], ['Profit', '+£4,000 a month'], ['VAT bill, month 2', '£18,000'], ['Pubs owe', '£40,000'], ['Old canning line', 'Not used'], ['The bank', 'Asking for accounts']],
     diag: {
-      finance: ['It paid for long-term things with its overdraft', 'Wrong kind of finance', 'good', 'Spot on', 'An overdraft is for short-term gaps, and the bank can cut it at any time. Stonecrop used it to pay for a taproom and tanks that will take years to pay back.'],
-      borrowed: ['It has borrowed too much', 'High borrowing', 'meh', 'Half right', 'Stonecrop can afford its borrowing: it makes £4,000 a month. The danger is the kind of borrowing. An overdraft can be cut; a five-year loan can’t.'],
+      finance: ['It used an overdraft for long-term kit', 'Wrong kind of finance', 'good', 'Spot on', 'An overdraft is for short-term gaps, and the bank can cut it at any time. Stonecrop used it to pay for a taproom and tanks that will take years to pay back.'],
+      borrowed: ['It has borrowed far more than it earns', 'High borrowing', 'meh', 'Half right', 'Stonecrop can afford its borrowing: it makes £4,000 a month. The danger is the kind of borrowing. An overdraft can be cut; a five-year loan can’t.'],
       profit: ['Its beer doesn’t make enough profit', 'Low profit', 'bad', 'Not this', 'Stonecrop makes about £4,000 a month and sales are growing. Profit isn’t the problem.'],
-      late: ['Its pubs pay too slowly', 'Late payers', 'bad', 'Not this', 'Pubs pay in 30 days, which is normal. Speeding them up wouldn’t change what the overdraft is paying for.']
+      late: ['Its pubs are paying far too slowly', 'Late payers', 'bad', 'Not this', 'Pubs pay in 30 days, which is normal. Speeding them up wouldn’t change what the overdraft is paying for.']
     },
     judge: { finance: 'You named the real problem: long-term spending on a short-term overdraft.', borrowed: 'Half right. The borrowing was affordable, but it was the wrong kind.', profit: 'The real problem was the kind of finance, not profit.', late: 'The real problem was the kind of finance, not slow-paying pubs.' },
     moves: {
@@ -573,9 +573,9 @@ const WORDS = (f, CASES) => {
       job: 'Take Hotfoot through its first six months with Greengage, and keep as much profit and goodwill as you can. Today you can pick up to three moves.',
       glance: [['Cash now', '£20,000'], ['Overdraft limit', '−£40,000'], ['Online and delis', '+£6,000 a month'], ['Fee and machine, month 1', '£15k and £45k'], ['Bottles, from month 2', '£34,000 a month'], ['Greengage pays', '£50,000, 60 days later'], ['Chilli harvest', 'Poor, growers warn'], ['Delis’ price elasticity', '−1.6']],
       diag: {
-        overtrading: ['It’s growing faster than its cash can carry', 'Overtrading', 'good', 'Spot on', 'The deal makes money, but Hotfoot must pay for a machine, a fee and months of bottles before Greengage pays a penny. Growth eats cash.'],
-        power: ['Greengage holds all the power', 'Buyer power', 'meh', 'Half right', 'Greengage does call the shots, and it uses that power. But the deal still makes money: the problem is paying for growth before the cash comes in.'],
-        fad: ['Hot sauce is just a fad', 'Fad', 'bad', 'Not this', 'Hotfoot has sold well for three years, and a national supermarket wants it. Demand isn’t the worry.'],
+        overtrading: ['Its growth is outrunning its cash', 'Overtrading', 'good', 'Spot on', 'The deal makes money, but Hotfoot must pay for a machine, a fee and months of bottles before Greengage pays a penny. Growth eats cash.'],
+        power: ['Greengage holds all the buying power', 'Buyer power', 'meh', 'Half right', 'Greengage does call the shots, and it uses that power. But the deal still makes money: the problem is paying for growth before the cash comes in.'],
+        fad: ['Hot sauce is only a passing fad', 'Fad', 'bad', 'Not this', 'Hotfoot has sold well for three years, and a national supermarket wants it. Demand isn’t the worry.'],
         costs: ['Its sauce costs too much to make', 'High costs', 'bad', 'Not this', 'At £1.36 a bottle against £2.00, every bottle makes 64p. The costs are fine.']
       },
       judge: { overtrading: 'You named the real problem: growth needs cash before it brings cash in.', power: 'Half right. Greengage has the power, but paying for growth was the real problem.', fad: 'The real problem was paying for growth, not a fad.', costs: 'The real problem was paying for growth, not costs.' },
