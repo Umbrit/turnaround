@@ -81,6 +81,8 @@ jobs:
             run: node test/weeks.js "" "" play
           - part: exclusive slot (every game, phones and desktop)
             run: node test/exclusive.js
+          - part: promoted and demoted notices
+            run: node test/title.js
           - part: website and app page
             run: node test/web.js
     steps:

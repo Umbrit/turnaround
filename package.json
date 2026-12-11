@@ -19,7 +19,7 @@
     "icons": "node scripts/make-icons.js",
     "test": "npm run test:content && npm run test:ui && npm run test:web",
     "test:content": "node test/solve.js && node test/check.js && node test/jargon-validate.js && node test/extras-validate.js",
-    "test:ui": "node test/art.js && node test/day.js && node test/exclusive.js && node test/fit.js",
+    "test:ui": "node test/art.js && node test/day.js && node test/exclusive.js && node test/title.js && node test/fit.js",
     "test:web": "node test/web.js",
     "android:sync": "npx cap sync android",
     "android:build": "npm run build && npx cap sync android && cd android && ./gradlew assembleDebug"

@@ -806,8 +806,8 @@ function go(to) {
   saveDraft();
   render();
   if (to === 'result' && S.titleWas) {
-    const t = Shell.titleOf(Shell.fund())[1];
-    if (t !== S.titleWas) { const up = Shell.fund() > Shell.FUND_START; Shell.toast(`<b>${up ? 'Promoted' : 'New title'}:</b> you’re now ${/^[AEIOU]/.test(t) ? 'an' : 'a'} ${esc(t)}.`); }
+    const now = Shell.titleOf(Shell.fund()), t = now[1];
+    if (now[0] !== S.titleWas[0]) { const up = now[0] > S.titleWas[0]; Shell.toast(`<b>${up ? 'Promoted' : 'Demoted'}:</b> you’re now ${/^[AEIOU]/.test(t) ? 'an' : 'a'} ${esc(t)}.`); }
     S.titleWas = null;
     Shell.popFund();
   }
@@ -865,7 +865,7 @@ function act(a, t, e) {
   else if (a === 'preset') { setStake(+t.dataset.v); saveDraft(); }
   else if (a === 'run') {
     if (!S.diag) { go('diag'); return; }
-    S.titleWas = Shell.titleOf(Shell.fund())[1];
+    S.titleWas = Shell.titleOf(Shell.fund());
     S.r = DY.E.run(S.picks, S.stake, S.diag);
     Object.assign(S, { simT: 0, month: 0, simDone: false, cbSeen: 0 });
     bestCache = null;
