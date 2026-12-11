@@ -221,7 +221,6 @@ const Shell = (() => {
   const SWITCH = {
     review: ['Show answers', ''],
     anim: ['Animate the six months', 'Watch the case’s bank balance move month by month. Off jumps straight to the end.'],
-    hard: ['Jargon hard mode', 'No suggestions while you type. Only real terms still count.'],
     test: ['Open any day', 'Play any day as if it were today.']
   };
   let swN = 0;
