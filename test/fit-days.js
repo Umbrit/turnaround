@@ -16,7 +16,7 @@ let probs = 0, snaps = 0;
 const EXCL = require('../src/excl.js');
 const GID = { 'the-mix': 'mix', 'pecking-order': 'rank', staffroom: 'staff', shortcut: 'path' };
 /* the monthly games open only in their own month: the same puzzle (day mod 28), on a day in that month */
-const inMonth = (g, d) => { let x = d; while (EXCL.period(x).id !== GID[g]) x += 28; return x; };
+const inMonth = (g, d) => { if (!GID[g]) return d; let x = d; while (EXCL.period(x).id !== GID[g]) x += 28; return x; };
 async function one(g, d, [w, h], o) {
   const p = await open({ w, h, save: seen({ pretend: inMonth(g, d) }), hash: g, dark: o.dark });
   /* practice: the game thinks this day isn't today, as when someone plays an earlier day */

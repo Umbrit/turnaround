@@ -10,7 +10,7 @@ const G = {
   rules: [
     ['grid', 'Tap a blank, then type its number.'],
     ['check', 'Check up to <b>three times</b>. Right answers lock in.'],
-    ['bars', 'Net cash flow = in − out. Closing balance = opening + net. Brackets are negative: tap <b>(−)</b>.']
+    ['calc', 'Use the <b>calculator</b> tab on the right. Negative numbers: tap <b>(−)</b>.']
   ]
 };
 const TRIES = 3;
@@ -71,9 +71,11 @@ function hint(k, r) {
   const out = [];
   if (v !== null && v === -a) out.push(`<b>So close: right number, wrong sign.</b> ${a < 0 ? 'It’s negative, so it goes in brackets: tap (−).' : 'It isn’t negative, so it needs no brackets.'}`);
   else out.push(`<b>${esc(cap(nameOf(k)))} isn’t ${v === null ? 'that' : fmt(v)}.</b>`);
-  out.push(`${esc(C.words(P, k, rt))}.`);
-  if (rt.wait.length) out.push(`It needs the ${esc(C.cellName(P, rt.wait[0]))} first.`);
-  else if (r.miss[k] >= 2) out.push(`Here that’s <span class="gp-sum">${C.sums(P, k, rt)}</span>.`);
+  /* the first miss only says it's wrong; the rule for the row comes after the second */
+  if (r.miss[k] >= 2) {
+    out.push(`${esc(C.words(P, k, rt))}.`);
+    if (rt.wait.length) out.push(`It needs the ${esc(C.cellName(P, rt.wait[0]))} first.`);
+  }
   return out.join(' ');
 }
 /* the full working for a blank, for the sheet and the review */
@@ -215,9 +217,10 @@ function mount(el, i) {
   XG.head(G, i);
   render();
   const h = app.querySelector('h1'); if (h) h.focus({ preventScroll: true });
+  CALC.mount(64);
   if (!Store.seen('gap')) XG.help(G, null, true);
 }
-function unmount() { document.body.classList.remove('fit'); app = null; }
+function unmount() { CALC.unmount(); document.body.classList.remove('fit'); app = null; }
 function onSetting(k) { if ((k === 'review' || k === 'test') && app) { XG.head(G, DAY); render(); if (k === 'review' && Store.set.review) XG.toReview(); } }
 function status(i) {
   const r = Store.peek(i, 'gap');

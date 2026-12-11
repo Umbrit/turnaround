@@ -37,10 +37,10 @@ const WORDS2 = (f, CASES) => {
       job: 'Keep Tumbledough going for six months, and keep as much of its profit and goodwill as you can.',
       glance: [['Cash now', '£2,000'], ['Overdraft limit', '−£20,000'], ['Normal trading', '+£10,000 a month'], ['Agency staff', '£7,000, up £2,000 a month'], ['Recruiting and training', '£4,000 a month'], ['Labour turnover', '60% a year'], ['The Larchmont Hotel', 'Opens in February, pays £1 more'], ['Diners’ price elasticity', '−1.6']],
       diag: {
-        agency: ['Agency staff cost too much', 'High agency costs', 'meh', 'Half right', 'The agency bills are what’s draining the cash. But they’re a symptom: they keep growing because staff keep leaving.'],
-        demand: ['Fewer people want pizza', 'Falling demand', 'bad', 'Not this', 'Sales are steady at £95,000 a month, and the tables are full most nights. Customers aren’t the problem.'],
+        agency: ['The agency chefs cost too much to hire', 'High agency costs', 'meh', 'Half right', 'The agency bills are what’s draining the cash. But they’re a symptom: they keep growing because staff keep leaving.'],
+        demand: ['Fewer people want pizza these days', 'Falling demand', 'bad', 'Not this', 'Sales are steady at £95,000 a month, and the tables are full most nights. Customers aren’t the problem.'],
         turnover: ['Staff keep leaving for better pay', 'Labour turnover', 'good', 'Spot on', 'Tumbledough pays less than the kitchens around it, so its staff keep leaving. Every leaver means agency shifts at twice the cost and another new starter to train.'],
-        price: ['Its pizzas are too cheap', 'Pricing', 'bad', 'Not this', 'Prices match the other pizza places, and diners have plenty of choice (PED −1.6). Charging more would lose a lot of them.']
+        price: ['Its pizzas are priced too cheaply', 'Pricing', 'bad', 'Not this', 'Prices match the other pizza places, and diners have plenty of choice (PED −1.6). Charging more would lose a lot of them.']
       },
       judge: { turnover: 'You named the real problem: staff keep leaving.', agency: 'Half right. Agency bills hurt, but staff leaving was the real problem.', demand: 'The real problem was staff leaving, not demand.', price: 'The real problem was staff leaving, not prices.' },
       moves: {
@@ -128,10 +128,10 @@ const WORDS2 = (f, CASES) => {
     job: 'Keep Larkwater going for six months, and keep as much of its profit and goodwill as you can.',
     glance: [['Cash now', '£2,000'], ['Overdraft limit', '−£20,000'], ['Fees', '1,500 members at £40'], ['Running costs', '£56,000 a month'], ['Gym-floor members lost', '90 so far, 270 by month 3'], ['FitBarn', '£16 a month, gym floor only'], ['Class and pool price elasticity', '−0.3']],
     diag: {
-      price: ['Its memberships cost too much', 'Pricing', 'bad', 'Not this', 'Most members come for the classes and the pool, which FitBarn doesn’t have. For them, £40 is fair: only gym-floor members are leaving.'],
-      members: ['It’s losing members', 'Falling sales', 'meh', 'Half right', 'Members are leaving, but which ones, and why? It’s the ones who only use the gym floor, which they can get at FitBarn for £16.'],
-      pool: ['The pool costs too much to run', 'High costs', 'bad', 'Not this', 'The pool is dear to run, but it’s why two-thirds of the members join. Without it, Larkwater is just a dearer FitBarn.'],
-      rival: ['A cheaper rival is taking the members who only want a gym', 'Competition', 'good', 'Spot on', 'FitBarn sells a gym floor for £16, and Larkwater can’t win on price. But it has what FitBarn hasn’t: classes and a pool.']
+      price: ['Its memberships cost too much for locals', 'Pricing', 'bad', 'Not this', 'Most members come for the classes and the pool, which FitBarn doesn’t have. For them, £40 is fair: only gym-floor members are leaving.'],
+      members: ['It’s losing members every single month', 'Falling sales', 'meh', 'Half right', 'Members are leaving, but which ones, and why? It’s the ones who only use the gym floor, which they can get at FitBarn for £16.'],
+      pool: ['The pool costs far too much to run', 'High costs', 'bad', 'Not this', 'The pool is dear to run, but it’s why two-thirds of the members join. Without it, Larkwater is just a dearer FitBarn.'],
+      rival: ['A cheap rival is taking gym-only members', 'Competition', 'good', 'Spot on', 'FitBarn sells a gym floor for £16, and Larkwater can’t win on price. But it has what FitBarn hasn’t: classes and a pool.']
     },
     judge: { rival: 'You named the real problem: a cheaper rival for the gym floor.', members: 'Half right. Members were leaving, but only to the cheaper rival.', price: 'The real problem was a cheaper rival, not the price.', pool: 'The real problem was a cheaper rival, not the pool.' },
     moves: {
@@ -211,10 +211,10 @@ const WORDS2 = (f, CASES) => {
     job: 'Keep Heelstone going for six months, and keep as much of its profit and goodwill as you can.',
     glance: [['Cash now', '£6,000'], ['Overdraft limit', '−£30,000'], ['Own socks', '45,000 pairs at £3.00'], ['Cost of a pair', '£1.60, plus fixed costs'], ['Fixed costs', '£72,000 a month'], ['Foodfare offer', '40,000 pairs at £2.10'], ['Machines in use', 'Half of 36'], ['Hallam’s', '“Reviewing the sock range”']],
     diag: {
-      capacity: ['Half its machines stand idle while the bills carry on', 'Spare capacity', 'good', 'Spot on', 'The mill could knit 90,000 pairs a month but makes 45,000. Its £72,000 of fixed costs are shared over half the socks it could make, so every pair carries twice the overheads it should.'],
-      price: ['Its socks are too expensive', 'Pricing', 'bad', 'Not this', 'At £3.00 a pair, each sock earns £1.40 over its variable cost. Stockists aren’t complaining, and demand is price inelastic (PED −0.5).'],
-      costs: ['Its costs are too high', 'High costs', 'meh', 'Half right', 'The fixed costs are high for the socks it makes, but they’re the costs of a mill built for twice as many. Fill the machines, and the same costs are shared over more pairs.'],
-      demand: ['People are buying fewer socks', 'Falling demand', 'bad', 'Not this', 'Sales have been steady at 45,000 pairs a month for two years. The mill was simply built for more.']
+      capacity: ['Half its machines sit idle, costs run on', 'Spare capacity', 'good', 'Spot on', 'The mill could knit 90,000 pairs a month but makes 45,000. Its £72,000 of fixed costs are shared over half the socks it could make, so every pair carries twice the overheads it should.'],
+      price: ['Its socks are priced too high for shoppers', 'Pricing', 'bad', 'Not this', 'At £3.00 a pair, each sock earns £1.40 over its variable cost. Stockists aren’t complaining, and demand is price inelastic (PED −0.5).'],
+      costs: ['Its fixed costs are too high for its size', 'High costs', 'meh', 'Half right', 'The fixed costs are high for the socks it makes, but they’re the costs of a mill built for twice as many. Fill the machines, and the same costs are shared over more pairs.'],
+      demand: ['People are buying a lot fewer socks lately', 'Falling demand', 'bad', 'Not this', 'Sales have been steady at 45,000 pairs a month for two years. The mill was simply built for more.']
     },
     judge: { capacity: 'You named the real problem: half the mill stands idle.', costs: 'Half right. Costs were high, but only because half the mill stood idle.', price: 'The real problem was idle machines, not the price.', demand: 'The real problem was idle machines, not demand.' },
     moves: {
@@ -379,9 +379,9 @@ const WORDS2 = (f, CASES) => {
     glance: [['Cash now', '£10,000'], ['Overdraft limit', '−£40,000'], ['Trading', '+£10,000 a month'], ['New lorry, month 2', '£40,000'], ['Sugar tax', '24p a litre: £36,000 a month'], ['Tax starts', 'March, says the trade body'], ['Sugar in each drink', '6g per 100ml; the new line is 5g'], ['Shoppers’ price elasticity', '−1.6']],
     diag: {
       demand: ['People are drinking less fizzy pop', 'Falling demand', 'bad', 'Not this', 'Sales are steady at 150,000 litres a month. The problem is what the government is about to add to each one.'],
-      costs: ['Its costs are about to jump', 'Rising costs', 'meh', 'Half right', 'Costs will jump, but only because of the new tax. Name the cause, and you can get out of its way: the tax only hits drinks above 5g of sugar.'],
-      lorry: ['It can’t afford the new lorry', 'Capital spending', 'bad', 'Not this', 'The £40,000 lorry hurts, but it’s a one-off. A tax of £36,000 every month is the real threat.'],
-      tax: ['A new law will add 24p to every litre', 'Legislation', 'good', 'Spot on', 'Early next year, every litre starts paying 24p of sugar tax: £36,000 a month, more than Gingerbeck makes. But the tax only hits drinks above the 5g line.']
+      costs: ['Its costs are about to jump sharply', 'Rising costs', 'meh', 'Half right', 'Costs will jump, but only because of the new tax. Name the cause, and you can get out of its way: the tax only hits drinks above 5g of sugar.'],
+      lorry: ['It can’t afford the new £40,000 lorry', 'Capital spending', 'bad', 'Not this', 'The £40,000 lorry hurts, but it’s a one-off. A tax of £36,000 every month is the real threat.'],
+      tax: ['A new law adds 24p to every litre', 'Legislation', 'good', 'Spot on', 'Early next year, every litre starts paying 24p of sugar tax: £36,000 a month, more than Gingerbeck makes. But the tax only hits drinks above the 5g line.']
     },
     judge: { tax: 'You named the real problem: the new sugar tax.', costs: 'Half right. Costs were about to jump, but because of the new tax.', demand: 'The real problem was the new tax, not demand.', lorry: 'The real problem was the new tax, not the lorry.' },
     moves: {
@@ -464,10 +464,10 @@ const WORDS2 = (f, CASES) => {
     job: 'Keep Paperlark going for six months, and keep as much of its profit and goodwill as you can.',
     glance: [['Balance now', '−£10,000'], ['Overdraft limit', '−£40,000'], ['Independent shops', '£60,000 a month, paid now'], ['Wrenfield’s', '£30,000 a month, paid in 90 days'], ['Wrenfield’s owes', '£120,000, due in month 3'], ['Printing', '45% of sales'], ['Fixed costs', '£36,000 a month'], ['Wrenfield’s', 'Paying late, closing shops']],
     diag: {
-      baddebt: ['Too much rides on one customer that may not pay', 'Bad debt risk', 'good', 'Spot on', 'Wrenfield’s owes £120,000 and buys on 90-day terms. If it fails, Paperlark loses months of money at once, and the signs are there: late payments and closing shops.'],
-      costs: ['Printing costs too much', 'High costs', 'bad', 'Not this', 'Printing is 45% of the price of a card, normal for card makers. Costs aren’t what could sink Paperlark.'],
-      timing: ['It waits too long to be paid', 'Cash flow timing', 'meh', 'Half right', 'Ninety days is a long wait, and it squeezes the cash. But the bigger danger is that Wrenfield’s never pays at all.'],
-      demand: ['People are sending fewer cards', 'Falling demand', 'bad', 'Not this', 'The shops are still buying. Demand isn’t the problem: one big customer is.']
+      baddebt: ['One big customer may never pay up', 'Bad debt risk', 'good', 'Spot on', 'Wrenfield’s owes £120,000 and buys on 90-day terms. If it fails, Paperlark loses months of money at once, and the signs are there: late payments and closing shops.'],
+      costs: ['Printing costs have got too high', 'High costs', 'bad', 'Not this', 'Printing is 45% of the price of a card, normal for card makers. Costs aren’t what could sink Paperlark.'],
+      timing: ['It waits far too long to be paid', 'Cash flow timing', 'meh', 'Half right', 'Ninety days is a long wait, and it squeezes the cash. But the bigger danger is that Wrenfield’s never pays at all.'],
+      demand: ['People are sending fewer cards now', 'Falling demand', 'bad', 'Not this', 'The shops are still buying. Demand isn’t the problem: one big customer is.']
     },
     judge: { baddebt: 'You named the real problem: too much riding on a customer that might not pay.', timing: 'Half right. The wait hurt, but the risk of never being paid was the real problem.', costs: 'The real problem was a risky customer, not costs.', demand: 'The real problem was a risky customer, not demand.' },
     moves: {
@@ -553,10 +553,10 @@ const WORDS2 = (f, CASES) => {
     job: 'Take Sablewood through the next six months, and keep as much profit and goodwill as you can. Today you can pick up to three moves.',
     glance: [['Cash now', '£0'], ['Overdraft limit', '−£50,000'], ['Rooms sold', '1,000 of 1,800 a month'], ['A night', '£90, costs £22'], ['Fixed costs', '£76,000 a month'], ['Agency and hiring', '£8,000 a month, rising'], ['Corvel Events', '£20,000 a month, paid in 90 days'], ['Kipzone', '200 rooms, opening this winter']],
     diag: {
-      prices: ['Its rooms cost too much', 'Pricing', 'bad', 'Not this', 'At £90 a night, Sablewood is priced like the other airport hotels, and it’s full at weekends. Cutting prices would lose money on every room it already sells.'],
-      empty: ['Too many rooms stand empty while the costs carry on', 'Spare capacity', 'good', 'Spot on', 'Sablewood sells 1,000 of its 1,800 room-nights. Its fixed costs are the same either way, and each empty room is £68 of contribution lost. Fill the rooms, and the costs are covered.'],
-      tired: ['The rooms look tired', 'Quality', 'bad', 'Not this', 'Guests aren’t complaining about the rooms. The trouble is how many of them stand empty.'],
-      staff: ['Housekeepers keep leaving', 'Labour turnover', 'meh', 'Half right', 'Housekeepers do keep leaving, and that costs money and rooms that can’t be sold. But even fully staffed, Sablewood would be half empty midweek.']
+      prices: ['Its rooms cost too much for the area', 'Pricing', 'bad', 'Not this', 'At £90 a night, Sablewood is priced like the other airport hotels, and it’s full at weekends. Cutting prices would lose money on every room it already sells.'],
+      empty: ['Too many rooms sit empty, costs go on', 'Spare capacity', 'good', 'Spot on', 'Sablewood sells 1,000 of its 1,800 room-nights. Its fixed costs are the same either way, and each empty room is £68 of contribution lost. Fill the rooms, and the costs are covered.'],
+      tired: ['The rooms look tired and out of date', 'Quality', 'bad', 'Not this', 'Guests aren’t complaining about the rooms. The trouble is how many of them stand empty.'],
+      staff: ['Housekeepers keep leaving for better jobs', 'Labour turnover', 'meh', 'Half right', 'Housekeepers do keep leaving, and that costs money and rooms that can’t be sold. But even fully staffed, Sablewood would be half empty midweek.']
     },
     judge: { empty: 'You named the real problem: too many empty rooms.', staff: 'Half right. Staff leaving hurt, but empty rooms were the real problem.', prices: 'The real problem was empty rooms, not prices.', tired: 'The real problem was empty rooms, not how they look.' },
     moves: {

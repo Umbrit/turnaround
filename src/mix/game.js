@@ -1,19 +1,19 @@
 /* Turnaround: The Mix. A launch brief and a target customer: pick one option for each of the 4 Ps.
-   Two tries; after the first, every P says fit, close or miss, and fits lock in. Each P has one fit, one close
-   and one miss, so the second try is a real choice between the two left. */
+   Three tries; each says only how many of the four Ps fit, not which. Each P has one fit, one close and one miss,
+   so the player has to reason about the target customer, and use the count to find the P that's wrong. */
 const MixGame = (() => {
 const { esc, ic } = U;
-const TRIES = 2;
+const TRIES = 3;
 const G = {
   id: 'mix', name: 'The Mix', short: 'Mix', go: 'See the launch', noun: 'launch',
   intro: '',
   rules: [
     ['mix', 'Pick a <b>product</b>, <b>price</b>, <b>place</b> and <b>promotion</b>.'],
-    ['check', 'Fit is yellow, close orange, miss grey. Fits lock in.'],
-    ['target', '<b>Two tries.</b>']
+    ['check', 'Each try tells you <b>how many</b> of the four fit, not which.'],
+    ['target', '<b>Three tries.</b> Think about who the customer is.']
   ],
   out: r => (r.st === 'play' ? null : { win: r.st === 'won', b: r.st === 'won' ? r.t.length - 1 : TRIES }),
-  bars: [['1'], ['2'], ['✕', 'Not solved']],
+  bars: [['1'], ['2'], ['3'], ['✕', 'Not solved']],
   barsTitle: 'Tries to solve',
   streakRule: 'Your streak counts days in a row solved.'
 };
@@ -25,10 +25,12 @@ const pz = i => MIX[((i % MIX.length) + MIX.length) % MIX.length];
 const rec = () => Store.peek(DAY, 'mix') || { t: [], cur: [-1, -1, -1, -1], st: 'play' };
 const verdict = (j, k) => P.ps[j][1][k][1];
 const fitOf = j => P.ps[j][1].findIndex(o => o[1] === 'fit');
-const rowMarks = t => t.map((k, j) => V[verdict(j, k)]);
+/* a try's squares: one yellow for each P that fits, the rest grey, so the squares say how many but not which */
+const fitsIn = t => t.filter((k, j) => verdict(j, k) === 'fit').length;
+const rowMarks = t => t.map((k, j) => (j < fitsIn(t) ? 'y' : 'w'));
 /* what the player knows about an option: its verdict, once tried */
-const known = (r, j, k) => (r.t.some(t => t[j] === k) ? verdict(j, k) : null);
-const locked = (r, j) => r.t.some(t => verdict(j, t[j]) === 'fit');
+const known = () => null;
+const locked = () => false;
 /* the order the options show in: fixed for each launch and P, so the right one isn't always in the same place */
 const ord = j => ORDER(P.ps[j][1].length, P.name + '|' + P.ps[j][0]);
 
@@ -62,7 +64,7 @@ function render(o = {}) {
   const r = rec(), done = r.st !== 'play', left = TRIES - r.t.length;
   const set = r.cur.filter(k => k >= 0).length;
   const last = r.t[r.t.length - 1];
-  const tally = last ? ['fit', 'part', 'miss'].map(v => [v, last.filter((k, j) => verdict(j, k) === v).length]).filter(x => x[1]).map(([v, n]) => `${n} ${VWORD[v].toLowerCase()}`).join(', ') : '';
+  const tally = last ? `${fitsIn(last)} of 4 fit` : '';
   const bar = done
     ? XG.result(G, DAY, { stamp: r.st === 'won' ? (r.t.length === 1 ? 'First try!' : `Got it in ${r.t.length}`) : 'Not this time', bad: r.st !== 'won', fresh: o.fresh, marks: last ? rowMarks(last) : [], marksLabel: tally, line: r.st === 'won' ? 'Every P suits the customer. Tap one to see why.' : 'The right mix is above. Tap a P to see why.' })
     : `<div class="xg-play"><span class="xg-count">${XG.sqHTML([...r.t.map(() => 'w'), ...Array(left).fill('e')].slice(0, TRIES))}<small>${left} ${left === 1 ? 'try' : 'tries'} left</small></span><button type="button" class="btn" data-act="mxcheck" id="mxcheck"${set < 4 ? ' disabled' : ''}>Check ${ic('check', 20)}</button></div>`;
@@ -71,7 +73,7 @@ function render(o = {}) {
       <div class="mx-top"><div><p class="mx-k">${XG.practice('mix', DAY) ? '<span class="xg-pr">Practice</span>' : ''}New launch</p><h1 tabindex="-1">${esc(P.name)}</h1><p class="mx-what">${esc(P.what)}</p></div>${XG.lvl(P.lvl)}</div>
       <p class="mx-tg"><b>Target customer:</b> ${esc(P.target)}</p>
     </section>
-    ${r.t.length && !done ? `<p class="mx-fb" id="mxfb">Try ${r.t.length}: ${tally}.</p>` : ''}
+    ${r.t.length && !done ? `<p class="mx-fb" id="mxfb">Try ${r.t.length}: <b>${tally}</b>. Change what you doubt.</p>` : ''}
     <div class="mx-grid">${grid(r, done)}</div>
     ${done && Store.set.review ? XG.reviewWrap('Why it works', P.ps.map(([pn, opts], j) => `<p><b>${P_NAME[pn]}: ${esc(opts[fitOf(j)][0])}.</b> ${esc(opts[fitOf(j)][2])}</p>`).join('') + `<p>${esc(P.lesson)}</p>`) : ''}
     <div class="xg-bar">${bar}</div>
@@ -94,8 +96,6 @@ function check() {
   r.t = [...r.t, r.cur.slice()];
   const all = r.cur.every((k, j) => verdict(j, k) === 'fit');
   if (all) r.st = 'won'; else if (r.t.length >= TRIES) r.st = 'lost';
-  /* keep the fits for the next try, clear the rest */
-  r.cur = r.cur.map((k, j) => (verdict(j, k) === 'fit' ? k : -1));
   XG.save('mix', DAY, r);
   render({ fresh: r.st !== 'play' });
   const fb = document.getElementById('mxfb');
@@ -134,7 +134,7 @@ function status(i) {
   const r = Store.peek(i, 'mix');
   if (r && r.st !== 'play') {
     /* the day's share line: the first try's squares, one per P, and the score */
-    const p = pz(i), sq = r.t[0].map((k, j) => V[p.ps[j][1][k][1]]);
+    const p = pz(i), n0 = r.t[0].filter((k, j) => p.ps[j][1][k][1] === 'fit').length, sq = r.t[0].map((k, j) => (j < n0 ? 'y' : 'w'));
     return { state: 'done', done: true, good: r.st === 'won', line: r.st === 'won' ? `Solved in ${r.t.length}` : 'Not this time', say: r.st === 'won' ? `solved in ${r.t.length}` : 'not solved', share: `The Mix ${XG.sqText(sq)} ${r.st === 'won' ? r.t.length : 'X'}/${TRIES}${r.a ? ' (practice)' : ''}` };
   }
   if (r && r.t && r.t.length) { const left = TRIES - r.t.length; return { state: 'play', done: false, line: `${left} ${left === 1 ? 'try' : 'tries'} left`, say: `${left} tries left` }; }

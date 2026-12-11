@@ -123,8 +123,7 @@ const keyBtn = (k, label, cls = '', aria = '') => `<button class="key ${cls}" ty
 const KB = `<div class="kr">${[...'qwertyuiop'].map(c => keyBtn(c, c)).join('')}</div>
 <div class="kr"><span class="sp"></span>${[...'asdfghjkl'].map(c => keyBtn(c, c)).join('')}<span class="sp"></span></div>
 <div class="kr">${keyBtn(' ', 'space', 'w', 'Space')}${[...'zxcvbnm'].map(c => keyBtn(c, c)).join('')}${keyBtn('del', ic('bksp', 24), 'w', 'Delete')}</div>`;
-const playHTML = () => `<div class="sugs" id="sugs" role="listbox" aria-label="Suggestions"></div>
-<div class="bar"><div class="field" id="field" role="textbox" aria-readonly="true" aria-label="Your guess"><span class="tx" id="tx"></span><i class="caret" aria-hidden="true"></i><span class="ph" id="ph">Type a business term</span></div>
+const playHTML = () => `<div class="bar"><div class="field" id="field" role="textbox" aria-readonly="true" aria-label="Your guess"><span class="tx" id="tx"></span><i class="caret" aria-hidden="true"></i><span class="ph" id="ph">Type a business term</span></div>
 <button class="btn go" id="go" type="button" data-act="guess" disabled>Guess</button></div>
 <div class="kb" id="kb">${KB}</div>`;
 function resultHTML(r, o) {
@@ -134,7 +133,7 @@ function resultHTML(r, o) {
   <div class="res-head"><span class="stamp${won ? '' : ' bad'}${o.fresh ? ' in' : ''}">${stamp}</span>${pipsHTML(r, true)}</div>
   <p class="tip"><b>Remember it:</b> ${esc(PZ.d.tip)}</p>
   <div class="res-btns"><button class="btn alt" type="button" data-act="copy">${ic('copy')}Copy<span class="wide"> result</span></button><button class="btn" type="button" data-act="next" data-from="jargon">${esc(Shell.nextLabel(nx))} ${ic('right', 20)}</button></div>
-  <p class="next">${pr ? '<span>Practice: your Jargon stats and streak don’t change.</span>' : `<span>Jargon streak <b>${st.cur}</b></span>${Shell.live(S.day) && S.day === Shell.real ? `<span>Next term in <b data-cd>${U.clock()}</b></span>` : ''}`}</p>
+  <p class="next">${pr ? '<span>Practice: stats and streak unchanged.</span>' : `<span>Jargon streak <b>${st.cur}</b></span>${Shell.live(S.day) && S.day === Shell.real ? `<span>Next term in <b data-cd>${U.clock()}</b></span>` : ''}`}</p>
   ${Shell.switchRow('review', 'What every guess means, and the other names that count.')}
   </div>${Store.set.review ? reviewHTML(r) : ''}`;
 }
@@ -189,15 +188,6 @@ function renderInput() {
   $('go').disabled = !S.input.trim();
   const field = $('field');
   field.scrollLeft = field.scrollWidth;
-  S.sugs = Store.set.hard ? [] : E.suggest(S.input, 6);
-  if (S.sel >= S.sugs.length) S.sel = -1;
-  const used = new Set(rec().g), exact = E.lookup(S.input);
-  $('sugs').innerHTML = S.sugs.map((x, i) => {
-    const on = i === S.sel || (S.sel < 0 && exact && exact.id === x.e.id);
-    return `<button class="sug${on ? ' on' : ''}" type="button" role="option" aria-selected="${on}" data-act="sug" data-id="${x.e.id}"${used.has(x.e.id) ? ' disabled' : ''}>${esc(x.e.term)}${x.via ? `<small>${esc(x.via)}</small>` : ''}</button>`;
-  }).join('');
-  const on = $('sugs').querySelector('.on');
-  if (on) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
 /* ---------- playing ---------- */
@@ -209,30 +199,16 @@ function type(k) {
   S.sel = -1;
   renderInput();
 }
-function pickSug(id) {
-  const e = E.BY.get(id);
-  if (!e || busy()) return;
-  const cur = E.lookup(S.input);
-  if (cur && cur.id === id) { submit(); return; }
-  S.input = e.term; S.sel = -1;
-  renderInput();
-}
-function nudge(msg, fix) {
+function nudge(msg) {
   Shell.toast(msg);
   U.shake($('field'));
-  if (fix) { S.input = fix.term; S.sel = -1; renderInput(); }
 }
 function submit() {
   if (busy()) return;
   const text = S.input.trim();
-  if (S.sel >= 0 && S.sugs[S.sel]) { pickSug(S.sugs[S.sel].e.id); return; }
   if (!text) { nudge('Type a business term first.'); return; }
   const e = E.lookup(text);
-  if (!e) {
-    const f = E.fuzzy(text);
-    nudge(f ? `That’s not in the glossary. Did you mean <b>${esc(f.term)}</b>? Press Guess again if so.` : 'That’s not in the glossary, so it didn’t cost a try. Try a suggestion.', f);
-    return;
-  }
+  if (!e) { nudge('That’s not in the glossary, so it didn’t cost a try.'); return; }
   if (rec().g.includes(e.id)) { nudge(`You’ve already tried <b>${esc(e.term)}</b>.`); return; }
   commit(e.id);
 }
@@ -246,8 +222,6 @@ function commit(id) {
   const had = Store.peek(S.day, 'jargon'), before = rec(), wasShown = E.shownLetters(PZ, before), exBefore = E.exampleShown(PZ, before);
   const r = E.play(PZ, before, id);
   r.a = had ? !!before.a : !Shell.live(S.day);
-  if (!Store.set.hard) r.soft = true;
-  if (r.st !== 'play') r.h = !r.soft;
   Store.put(S.day, 'jargon', r);
   S.input = ''; S.sel = -1;
   if (r.st === 'won') {
@@ -298,7 +272,6 @@ const shareText = () => E.share(PZ, rec(), { practice: practice(), streak: stats
 function act(a, t, e) {
   if (t.dataset.k !== undefined && !a) { type(t.dataset.k); return; }
   if (a === 'guess') submit();
-  else if (a === 'sug') pickSug(t.dataset.id);
   else if (a === 'pass') { if (!busy() && rec().g.length < E.TRIES - 1) commit('-'); }
   else if (a === 'copy') Shell.copyText(shareText(), t, 'Your Jargon result');
   else if (a === 'why') Shell.toast(feedback(rec().g[+t.dataset.n]));
@@ -313,13 +286,7 @@ function key(e) {
   if (e.key === 'Enter') { if (onBtn) return; e.preventDefault(); submit(); }
   else if (e.key === 'Backspace') { e.preventDefault(); type('del'); flash('del'); }
   else if (e.key === ' ') { if (onBtn) return; e.preventDefault(); type(' '); flash(' '); }
-  else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-    if (!S.sugs.length) return;
-    e.preventDefault();
-    const n = S.sugs.length;
-    S.sel = e.key === 'ArrowDown' ? (S.sel + 1) % n : (S.sel - 1 + n) % n;
-    renderInput();
-  } else if (/^[a-z0-9]$/i.test(e.key)) { type(e.key.toLowerCase()); flash(e.key.toLowerCase()); }
+  else if (/^[a-z0-9]$/i.test(e.key)) { type(e.key.toLowerCase()); flash(e.key.toLowerCase()); }
   else if (e.key === '-' || e.key === '’' || e.key === "'") type(e.key);
 }
 let fitQ = 0;
@@ -350,7 +317,6 @@ function unmount() {
   app = board = ctrl = game = null;
 }
 function onSetting(k) {
-  if (k === 'hard') renderInput();
   if (k === 'review' && rec().st !== 'play') { render(); if (Store.set.review && !Shell.sheetOpen) { const h = $('rv-t'); if (h) { h.scrollIntoView({ behavior: 'smooth', block: 'start' }); } } }
   if (k === 'test') { Shell.head(headCfg()); render(); }
 }

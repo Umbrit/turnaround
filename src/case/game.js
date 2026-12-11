@@ -51,6 +51,7 @@ const STEPS = [['brief', 'Brief'], ['diag', 'Diagnose'], ['moves', 'Moves'], ['s
 
 /* ---------- icons ---------- */
 const P = {
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.9.7c0 1.8-2.5 2.1-2.5 3.7"/><path d="M12 17.3h.01" stroke-width="3"/>',
   right: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   left: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
@@ -410,7 +411,7 @@ function vDiag() {
   const { K, W } = DY;
   return `${head('What’s the real problem?', 'Diagnose before you treat. It’s worth 20 points, and you’ll find out at the end.')}
   <div class="diaggrid">
-    <div class="opts" role="group" aria-label="Pick one diagnosis">${K.diag.map(d => { const x = W.diag[d.id]; return `<button type="button" class="opt" data-act="diag" data-id="${d.id}" aria-pressed="${S.diag === d.id}"><span class="opt-top"><b>${txt(x[0])}</b><span class="radio" aria-hidden="true"></span></span><span class="opt-term">${esc(x[1])}</span></button>`; }).join('')}</div>
+    <div class="opts" role="group" aria-label="Pick one diagnosis">${K.diag.map(d => { const x = W.diag[d.id]; return `<button type="button" class="opt" data-act="diag" data-id="${d.id}" aria-pressed="${S.diag === d.id}"><span class="opt-top"><b>${txt(x[0])}</b><span class="radio" aria-hidden="true"></span></span></button>`; }).join('')}</div>
     ${WIDE.matches ? `<aside>${glance()}</aside>` : ''}
   </div>
   <div class="actions">${backBtn('brief')}<button type="button" class="btn" data-act="go" data-to="moves" id="next" ${S.diag ? '' : 'disabled'}>Next: pick moves ${ic('right')}</button></div>`;
@@ -424,6 +425,7 @@ function vMoves() {
     return `<div class="move" id="mv-${mv.id}">
     <button type="button" class="mv-hit" data-act="pick" data-id="${mv.id}" aria-pressed="false" aria-describedby="mvd-${mv.id}"><span class="mv-l">${LET[i]}</span><span class="mv-t">${txt(t.t)}</span></button>
     <span class="tick" aria-hidden="true">${ic('check', 16)}</span>
+    <button type="button" class="mv-i" data-act="mvi" data-id="${mv.id}" aria-haspopup="dialog" aria-label="Details of ${esc(U.plain(t.t))}">${ic('help', 20)}</button>
     <p class="mv-d" id="mvd-${mv.id}">${txt(t.d)}</p>
     <div class="mv-foot"><span class="when">${ic('clock', 16)}${txt(t.w)}</span><span class="blocked" hidden></span>${t.term ? `<button type="button" class="termlink" data-term="${t.term[0]}">${esc(t.term[1])}</button>` : ''}</div>
     </div>`;
@@ -806,8 +808,8 @@ function go(to) {
   saveDraft();
   render();
   if (to === 'result' && S.titleWas) {
-    const t = Shell.titleOf(Shell.fund())[1];
-    if (t !== S.titleWas) { const up = Shell.fund() > Shell.FUND_START; Shell.toast(`<b>${up ? 'Promoted' : 'New title'}:</b> you’re now ${/^[AEIOU]/.test(t) ? 'an' : 'a'} ${esc(t)}.`); }
+    const now = Shell.titleOf(Shell.fund()), t = now[1];
+    if (now[0] !== S.titleWas[0]) { const up = now[0] > S.titleWas[0]; Shell.toast(`<b>${up ? 'Promoted' : 'Demoted'}:</b> you’re now ${/^[AEIOU]/.test(t) ? 'an' : 'a'} ${esc(t)}.`); }
     S.titleWas = null;
     Shell.popFund();
   }
@@ -859,13 +861,17 @@ function act(a, t, e) {
     app.querySelectorAll('.opt').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === S.diag));
     const n = document.getElementById('next'); if (n) n.disabled = false;
     saveDraft();
+  } else if (a === 'mvi') {
+    /* on small screens a move shows only its title; its words open in a sheet */
+    const id = t.dataset.id, w = DY.W.moves[id], i = DY.E.MOVES.findIndex(m => m.id === id);
+    Shell.sheet(`<div class="sh-case"><h2 id="sheet-t">${LET[i]}: ${txt(w.t)}</h2><p>${txt(w.d)}</p><p class="mv-when">${ic('clock', 16)}${txt(w.w)}</p>${w.term ? `<p><button type="button" class="termlink" data-term="${w.term[0]}">${esc(w.term[1])}</button></p>` : ''}<button class="btn" type="button" data-act="close" data-first>Back to the moves</button></div>`, { from: t, name: 'mvinfo' });
   } else if (a === 'pick') pick(t.dataset.id, t.closest('.move'));
   else if (a === 'less') { setStake(S.stake - FUND.stakeStep); saveDraft(); }
   else if (a === 'more') { setStake(S.stake + FUND.stakeStep); saveDraft(); }
   else if (a === 'preset') { setStake(+t.dataset.v); saveDraft(); }
   else if (a === 'run') {
     if (!S.diag) { go('diag'); return; }
-    S.titleWas = Shell.titleOf(Shell.fund())[1];
+    S.titleWas = Shell.titleOf(Shell.fund());
     S.r = DY.E.run(S.picks, S.stake, S.diag);
     Object.assign(S, { simT: 0, month: 0, simDone: false, cbSeen: 0 });
     bestCache = null;

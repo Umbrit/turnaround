@@ -42,7 +42,7 @@ const SHOCK = [
   },
   {
     lvl: 3, topic: 'New laws',
-    h: 'New law bans plastic takeaway packaging from next year',
+    h: 'Plastic takeaway boxes banned from next year',
     dek: 'Takeaway boxes, cutlery and snack trays must be made from other materials.',
     firms: [
       ['Leafware', 'Makes compostable food boxes from sugarcane.', 'up', 'Every takeaway now needs a non-plastic box, so demand for its boxes jumps.'],

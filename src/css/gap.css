@@ -57,3 +57,4 @@ button.gp-b.ok,button.gp-b.bad{cursor:pointer}
 @media(max-height:740px){.xg-gap{--rh:23px;--rb:31px}.gp-k{height:42px}.gp-top h1{font-size:20px}.gp-note{font-size:13.5px}.gp-fb{padding:6px 10px;font-size:13.5px}}
 @media(max-height:680px){.xg-gap{--rh:21.5px;--rb:29px}.gp-k{height:40px}.hinted .gp-note,.done .gp-note{display:none}.gp-top{margin-bottom:2px}.gp-t thead th{height:20px}}
 @media(max-height:600px){.gp-note{display:none}}
+@media(max-height:660px){.done .gp-tap{display:none}}

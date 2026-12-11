@@ -7,16 +7,20 @@ const G = {
   intro: '',
   rules: [
     ['cross', 'Slide the marker to the break-even output.'],
-    ['target', '<b>Three tries.</b> Each miss says too high or too low.']
+    ['target', '<b>Three tries.</b> Each miss says too high or too low.'],
+    ['calc', 'Use the <b>calculator</b> tab on the right.']
   ]
 };
 let app = null, DAY = 0, P = BRK[0], ro = null;
 const pz = i => BRK[((i % BRK.length) + BRK.length) % BRK.length];
 const total = v => (Array.isArray(v) ? Math.round(v.reduce((a, x) => a + x[1], 0) * 100) / 100 : v);
-const VC = p => total(p.vc), FC = p => total(p.fc);
-const priceOf = p => (p.q.type === 'price' ? p.q.price : p.price);
+/* what the question asks about: the card's figures with any change it names (a new price, dearer parts, higher rent) */
+const r2 = v => Math.round(v * 100) / 100;
+const VC = p => r2(total(p.vc) + (p.q.vcAdd || 0)), FC = p => r2(total(p.fc) + (p.q.fcAdd || 0));
+const priceOf = p => (p.q.price != null ? p.q.price : p.price);
 const contrib = p => Math.round((priceOf(p) - VC(p)) * 100) / 100;
-const answer = p => Math.round((FC(p) + (p.q.type === 'target' ? p.q.profit : 0)) / contrib(p));
+const answer = p => Math.round((FC(p) + (p.q.profit || 0)) / contrib(p));
+const kindOf = p => (p.q.profit ? 'Profit target' : p.q.price != null ? 'Price change' : (p.q.fcAdd || p.q.vcAdd) ? 'Cost change' : 'Break-even');
 const TRIES = 3;
 const rec = () => Store.peek(DAY, 'brk') || { g: [], st: 'play', v: 0 };
 const money = XG.money, num = XG.num;
@@ -25,15 +29,15 @@ const u = n => (n === 1 ? P.unit[0] : P.unit[1]);
 function band(g, p = P) { const a = answer(p), d = Math.abs(g - a) / a; return g === a ? 'win' : d <= 0.1 ? 'close' : d <= 0.25 ? 'off' : 'far'; }
 const sq = (g, p) => ({ win: 'y', close: 'o' }[band(g, p)] || 'w');
 function question() {
-  if (P.q.type === 'target') return `How many ${P.unit[1]} a ${P.per} for <b>${money(P.q.profit)} profit</b>?`;
-  if (P.q.type === 'price') return `If it cuts the price to <b>${money(P.q.price)}</b>, where will it break even?`;
+  if (P.q.ask) return P.q.ask;
+  if (P.q.profit) return `How many ${P.unit[1]} a ${P.per} for <b>${money(P.q.profit)} profit</b>?`;
   return `How many ${P.unit[1]} a ${P.per} to <b>break even</b>?`;
 }
 function costCard() {
   const parts = (v, label, note) => (Array.isArray(v)
-    ? `<li class="bk-sum"><span>${label}</span><b>add them up</b></li>${v.map(([n, x]) => `<li class="bk-part"><span>${esc(n)}</span><b>${money(x)}</b></li>`).join('')}`
+    ? `<li class="bk-sum"><span>${label}</span><b>add them up</b></li><li class="bk-parts">${v.map(([n, x]) => `<span>${esc(n)} <b>${money(x)}</b></span>`).join('')}</li>`
     : `<li><span>${label}${note ? `<small>${esc(note)}</small>` : ''}</span><b>${money(v)}</b></li>`);
-  const priceRow = P.q.type === 'price'
+  const priceRow = P.q.price != null
     ? `<li><span>Price now</span><b>${money(P.price)}</b></li><li class="bk-new"><span>Planned price</span><b>${money(P.q.price)}</b></li>`
     : `<li><span>Price per ${P.unit[0]}</span><b>${money(P.price)}</b></li>`;
   return `<section class="bk-card" aria-label="Cost card">
@@ -42,7 +46,7 @@ function costCard() {
   </section>`;
 }
 /* ---------- the chart ---------- */
-const M = { l: 54, r: 18, t: 16, b: 30 };
+const M = { l: 54, r: 42, t: 16, b: 30 };
 /* a tick step of 1, 2, 2.5 or 5 times a power of ten, so the four gridlines read well */
 const niceStep = v => { const p = 10 ** Math.floor(Math.log10(v)), f = v / p; return [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5, 8, 10].find(x => x >= f - 1e-9) * p; };
 function chart(svg) {
@@ -74,12 +78,12 @@ function chart(svg) {
   r.g.forEach((g, k) => { if (g === a && done) return; const x = q1(X(g)); o += `<g class="bk-miss"><line x1="${x}" x2="${x}" y1="${M.t}" y2="${H - M.b}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="3 4"/><text x="${x}" y="${M.t + 2}" text-anchor="middle" class="bk-x">✕</text></g>`; });
   if (done) {
     const x = q1(X(a)), be = fc / (pr - vc), yb = q1(Y(pr * be));
-    if (P.q.type === 'target') {
+    if (P.q.profit) {
       const yr = q1(Y(pr * a)), yc = q1(Y(fc + vc * a));
       o += `<line x1="${x}" x2="${x}" y1="${yr}" y2="${yc}" stroke="#111" stroke-width="3"/><circle cx="${q1(X(be))}" cy="${yb}" r="6" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>`;
     }
     o += `<line x1="${x}" x2="${x}" y1="${M.t}" y2="${H - M.b}" stroke="var(--ink)" stroke-width="2.5"/>`;
-    if (P.q.type !== 'target') o += `<circle cx="${x}" cy="${yb}" r="8" fill="var(--y)" stroke="#111" stroke-width="3"/>`;
+    if (!P.q.profit) o += `<circle cx="${x}" cy="${yb}" r="8" fill="var(--y)" stroke="#111" stroke-width="3"/>`;
   } else {
     const v = r.v || 0, x = q1(X(v));
     o += `<line x1="${x}" x2="${x}" y1="${M.t}" y2="${H - M.b}" stroke="var(--blue)" stroke-width="3" stroke-dasharray="7 5"/>`;
@@ -92,23 +96,24 @@ function readout(v) {
 function hint(r) {
   const n = r.g.length, last = r.g[n - 1], a = answer(P), b = band(last), dir = last > a ? 'high' : 'low';
   const how = { close: `Close, but a little too ${dir}.`, off: `Too ${dir}.`, far: `Way too ${dir}.` }[b];
-  const parts = Array.isArray(P.vc) || Array.isArray(P.fc);
-  const tip = n === 1
-    ? (parts ? 'Add up the variable costs and the fixed costs first. Then work out the contribution: price minus variable cost.' : `Start with the contribution: what each ${P.unit[0]} adds after its variable cost.`) + ' The revenue line is now on the chart.'
-    : `Each ${P.unit[0]} contributes ${money(contrib(P))}. ${P.q.type === 'target' ? 'Divide fixed costs plus the target profit by it.' : 'Divide the fixed costs by it.'} The total cost line is in too.`;
-  return `<b>${how}</b> ${tip}`;
+  return `<b>${how}</b>`;
 }
 function workings() {
-  const pr = priceOf(P), vc = VC(P), fc = FC(P), c = contrib(P), a = answer(P);
+  const pr = priceOf(P), vc = VC(P), fc = FC(P), c = contrib(P), a = answer(P), q = P.q;
   const lines = [];
-  if (Array.isArray(P.vc)) lines.push(`Variable cost: ${P.vc.map(x => money(x[1])).join(' + ')} = <b>${money(vc)}</b> a ${P.unit[0]}`);
-  if (Array.isArray(P.fc)) lines.push(`Fixed costs: ${P.fc.map(x => money(x[1])).join(' + ')} = <b>${money(fc)}</b> a ${P.per}`);
+  const add = (v, extra, unit) => {
+    const base = Array.isArray(v) ? v.map(x => money(x[1])) : [money(total(v))];
+    return `${[...base, ...(extra ? [money(extra)] : [])].join(' + ')}`;
+  };
+  if (Array.isArray(P.vc) || q.vcAdd) lines.push(`Variable cost: ${add(P.vc, q.vcAdd)} = <b>${money(vc)}</b> a ${P.unit[0]}`);
+  if (Array.isArray(P.fc) || q.fcAdd) lines.push(`Fixed costs: ${add(P.fc, q.fcAdd)} = <b>${money(fc)}</b> a ${P.per}`);
   lines.push(`Contribution: ${money(pr)} − ${money(vc)} = <b>${money(c)}</b> a ${P.unit[0]}`);
-  if (P.q.type === 'target') lines.push(`Output for the target: (${money(fc)} + ${money(P.q.profit)}) ÷ ${money(c)} = <b>${num(a)} ${P.unit[1]}</b>`);
+  if (q.profit) lines.push(`Output for the target: (${money(fc)} + ${money(q.profit)}) ÷ ${money(c)} = <b>${num(a)} ${P.unit[1]}</b>`);
   else lines.push(`Break-even: ${money(fc)} ÷ ${money(c)} = <b>${num(a)} ${P.unit[1]}</b>`);
-  if (P.q.type === 'price') lines.push(`At the old price it broke even at ${num(Math.round(fc / (P.price - vc)))}. A lower price means a smaller contribution, so it needs to sell more.`);
-  if (P.q.type === 'target') lines.push(`It breaks even at ${num(Math.round(fc / c))} ${P.unit[1]}; every ${P.unit[0]} after that adds ${money(c)} of profit.`);
-  if (P.sells) lines.push(`It sells about ${num(P.sells)} a ${P.per}, so its margin of safety is ${num(P.sells - a)} ${P.unit[1]}: how far sales could fall before it makes a loss.`);
+  const was = Math.round(total(P.fc) / (P.price - total(P.vc)));
+  if (q.price != null || q.fcAdd || q.vcAdd) lines.push(`Before the change it broke even at ${num(was)} ${P.unit[1]}. ${a > was ? 'The change cuts what each one adds, or raises the bills, so it has to sell more.' : 'The change helps, so it needs to sell fewer.'}`);
+  if (q.profit) lines.push(`It breaks even at ${num(Math.round(fc / c))} ${P.unit[1]}; every ${P.unit[0]} after that adds ${money(c)} of profit.`);
+  if (P.sells && !q.profit) lines.push(`It sells about ${num(P.sells)} a ${P.per}, so its margin of safety is ${num(P.sells - a)} ${P.unit[1]}: how far sales could fall before it makes a loss.`);
   return `<ol class="bk-work">${lines.map(l => `<li>${l}</li>`).join('')}</ol>`;
 }
 function render(o = {}) {
@@ -162,7 +167,7 @@ function check() {
   else { const fb = document.getElementById('bkfb'); if (fb) Shell.say(fb.textContent); U.shake(document.getElementById('bkread')); }
   const nb = app.querySelector(r.st === 'play' ? '#bkrange' : '[data-act=next]'); if (nb) nb.focus({ preventScroll: true });
 }
-const shareLines = r => [`${XG.sqText(r.g.map(g => sq(g, P)))} ${r.st === 'won' ? r.g.length : 'X'}/${TRIES}`, P.q.type === 'target' ? 'Profit target' : P.q.type === 'price' ? 'Price change' : 'Break-even'];
+const shareLines = r => [`${XG.sqText(r.g.map(g => sq(g, P)))} ${r.st === 'won' ? r.g.length : 'X'}/${TRIES}`, kindOf(P)];
 function act(a, t) {
   if (a === 'bkstep') setV((rec().v || 0) + (+t.dataset.d) * P.step);
   else if (a === 'bkcheck') check();
@@ -180,9 +185,10 @@ function mount(el, i) {
   render();
   app.addEventListener('input', onInput);
   const h = app.querySelector('h1'); if (h) h.focus({ preventScroll: true });
+  CALC.mount(52);
   if (!Store.seen('brk')) XG.help(G, null, true);
 }
-function unmount() { if (ro) ro.disconnect(); ro = null; if (app) app.removeEventListener('input', onInput); document.body.classList.remove('fit'); app = null; }
+function unmount() { CALC.unmount(); if (ro) ro.disconnect(); ro = null; if (app) app.removeEventListener('input', onInput); document.body.classList.remove('fit'); app = null; }
 function onSetting(k) { if ((k === 'review' || k === 'test') && app) { XG.head(G, DAY); render(); if (k === 'review' && Store.set.review) XG.toReview(); } }
 function status(i) {
   const r = Store.peek(i, 'brk'), p = pz(i);
@@ -191,7 +197,7 @@ function status(i) {
     return { state: 'done', done: true, good: won, line: won ? `Solved in ${r.g.length}` : 'Not this time', say: won ? `solved in ${r.g.length}` : 'not solved', share: `Breakpoint ${XG.sqText(r.g.map(g => sq(g, p)))} ${won ? r.g.length : 'X'}/${TRIES}${r.a ? ' (practice)' : ''}` };
   }
   if (r && r.g && r.g.length) { const left = TRIES - r.g.length; return { state: 'play', done: false, line: `${left} ${left === 1 ? 'try' : 'tries'} left`, say: `${left} tries left` }; }
-  const what = p.q.type === 'target' ? 'Profit target' : p.q.type === 'price' ? 'Price change' : 'Break-even';
+  const what = kindOf(p);
   return { state: 'new', done: false, line: what, say: `${what.toLowerCase()}, not played` };
 }
 return { id: 'brk', name: 'Breakpoint', icon: U.ic('cross', 22), mount, unmount, act, key, onSetting, status, _data: BRK, _answer: answer };

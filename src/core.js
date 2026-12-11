@@ -44,6 +44,7 @@ const U = (() => {
     down: '<path d="M12 5v14M5.5 12.5 12 19l6.5-6.5"/>',
     dash: '<path d="M5.5 12h13"/>',
     minus: '<path d="M6 12h12"/>',
+    calc: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>',
     del: '<path d="M9 5.5h10.5a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H9L3.5 12z"/><path d="m11.5 9.5 5 5M16.5 9.5l-5 5"/>',
     plus: '<path d="M12 6v12M6 12h12"/>',
     mix: '<rect x="3.5" y="3.5" width="7.5" height="7.5" rx="2"/><rect x="13" y="3.5" width="7.5" height="7.5" rx="3.75"/><rect x="3.5" y="13" width="7.5" height="7.5" rx="3.75"/><rect x="13" y="13" width="7.5" height="7.5" rx="2"/>',
@@ -221,7 +222,6 @@ const Shell = (() => {
   const SWITCH = {
     review: ['Show answers', ''],
     anim: ['Animate the six months', 'Watch the case’s bank balance move month by month. Off jumps straight to the end.'],
-    hard: ['Jargon hard mode', 'No suggestions while you type. Only real terms still count.'],
     test: ['Open any day', 'Play any day as if it were today.']
   };
   let swN = 0;

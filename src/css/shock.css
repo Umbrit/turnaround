@@ -29,8 +29,9 @@ button.sw-t b{text-decoration:underline;text-decoration-style:dotted;text-decora
 @media(max-width:379px){.sw-o{width:38px;height:40px}.sw-f{padding:7px 7px 7px 10px;gap:4px 8px}.sw-t b{font-size:15.5px}.sw-t span{font-size:13px}}
 @media(max-height:760px){.sw-f{padding-top:6px;padding-bottom:6px}.sw-list{gap:6px}.sw-o{height:40px}}
 @media(max-height:700px){.sw-dek{display:none}.sw-news{padding:10px 14px 12px}.sw-h{font-size:21px;margin:0}.sw-k{margin-bottom:4px}}
-@media(max-height:660px){.sw-legend{display:none}.sw-t span{font-size:13px;line-height:1.25}.sw-o{width:38px;height:38px}}
+@media(max-height:680px){.sw-legend{display:none}.sw-t span{font-size:13px;line-height:1.25}.sw-o{width:38px;height:38px}}
 .sw-tap{margin:0 2px;font-size:14px;font-weight:600;color:var(--mute)}
 @media(max-height:900px){.done .sw-dek{display:none}}
 @media(max-height:760px){.done .sw-t span{display:none}.done .sw-f{padding-top:5px;padding-bottom:5px}}
 @media(max-height:700px){.done .sw-o{height:32px;width:36px;border-radius:8px}.done .sw-list{gap:5px}.done .sw-f{padding-top:4px;padding-bottom:4px}}
+@media(max-height:660px){.done .sw-f{padding-top:2px;padding-bottom:2px}.done .sw-list{gap:4px}}
