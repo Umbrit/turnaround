@@ -45,6 +45,7 @@ button.mx-l{text-transform:none;letter-spacing:0;font-size:14.5px;color:var(--bl
 @media(max-height:760px){.mx-brief{padding:10px 12px}.mx-top h1{font-size:22px}.mx-tg{margin-top:8px;padding:6px 10px}.mx-grid{gap:7px}.mx-c{min-height:44px}}
 @media(max-height:700px){.mx-fb{display:none}}
 @media(max-height:680px){.mx-what{display:none}.mx-k{display:none}.mx-tg{font-size:13.5px;line-height:1.32}.mx-c{min-height:42px;font-size:13px}.mx-row{gap:3px}.mx-l{font-size:12px}.mx-fb{font-size:13.5px}}
+@media(max-height:660px){.mx-brief{padding:8px 12px}.mx-tg{margin-top:5px;padding:5px 10px}.mx-grid{gap:5px}.mx-c{min-height:40px}.mx-top h1{font-size:20px}}
 /* finished: the brief shrinks to its name, the answers take its place */
 .done .mx-tg{display:none}
 @media(max-height:700px){.done .mx-what,.done .mx-k{display:none}.mx-a{padding:6px 10px}.mx-a b{font-size:14.5px}.mx-ans{gap:6px}.mx-a small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
