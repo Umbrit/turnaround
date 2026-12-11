@@ -133,7 +133,7 @@ function resultHTML(r, o) {
   <div class="res-head"><span class="stamp${won ? '' : ' bad'}${o.fresh ? ' in' : ''}">${stamp}</span>${pipsHTML(r, true)}</div>
   <p class="tip"><b>Remember it:</b> ${esc(PZ.d.tip)}</p>
   <div class="res-btns"><button class="btn alt" type="button" data-act="copy">${ic('copy')}Copy<span class="wide"> result</span></button><button class="btn" type="button" data-act="next" data-from="jargon">${esc(Shell.nextLabel(nx))} ${ic('right', 20)}</button></div>
-  <p class="next">${pr ? '<span>Practice: your Jargon stats and streak don’t change.</span>' : `<span>Jargon streak <b>${st.cur}</b></span>${Shell.live(S.day) && S.day === Shell.real ? `<span>Next term in <b data-cd>${U.clock()}</b></span>` : ''}`}</p>
+  <p class="next">${pr ? '<span>Practice: stats and streak unchanged.</span>' : `<span>Jargon streak <b>${st.cur}</b></span>${Shell.live(S.day) && S.day === Shell.real ? `<span>Next term in <b data-cd>${U.clock()}</b></span>` : ''}`}</p>
   ${Shell.switchRow('review', 'What every guess means, and the other names that count.')}
   </div>${Store.set.review ? reviewHTML(r) : ''}`;
 }
