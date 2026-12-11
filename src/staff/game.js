@@ -42,7 +42,7 @@ function stepView(r) {
   const opts = ord(s).map(j => {
     const [name, gloss] = q.opts[j];
     const cls = ['st-o', answered && j === q.a ? 'right' : '', answered && j === mine && j !== q.a ? 'wrong' : '', answered && j !== q.a && j !== mine ? 'dim' : ''].filter(Boolean).join(' ');
-    return `<button type="button" class="${cls}" data-act="stpick" data-j="${j}"${answered ? ' disabled' : ''}>${answered && j === q.a ? `<i class="st-m" aria-hidden="true">${ic('check', 14)}</i>` : answered && j === mine ? `<i class="st-m" aria-hidden="true">${ic('x', 13)}</i>` : ''}<b>${esc(name)}</b>${gloss ? `<small>${esc(gloss)}</small>` : ''}${answered && j === q.a ? '<span class="sr"> (the answer)</span>' : ''}</button>`;
+    return `<button type="button" class="${cls}" data-act="stpick" data-j="${j}"${answered ? ' disabled' : ''}>${answered && j === q.a ? `<i class="st-m" aria-hidden="true">${ic('check', 14)}</i>` : answered && j === mine ? `<i class="st-m" aria-hidden="true">${ic('x', 13)}</i>` : ''}<b>${esc(name)}</b>${gloss && P.lvl <= 2 ? `<small>${esc(gloss)}</small>` : ''}${answered && j === q.a ? '<span class="sr"> (the answer)</span>' : ''}</button>`;
   }).join('');
   return `<section class="st-card" aria-label="${esc(P.rounds[k].who)}">
       ${person(k)}

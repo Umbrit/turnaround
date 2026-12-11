@@ -147,6 +147,16 @@ MIX.forEach((m, i) => {
   });
   if (new Set(places).size === 1) err(`${w}: the fit shows in the same place for every P`);
 });
+/* giveaways: the fit must not be the longest option every time, or the player can just pick the longest */
+{
+  let longest = 0, total = 0;
+  MIX.forEach((m, i) => {
+    let n = 0;
+    m.ps.forEach(([, opts]) => { const L = opts.map(o => o[0].length), mx = Math.max(...L); total++; if (opts.find(o => o[1] === 'fit')[0].length === mx && L.filter(x => x === mx).length === 1) { n++; longest++; } });
+    if (n >= 3) err(`The Mix ${i + 1} (${m.name}): the fit is the longest option in ${n} of 4 Ps`);
+  });
+  if (longest / total > 0.4) err(`The Mix: the fit is the longest option ${longest} times in ${total} (limit 40%)`);
+}
 /* 112 Ps: each place should hold the fit roughly a third of the time */
 if (Math.min(...fitAt) < 30) err(`The Mix: the fit shows first, second and third ${fitAt.join(', ')} times; spread it more evenly`);
 
@@ -236,6 +246,21 @@ STAFF.forEach((d, i) => {
     moveAt[ORDER(3, p.who + '|then').indexOf(0)]++;
   });
 });
+/* giveaways: the best move must not be the longest (or the shortest) option too often */
+{
+  let lo = 0, hi = 0, n = 0;
+  STAFF.forEach((d, i) => {
+    let day = 0;
+    d.rounds.forEach(r => {
+      const L = r.q2.opts.map(o => o[0].length), mx = Math.max(...L), mn = Math.min(...L); n++;
+      if (L[0] === mx && L.filter(x => x === mx).length === 1) { hi++; day++; }
+      if (L[0] === mn && L.filter(x => x === mn).length === 1) lo++;
+    });
+    if (day === 3) err(`Staffroom ${i + 1}: the best move is the longest option all three times`);
+  });
+  if (hi / n > 0.4) err(`Staffroom: the best move is the longest option ${hi} times in ${n} (limit 40%)`);
+  if (lo / n > 0.4) err(`Staffroom: the best move is the shortest option ${lo} times in ${n} (limit 40%)`);
+}
 for (const n of STAFF.CANON) if (!uses[n]) warn(`Staffroom: ${n} never comes up`);
 /* 84 people: the best move should show in each place roughly a third of the time */
 if (Math.min(...moveAt) < 20) err(`Staffroom: the best move shows first, second and third ${moveAt.join(', ')} times; spread it more evenly`);
