@@ -131,7 +131,7 @@ async function inFront(why) {
   ok(await until('Shell.sheetOpen', 3000), 'settings open');
   shot('settings');
   const small = await js("[...document.querySelectorAll('#sheet .small')].map(e => e.textContent).join(' ')");
-  ok(/saved in this app only/.test(small), 'settings say games are saved in this app');
+  ok(/saved in this app only/i.test(small), 'settings say games are saved in this app');
   await back();
   ok(await until('!Shell.sheetOpen && Shell.view === "today"', 3000), 'back closes settings', await where());
   await js("Shell.open('jargon')");

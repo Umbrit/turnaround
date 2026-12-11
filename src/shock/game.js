@@ -4,12 +4,10 @@ const ShockGame = (() => {
 const { esc, ic } = U;
 const G = {
   id: 'shock', name: 'Shockwave', go: 'Read the headline',
-  intro: 'News changes business. Read today’s made-up headline, then decide how it lands on five made-up firms.',
+  intro: '',
   rules: [
     ['bolt', 'Mark each firm <b>helped</b>, <b>hurt</b> or <b>no real effect</b>.'],
-    ['check', 'When all five are marked, check them. You get <b>one go</b>.'],
-    ['help', 'Every answer comes with the reason, so you learn the pattern.'],
-    ['flame', 'A new headline every day: gentle on Monday, hardest on Saturday.']
+    ['check', 'Check once. Reasons show after.']
   ]
 };
 const OPTS = [['up', 'Helped', 'up'], ['down', 'Hurt', 'down'], ['none', 'No real effect', 'dash']];
@@ -39,7 +37,7 @@ function render(o = {}) {
     </li>`;
   }).join('');
   const bar = done
-    ? XG.result(G, DAY, { stamp: stampOf(n), bad: n <= 2, fresh: o.fresh, marks: marks(r), marksLabel: `${n} of 5 right`, reviewDesc: 'Every firm’s reason, plus the lesson behind today’s headline.' })
+    ? XG.result(G, DAY, { stamp: stampOf(n), bad: n <= 2, fresh: o.fresh, marks: marks(r), marksLabel: `${n} of 5 right` })
     : `<div class="xg-play"><span class="xg-count" id="swcount">${set} of 5 marked</span><button type="button" class="btn" data-act="swcheck" id="swcheck"${set < 5 ? ' disabled' : ''}>Check ${ic('check', 20)}</button></div>`;
   app.innerHTML = `<div class="xg xg-shock${done ? ' done' : ''}">
     <article class="sw-news">

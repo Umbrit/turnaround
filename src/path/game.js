@@ -6,13 +6,10 @@ const { esc, ic } = U;
 const TRIES = 3;
 const G = {
   id: 'path', name: 'Shortcut', go: 'See the project', noun: 'project',
-  intro: 'A project, split into tasks. The arrows show which tasks must finish before others can start.',
+  intro: '',
   rules: [
-    ['path', 'Find the <b>critical path</b>: the longest chain of tasks from start to finish. It sets the shortest time the project can take.'],
-    ['tap', 'Tap tasks to build your chain, from a first task to the last. The total shows as you go.'],
-    ['check', 'Check it. You get <b>three tries</b>, and the critical tasks you picked lock in.'],
-    ['clock', 'Tasks off the critical path have spare days, called float: they can start late without delaying the finish.'],
-    ['flame', 'A new project every day: gentle on Monday, hardest on Saturday.']
+    ['path', 'Tap the <b>critical path</b>: the longest chain of tasks.'],
+    ['check', '<b>Three tries.</b> Right tasks lock in.']
   ],
   out: r => (r.st === 'play' ? null : { win: r.st === 'won', b: r.st === 'won' ? r.t.length - 1 : TRIES }),
   bars: [['1'], ['2'], ['3'], ['✕', 'Not solved']],
@@ -105,7 +102,7 @@ function render(o = {}) {
   const r = rec(), done = r.st !== 'play', left = TRIES - r.t.length;
   const last = r.t[r.t.length - 1];
   const bar = done
-    ? XG.result(G, DAY, { stamp: r.st === 'won' ? (r.t.length === 1 ? 'First try!' : `Got it in ${r.t.length}`) : 'Not this time', bad: r.st !== 'won', fresh: o.fresh, marks: r.t.map(t => (isRight(t) ? 'y' : 'w')), marksLabel: r.st === 'won' ? `Found in ${r.t.length}` : 'Not found', line: `Critical path <b>${C.crit.join(' → ')}</b>: the shortest finish is <b>${plural(C.end, 'day')}</b>.`, reviewDesc: 'Every path through the project, its length, and the lesson.' })
+    ? XG.result(G, DAY, { stamp: r.st === 'won' ? (r.t.length === 1 ? 'First try!' : `Got it in ${r.t.length}`) : 'Not this time', bad: r.st !== 'won', fresh: o.fresh, marks: r.t.map(t => (isRight(t) ? 'y' : 'w')), marksLabel: r.st === 'won' ? `Found in ${r.t.length}` : 'Not found', line: `Critical path <b>${C.crit.join(' → ')}</b>: the shortest finish is <b>${plural(C.end, 'day')}</b>.` })
     : `<div class="xg-play"><span class="xg-count">${XG.sqHTML([...r.t.map(() => 'w'), ...Array(left).fill('e')])}<small>${left} ${left === 1 ? 'try' : 'tries'} left</small></span><button type="button" class="btn" data-act="phcheck" id="phcheck"${chain(r.sel) ? '' : ' disabled'}>Check ${ic('check', 20)}</button></div>`;
   const fb = !done && last ? `<p class="ph-fb">That path took ${plural(days(last), 'day')}, but there’s a longer chain.${r.lock.length ? ` The ${r.lock.length === 1 ? 'task' : 'tasks'} in yellow ${r.lock.length === 1 ? 'is' : 'are'} on it.` : ' None of those tasks is on it.'}</p>` : '';
   app.innerHTML = `<div class="xg xg-path${done ? ' done' : ''}">

@@ -54,7 +54,7 @@ const XG = (() => {
     <div class="figs"><div><b>${st.played}</b><span>Played</span></div><div><b>${st.pct}%</b><span>${esc(g.winWord || 'Solved')}</span></div><div><b>${st.cur}</b><span>Streak</span></div><div><b>${st.best}</b><span>Best streak</span></div></div>
     <h3>${esc(g.barsTitle)}</h3>
     <div class="dist">${bars}</div>
-    <p class="small" style="margin-top:14px">${esc(g.streakRule)} Only games played on their own day count.${soon ? ` Next ${esc(g.noun || 'game')} in <b data-cd>${U.clock()}</b>.` : ''} ${Store.ok ? `Saved ${Shell.saved()} only.` : 'This browser isn’t saving games, so these reset when you leave.'}</p>
+    <p class="small" style="margin-top:14px">${esc(g.streakRule)}${soon ? ` Next ${esc(g.noun || 'game')} in <b data-cd>${U.clock()}</b>.` : ''}</p>
     <button class="btn" type="button" data-act="close" data-first>Back to the game</button></div>`, { from, name: 'xstats' });
   }
   /* the games with their own stats show the streak beside the result, or a Practice tag in its place */
@@ -71,8 +71,8 @@ const XG = (() => {
       <div class="xg-rh${p && g.out ? ' pr' : ''}"><span class="stamp${o.bad ? ' bad' : ''}${o.fresh ? ' in' : ''}">${o.stamp}</span>${o.marks ? sqHTML(o.marks, o.marksLabel) : ''}${streakTag(g, i)}</div>
       ${o.line ? `<p class="xg-line">${o.line}</p>` : ''}
       <div class="xg-btns"><button class="btn alt" type="button" data-act="xcopy">${ic('copy')}Copy<span class="wide"> result</span></button><button class="btn" type="button" data-act="next" data-from="${g.id}">${esc(Shell.nextLabel(nx))} ${ic('right', 20)}</button></div>
-      ${p ? `<p class="xg-prac${g.out ? ' tagged' : ''}">Practice: this one doesn’t count towards your streak.</p>` : ''}
-      ${Shell.switchRow('review', o.reviewDesc || 'The full answers, with the reasons behind them.')}
+      ${p ? `<p class="xg-prac${g.out ? ' tagged' : ''}">Practice: doesn’t count.</p>` : ''}
+      ${Shell.switchRow('review', o.reviewDesc)}
     </div>`;
   }
   /* turn the detailed review on: scroll down to it */

@@ -27,9 +27,10 @@ ok(W.noun() === 'Weekly' && M.noun() === 'Monthly', 'the badge says Monthly or W
     ok(slot && slot.g === id && slot.t.includes(names[id]) && /Monthly exclusive/i.test(slot.b), `${tag}: the slot features ${names[id]}`);
     const o = await overflow(p);
     ok(o.v <= 0 && o.h <= 0 && !o.wide.length, `${tag}: Today fits ${JSON.stringify(o)}`);
-    if (await p.isVisible('.ex-more')) { await p.click('.ex-more'); await p.waitForTimeout(400); }
-    const more = await p.evaluate(() => [...document.querySelectorAll('#sheet:not([hidden]) .xt, .ex-wide .xt')].filter(b => b.offsetParent).map(b => b.dataset.g));
-    ok(more.length === 3 && !more.includes(id), `${tag}: More games lists the other three, not ${id}`);
+    const mg = await p.evaluate(() => [...document.querySelectorAll('.xt')].map(b => b.dataset.g).filter(g => ['mix', 'rank', 'staff', 'path'].includes(g)));
+    ok(mg.length === 1 && mg[0] === id && !(await p.isVisible('.ex-more')), `${tag}: only ${id} is playable, no More games`);
+    const blocked = await p.evaluate(id => { const o = ['mix', 'rank', 'staff', 'path'].find(x => x !== id); Shell.open(o); const v = Shell.view; return v; }, id);
+    ok(blocked === 'today', `${tag}: another month's game can't be opened (${blocked})`);
     ok(!p.errors.length, `${tag}: no errors ${p.errors.join(' | ')}`);
     await p.ctx.close();
   }
@@ -50,7 +51,7 @@ ok(W.noun() === 'Weekly' && M.noun() === 'Monthly', 'the badge says Monthly or W
     await p.evaluate(() => { location.hash = ''; });
     await p.waitForTimeout(400);
     const txt = await p.evaluate(() => document.querySelector('.excl .xx') && document.querySelector('.excl .xx').textContent);
-    ok(txt && /1 of 31 days/.test(txt) && /Solved in 1/.test(txt), `after a win the slot shows it and the tally (${txt})`);
+    ok(txt && /Solved in 1/.test(txt), `after a win the slot shows it and the tally (${txt})`);
     await p.ctx.close();
   }
   await close();

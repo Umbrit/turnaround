@@ -33,19 +33,17 @@ const Hub = (() => {
   function exclusive(i) {
     const P = EXCL.period(i), id = P.id, g = Shell.G[id];
     if (!g) return '';
-    const s = g.status(i), lock = Shell.locked(i), t = Shell.today();
-    let played = 0;
-    for (let k = P.from; k <= Math.min(P.to, Math.max(t, i)); k++) if (!Shell.locked(k) && g.status(k).done) played++;
+    const s = g.status(i), lock = Shell.locked(i);
     const nxt = Shell.G[P.next], when = U.dateOf(P.to + 1);
     const left = P.left === 1 ? 'Last day' : `${P.left} days left`;
+    const teaser = nxt ? `<span class="xx-next" aria-label="Next, ${esc(nxt.name)} in ${esc(U.MONTHS[when.getMonth()])}">${esc(U.MONTHS[when.getMonth()].slice(0, 3))}: ${esc(nxt.name)}</span>` : '';
     const kind = EXCL.noun();
     const line = s.done || s.state === 'play' ? s.line : (g.blurb || s.line);
-    const tally = `${played} of ${P.length} days`;
     return `<section class="excl" aria-label="${kind} exclusive">
-      <div class="excl-h"><span class="xx-b" aria-hidden="true">${ic('star', 13)}${kind} exclusive</span>${more().length ? `<button type="button" class="ex-more" data-act="more" aria-haspopup="dialog">${ic('plus', 16)}More games</button>` : ''}</div>
-      <button type="button" class="xt xx ${s.done ? (s.good ? 'done' : 'done meh') : s.state === 'play' ? 'part' : ''}" data-act="open" data-g="${id}" ${lock ? 'disabled' : ''} aria-label="${kind} exclusive: ${esc(g.name)}. ${esc(g.blurb || '')} ${esc(s.say || s.line)}. ${esc(left)}. You have played ${esc(tally)}.${nxt ? ` Next up: ${esc(nxt.name)} on ${esc(U.longDate(when))}.` : ''}">
+      <div class="excl-h"><span class="xx-b" aria-hidden="true">${ic('star', 13)}${kind} exclusive</span>${teaser}</div>
+      <button type="button" class="xt xx ${s.done ? (s.good ? 'done' : 'done meh') : s.state === 'play' ? 'part' : ''}" data-act="open" data-g="${id}" ${lock ? 'disabled' : ''} aria-label="${kind} exclusive: ${esc(g.name)}. ${esc(s.say || s.line)}. ${esc(left)}.">
         <span class="xt-ic">${g.icon}</span><span class="xt-t"><b>${esc(g.name)}</b><span>${esc(line)}</span></span>
-        <span class="xx-r" aria-hidden="true"><b>${esc(left)}</b><span>${esc(tally)}</span></span>${s.done ? `<span class="xt-ok" aria-hidden="true">${ic('check', 16)}</span>` : ''}</button></section>`;
+        <span class="xx-r" aria-hidden="true"><b>${esc(left)}</b></span>${s.done ? `<span class="xt-ok" aria-hidden="true">${ic('check', 16)}</span>` : ''}</button></section>`;
   }
 
   function render(el) {
@@ -67,10 +65,9 @@ const Hub = (() => {
     <div class="hub-grid">
       ${CaseGame.card(i)}
       <section class="extras" aria-labelledby="xh">
-        <div class="ex-h"><h2 id="xh">Extras</h2><span class="ex-sub">Optional, about a minute each</span></div>
+        <div class="ex-h"><h2 id="xh">Extras</h2></div>
         <ul class="xgrid">${EXTRAS.map(id => tile(id, i)).join('')}</ul>
         ${exclusive(i)}
-        ${more().length ? `<div class="ex-wide"><div class="ex-h"><h2>More games</h2><span class="ex-sub">Optional, each with its own streak</span></div><ul class="xgrid">${more().map(id => tile(id, i)).join('')}</ul></div>` : ''}
         ${past && !Shell.test() && !all ? '<p class="small cdline">Catch-up games are practice: they don’t change your Fund, streak or stats.</p>' : ''}
       </section>
     </div>
@@ -102,31 +99,13 @@ const Hub = (() => {
   addEventListener('resize', refit);
   if (document.fonts) { document.fonts.ready.then(refit); document.fonts.addEventListener('loadingdone', refit); }
 
-  /* the newer games: optional, outside the day, each with its own stats and streak */
-  /* the exclusive game has its own slot; the other three stay here */
-  const more = () => Shell.MORE.filter(id => Shell.G[id] && id !== EXCL.period(Shell.sel).id);
-  function nextLine() {
-    const P = EXCL.period(Shell.sel), n = Shell.G[P.next];
-    return n ? `<p class="small">${EXCL.noun()} exclusive: ${esc(Shell.G[P.id].name)}, ${P.left === 1 ? 'last day' : P.left + ' days left'}. Next up: ${esc(n.name)} from ${esc(U.longDate(U.dateOf(P.to + 1)))}.</p>` : '';
-  }
-  function moreSheet(from) {
-    const i = Shell.sel;
-    Shell.sheet(`<h2 id="sheet-t">More games</h2>
-    <p>${more().length === 3 ? 'Three' : more().length} more daily games, a new puzzle in each every day. They’re optional: they don’t change your Fund or day streak, but each keeps its own stats and streak.</p>
-    ${nextLine()}
-    <ul class="xgrid more">${more().map(id => tile(id, i, true)).join('')}</ul>
-    <button class="btn alt" type="button" data-act="close">Back to today</button>`, { from, name: 'more' });
-  }
   function welcome() {
     Shell.sheet(`<h2 id="sheet-t">Welcome to Turnaround</h2>
-    <p>Rescue one made-up business a day, then try four quick extras and a ${EXCL.noun().toLowerCase()} exclusive.</p>
     <ol class="rules">
-    <li><span class="ico">${ic('brief', 20)}</span><span><b>The Daily Case</b>, about 5 minutes. Read the brief, find the real problem, pick your moves and stake your Fund. Then watch six months play out.</span></li>
-    <li><span class="ico">${ic('note', 20)}</span><span><b>Four extras</b>, about a minute each: Jargon, Shockwave, Breakpoint and Cash Gap. They’re optional.</span></li>
-    <li><span class="ico">${ic('star', 20)}</span><span><b>The ${EXCL.noun().toLowerCase()} exclusive</b>: one special game that changes ${EXCL.EVERY === 'week' ? 'every week' : 'every month'}. This one is ${esc(Shell.G[EXCL.period(Shell.sel).id].name)}.</span></li>
-    ${more().length ? `<li><span class="ico">${ic('plus', 20)}</span><span><b>More games</b> if you want them: ${more().map(id => esc(Shell.G[id].name)).join(', ').replace(/, ([^,]*)$/, ' and $1')}.</span></li>` : ''}
-    <li><span class="ico">${ic('coins', 20)}</span><span><b>Your Fund</b> starts at £100,000. A good case grows it. If the company goes under, your stake is gone.</span></li>
-    <li><span class="ico">${ic('flame', 20)}</span><span><b>A new day at midnight.</b> Monday is gentle, Saturday is the hardest, and Sunday brings a bigger case.</span></li>
+    <li><span class="ico">${ic('brief', 20)}</span><span><b>Daily Case.</b> Save a made-up business. About 5 minutes.</span></li>
+    <li><span class="ico">${ic('note', 20)}</span><span><b>Extras.</b> Four quick games, about a minute each.</span></li>
+    <li><span class="ico">${ic('star', 20)}</span><span><b>${EXCL.noun()} exclusive.</b> One game a month, and only then.</span></li>
+    <li><span class="ico">${ic('coins', 20)}</span><span><b>Fund.</b> Starts at £100,000. Stake it on your cases.</span></li>
     </ol>
     <button class="btn" type="button" data-act="close" data-first>Let’s go</button>`, { name: 'welcome', onClose: () => Store.see('welcome') });
   }
@@ -139,7 +118,6 @@ const Hub = (() => {
       const b = document.querySelector(`.wd[data-i="${Shell.sel}"]`); if (b) b.focus({ preventScroll: true });
       Shell.say(`${U.longDate(U.dateOf(Shell.sel))}. ${CaseGame.company(Shell.sel)}.`);
     } else if (a === 'casereplay') { CaseGame.replay(Shell.sel); Shell.open('case'); }
-    else if (a === 'more') moreSheet(t);
   }
   function key(e) {
     if (e.ctrlKey || e.metaKey || e.altKey) return;

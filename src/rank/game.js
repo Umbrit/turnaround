@@ -6,12 +6,11 @@ const { esc, ic } = U;
 const TRIES = 3;
 const G = {
   id: 'rank', name: 'Pecking Order', short: 'Pecking Order', go: 'See the firms', noun: 'set of firms',
-  intro: 'Five made-up firms, a few lines of their figures, and one measure. Put them in order, highest first.',
+  intro: '',
   rules: [
-    ['order', 'Work out today’s measure for each firm, in your head or on paper. The formula is on the card.'],
-    ['tap', '<b>Tap two firms to swap them.</b> Highest goes at the top.'],
-    ['check', 'Check your order. Firms in the right place lock in. You get <b>three tries</b>.'],
-    ['flame', 'A new measure every day: gentle on Monday, hardest on Saturday. At the end, every firm shows its figure.']
+    ['order', 'Work out the measure for each firm.'],
+    ['tap', '<b>Tap two firms to swap them.</b> Highest on top.'],
+    ['check', '<b>Three tries.</b> Right places lock in.']
   ],
   /* stats: solved in 1, 2 or 3 tries, or not */
   out: (r, i) => (r.st === 'play' ? null : { win: r.st === 'won', b: r.st === 'won' ? r.t.length - 1 : TRIES }),
@@ -81,7 +80,7 @@ function render(o = {}) {
   const r = rec(), done = r.st !== 'play', left = TRIES - r.t.length;
   const n = r.t.length ? marks(r.t[r.t.length - 1]).filter(x => x === 'y').length : 0;
   const bar = done
-    ? XG.result(G, DAY, { stamp: r.st === 'won' ? (r.t.length === 1 ? 'First try!' : `Got it in ${r.t.length}`) : 'Not this time', bad: r.st !== 'won', fresh: o.fresh, marks: marks(r.t[r.t.length - 1]), marksLabel: `${n} of 5 in the right place`, line: r.st === 'won' ? 'All five in the right order.' : 'Here’s the right order, with each firm’s figure.', reviewDesc: 'The working for every firm, and what the measure tells you.' })
+    ? XG.result(G, DAY, { stamp: r.st === 'won' ? (r.t.length === 1 ? 'First try!' : `Got it in ${r.t.length}`) : 'Not this time', bad: r.st !== 'won', fresh: o.fresh, marks: marks(r.t[r.t.length - 1]), marksLabel: `${n} of 5 in the right place`, line: r.st === 'won' ? 'All five in the right order.' : 'Here’s the right order, with each firm’s figure.' })
     : `<div class="xg-play"><span class="xg-count">${XG.sqHTML([...r.t.map(t => (marks(t).every(x => x === 'y') ? 'y' : 'w')), ...Array(left).fill('e')])}<small>${left} ${left === 1 ? 'try' : 'tries'} left</small></span><button type="button" class="btn" data-act="pkcheck" id="pkcheck">Check ${ic('check', 20)}</button></div>`;
   app.innerHTML = `<div class="xg xg-rank${done ? ' done' : ''}${nc() === 3 ? ' c3' : ''}">
     <section class="pk-m" aria-label="Today’s measure">
