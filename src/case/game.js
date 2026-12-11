@@ -51,6 +51,7 @@ const STEPS = [['brief', 'Brief'], ['diag', 'Diagnose'], ['moves', 'Moves'], ['s
 
 /* ---------- icons ---------- */
 const P = {
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 0 1 4.9.7c0 1.8-2.5 2.1-2.5 3.7"/><path d="M12 17.3h.01" stroke-width="3"/>',
   right: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   left: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
   check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
@@ -424,6 +425,7 @@ function vMoves() {
     return `<div class="move" id="mv-${mv.id}">
     <button type="button" class="mv-hit" data-act="pick" data-id="${mv.id}" aria-pressed="false" aria-describedby="mvd-${mv.id}"><span class="mv-l">${LET[i]}</span><span class="mv-t">${txt(t.t)}</span></button>
     <span class="tick" aria-hidden="true">${ic('check', 16)}</span>
+    <button type="button" class="mv-i" data-act="mvi" data-id="${mv.id}" aria-haspopup="dialog" aria-label="Details of ${esc(U.plain(t.t))}">${ic('help', 20)}</button>
     <p class="mv-d" id="mvd-${mv.id}">${txt(t.d)}</p>
     <div class="mv-foot"><span class="when">${ic('clock', 16)}${txt(t.w)}</span><span class="blocked" hidden></span>${t.term ? `<button type="button" class="termlink" data-term="${t.term[0]}">${esc(t.term[1])}</button>` : ''}</div>
     </div>`;
@@ -859,6 +861,10 @@ function act(a, t, e) {
     app.querySelectorAll('.opt').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === S.diag));
     const n = document.getElementById('next'); if (n) n.disabled = false;
     saveDraft();
+  } else if (a === 'mvi') {
+    /* on small screens a move shows only its title; its words open in a sheet */
+    const id = t.dataset.id, w = DY.W.moves[id], i = DY.E.MOVES.findIndex(m => m.id === id);
+    Shell.sheet(`<div class="sh-case"><h2 id="sheet-t">${LET[i]}: ${txt(w.t)}</h2><p>${txt(w.d)}</p><p class="mv-when">${ic('clock', 16)}${txt(w.w)}</p>${w.term ? `<p><button type="button" class="termlink" data-term="${w.term[0]}">${esc(w.term[1])}</button></p>` : ''}<button class="btn" type="button" data-act="close" data-first>Back to the moves</button></div>`, { from: t, name: 'mvinfo' });
   } else if (a === 'pick') pick(t.dataset.id, t.closest('.move'));
   else if (a === 'less') { setStake(S.stake - FUND.stakeStep); saveDraft(); }
   else if (a === 'more') { setStake(S.stake + FUND.stakeStep); saveDraft(); }
