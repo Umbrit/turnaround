@@ -61,3 +61,22 @@ body.fit .xg-bar{position:static}
 .xg-sheet .dist i{display:block;min-width:30px;height:26px;border:2px solid var(--line);border-radius:7px;background:var(--soft);font-style:normal;text-align:right;padding:0 8px;line-height:22px;font-size:14px;font-variant-numeric:tabular-nums}
 .xg-sheet .dist .me i{background:var(--y);border-color:#111;color:#111}
 @media(max-height:700px){.xg-sheet .figs b{font-size:26px}.xg-sheet .dist{gap:5px}.xg-sheet .dist i{height:23px;line-height:19px}}
+
+/* the pocket calculator: a tab on the right edge, a keypad that floats over the game (never part of the page's height) */
+.calc{position:fixed;right:0;z-index:40}
+.cl-tab{position:absolute;right:0;top:0;width:34px;height:52px;display:grid;place-items:center;padding:0;border:var(--bw) solid var(--line);border-right:0;border-radius:14px 0 0 14px;background:var(--y);color:#111;cursor:pointer;box-shadow:var(--sh)}
+.cl-tab:active{transform:translateX(2px)}
+.calc.open .cl-tab{background:var(--ink);color:var(--bg)}
+.cl-pad{position:absolute;right:40px;top:26px;transform:translateY(-50%);width:min(252px,calc(100vw - 72px));padding:10px;border:var(--bw) solid var(--line);border-radius:var(--r);background:var(--card);box-shadow:var(--sh)}
+.cl-scr{display:grid;gap:0;text-align:right;padding:6px 10px 8px;margin-bottom:8px;border-radius:10px;background:var(--bg);overflow:hidden}
+.cl-ex{font-size:13px;line-height:1.4;color:var(--mute);min-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl}
+.cl-out{font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cl-k{min-height:44px;padding:0;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:19px;font-weight:600;cursor:pointer}
+.cl-k.z{grid-column:span 1}
+.cl-k.op{background:var(--bg)}
+.cl-k.fn{color:var(--mute)}
+.cl-k.eq{background:var(--y);color:#111;border-color:#111}
+.cl-k:active{transform:translateY(1px);filter:brightness(.94)}
+@media(max-height:600px){.cl-k{min-height:36px;font-size:17px}.cl-out{font-size:22px}}
+@media(max-height:660px){.xg-res{gap:7px}.xg-res .switchrow{min-height:44px;padding-top:5px;padding-bottom:5px}}

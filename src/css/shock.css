@@ -34,3 +34,4 @@ button.sw-t b{text-decoration:underline;text-decoration-style:dotted;text-decora
 @media(max-height:900px){.done .sw-dek{display:none}}
 @media(max-height:760px){.done .sw-t span{display:none}.done .sw-f{padding-top:5px;padding-bottom:5px}}
 @media(max-height:700px){.done .sw-o{height:32px;width:36px;border-radius:8px}.done .sw-list{gap:5px}.done .sw-f{padding-top:4px;padding-bottom:4px}}
+@media(max-height:660px){.done .sw-f{padding-top:2px;padding-bottom:2px}.done .sw-list{gap:4px}}

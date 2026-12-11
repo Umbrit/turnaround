@@ -89,3 +89,103 @@ const XG = (() => {
   const lvl = n => `<span class="xlvl" role="img" aria-label="Level ${n} of 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= n ? 'f' : ''}"></i>`).join('')}</span>`;
   return { save, practice, head, help, stats, statsSheet, sqText, sqHTML, shareText, result, toReview, reviewWrap, num, money, lvl };
 })();
+
+/* A pocket calculator for the games that need sums (Breakpoint, Cash Gap): a tab docked on the right edge of the screen
+   that opens a small keypad over the game and closes again with a second tap. It floats, so it never makes the page scroll. */
+const CALC = (() => {
+  const { ic } = U;
+  let root = null, open = false, expr = '', shown = '0', fresh = false, keyFn = null;
+  const OPS = { '+': '+', '−': '−', '×': '×', '÷': '÷' };
+  const KEYS = [['C', 'clr', 'fn'], ['⌫', 'del', 'fn'], ['%', '%', 'fn'], ['÷', '÷', 'op'],
+    ['7'], ['8'], ['9'], ['×', '×', 'op'], ['4'], ['5'], ['6'], ['−', '−', 'op'], ['1'], ['2'], ['3'], ['+', '+', 'op'], ['0'], ['.'], ['=', '=', 'eq']];
+  /* + − × ÷ with the usual order, and a trailing % meaning "divide by 100" */
+  function evaluate(s) {
+    const t = s.replace(/,/g, '').match(/\d*\.?\d+|[+−×÷%()]/g) || [];
+    let i = 0;
+    const prim = () => {
+      let v;
+      if (t[i] === '(') { i++; v = sum(); if (t[i] === ')') i++; }
+      else if (t[i] === '−') { i++; return -prim(); }
+      else v = parseFloat(t[i++]);
+      while (t[i] === '%') { i++; v /= 100; }
+      return v;
+    };
+    const prod = () => { let v = prim(); while (t[i] === '×' || t[i] === '÷') { const o = t[i++], r = prim(); v = o === '×' ? v * r : v / r; } return v; };
+    const sum = () => { let v = prod(); while (t[i] === '+' || t[i] === '−') { const o = t[i++], r = prod(); v = o === '+' ? v + r : v - r; } return v; };
+    const v = sum();
+    if (i < t.length || !Number.isFinite(v)) throw new Error('bad');
+    return v;
+  }
+  const fmt = v => {
+    if (Math.abs(v) >= 1e15) return 'Too big';
+    const r = Math.round(v * 1e6) / 1e6, [a, b] = String(r).split('.');
+    return (a.startsWith('-') ? '−' : '') + Number(a.replace('-', '')).toLocaleString('en-GB') + (b ? '.' + b : '');
+  };
+  function paint() {
+    if (!root) return;
+    root.querySelector('.cl-ex').textContent = expr || ' ';
+    root.querySelector('.cl-out').textContent = shown;
+  }
+  function press(k) {
+    if (k === 'clr') { expr = ''; shown = '0'; fresh = false; }
+    else if (k === 'del') { if (fresh) { expr = ''; shown = '0'; fresh = false; } else { expr = expr.slice(0, -1); shown = expr ? live() : '0'; } }
+    else if (k === '=') {
+      if (!expr) return;
+      try { const v = evaluate(expr); shown = fmt(v); expr = String(Math.round(v * 1e9) / 1e9).replace('-', '−'); fresh = true; } catch (e) { shown = 'Check the sum'; fresh = false; }
+    } else {
+      const isOp = k in OPS || k === '%';
+      if (fresh && !isOp) expr = '';
+      fresh = false;
+      if (k === '.') { const last = expr.split(/[+−×÷]/).pop(); if (last.includes('.')) return; expr += last === '' ? '0.' : '.'; }
+      else if (k in OPS && /[+−×÷]$/.test(expr)) expr = expr.slice(0, -1) + k;
+      else if (k in OPS && !expr && k !== '−') return;
+      else if (expr.length < 32) expr += k;
+      shown = expr ? live() : '0';
+    }
+    paint();
+  }
+  /* what the sum comes to so far, shown while typing */
+  function live() {
+    try { return fmt(evaluate(expr.replace(/[+−×÷]$/, ''))); } catch (e) { return shown; }
+  }
+  function toggle(force) {
+    open = force === undefined ? !open : force;
+    root.classList.toggle('open', open);
+    const tab = root.querySelector('.cl-tab');
+    tab.setAttribute('aria-expanded', open);
+    tab.setAttribute('aria-label', open ? 'Close the calculator' : 'Open the calculator');
+    root.querySelector('.cl-pad').hidden = !open;
+  }
+  function mount(top = 50) {
+    if (root) return;
+    root = document.createElement('div');
+    root.className = 'calc';
+    root.style.top = `calc(${top}% - 26px)`;
+    root.innerHTML = `<button type="button" class="cl-tab" aria-expanded="false" aria-controls="cl-pad" aria-label="Open the calculator">${ic('calc', 24)}</button>
+    <div class="cl-pad" id="cl-pad" role="group" aria-label="Calculator" hidden>
+      <div class="cl-scr" aria-live="polite"><span class="cl-ex"> </span><b class="cl-out">0</b></div>
+      <div class="cl-keys">${KEYS.map(([l, k, c]) => `<button type="button" class="cl-k ${c || ''}${l === '0' ? ' z' : ''}" data-ck="${k || l}" ${l === '⌫' ? 'aria-label="Delete"' : l === 'C' ? 'aria-label="Clear"' : ''}>${l}</button>`).join('')}</div>
+    </div>`;
+    root.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.classList.contains('cl-tab')) toggle(); else press(b.dataset.ck);
+    });
+    root.addEventListener('mousedown', e => { if (e.target.closest('.cl-k')) e.preventDefault(); });
+    document.body.appendChild(root);
+    keyFn = e => {
+      if (!open || e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key;
+      if (k === 'Escape') { toggle(false); return; }
+      const map = { '*': '×', x: '×', '/': '÷', '-': '−', Enter: '=', '=': '=', Backspace: 'del', Delete: 'clr', '%': '%', '+': '+', '.': '.' };
+      const c = /^\d$/.test(k) ? k : map[k];
+      if (c && !(e.target.closest && e.target.closest('input,textarea'))) { e.preventDefault(); e.stopPropagation(); press(c); }
+    };
+    addEventListener('keydown', keyFn, true);
+  }
+  function unmount() {
+    if (keyFn) removeEventListener('keydown', keyFn, true);
+    if (root) root.remove();
+    root = null; open = false; keyFn = null;
+  }
+  return { mount, unmount, evaluate, fmt };
+})();
