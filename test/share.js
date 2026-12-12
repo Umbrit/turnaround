@@ -20,7 +20,7 @@ const TEXTS = {
   await p.evaluate(() => { window.__shared = null; navigator.canShare = d => !!(d && d.files && d.files.length); navigator.share = async d => { window.__shared = { n: d.files[0].name, t: d.files[0].type, s: d.files[0].size, text: d.text }; }; });
   await p.evaluate(() => Shell.copyText('Turnaround Jargon No. 5\n🟧🟨⬜⬜ 2/6\nStreak 4', null, 'Your Jargon result'));
   const sh = await p.evaluate(() => window.__shared);
-  ok(sh && sh.t === 'image/png' && /\.png$/.test(sh.n) && sh.s > 5000 && /Jargon/.test(sh.text), 'Web Share gets the PNG file and the text', sh);
+  ok(sh && sh.t === 'image/png' && /\.png$/.test(sh.n) && sh.s > 5000 && /^Look at my Turnaround Jargon score today!/.test(sh.text) && !/🟧/.test(sh.text), 'Web Share gets the PNG file and the text', sh);
   /* the app's native bridge wins when present */
   await p.evaluate(() => { window.__nat = null; Shell.setShare(async o => { window.__nat = { n: o.name, s: o.blob.size }; }); window.__shared = null; });
   await p.evaluate(() => Shell.copyText('Turnaround Jargon No. 5\n🟧🟨⬜⬜ 2/6', null, 'x'));
