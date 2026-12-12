@@ -10,6 +10,8 @@ wait under More games for anyone who wants them.
 
 **Play it:** https://umbrit.github.io/turnaround/
 
+**Download page (send people here):** https://umbrit.github.io/turnaround/get/ (source: web/landing.html, pictures in web/landing/)
+
 **Android app:** [download the APK](https://umbrit.github.io/turnaround/turnaround.apk), or pick a version from [Releases](https://github.com/Umbrit/turnaround/releases). No Play Store needed.
 
 | To | Run |
