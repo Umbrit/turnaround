@@ -424,10 +424,14 @@ const Shell = (() => {
     if (!made || !made.blob) return copyOnly(text, btn, label);
     const name = fileName(made.data), title = label || 'Your result';
     const file = new File([made.blob], name, { type: 'image/png' });
+    /* the words that travel with the picture: a short friendly line and the link, not the whole text scorecard */
+    const link = String((window.TURNAROUND_BUILD || {}).site || '').replace(/\/?$/, '');
+    const g = made.data.game, what = /^(Your day|)$/.test(g) ? 'score' : g.replace(/^The /, '') + ' score';
+    const caption = `Look at my Turnaround ${what} today!${link ? ' Try it: ' + link : ''}`;
     const canWeb = () => { try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { return false; } };
     const go = async () => {
-      if (nativeShare) await nativeShare({ blob: made.blob, name, text, title });
-      else await navigator.share({ files: [file], text, title });
+      if (nativeShare) await nativeShare({ blob: made.blob, name, text: caption, title });
+      else await navigator.share({ files: [file], text: caption, title });
     };
     if (nativeShare || canWeb()) {
       try { await go(); return; } catch (e) {
