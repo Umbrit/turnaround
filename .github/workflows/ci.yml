@@ -88,7 +88,7 @@ jobs:
           - part: promoted and demoted notices, calculator, move list
             run: node test/title.js && node test/calc.js && node test/moves.js && node test/share.js
           - part: website and app page
-            run: node test/web.js
+            run: node test/web.js && node test/ai.js
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

@@ -77,6 +77,7 @@ function wrap(target) {
       `<meta name="apple-mobile-web-app-status-bar-style" content="default">`,
       cfg.searchEngines ? '' : `<meta name="robots" content="noindex">`,
       site ? `<link rel="canonical" href="${esc(site)}">` : '',
+      `<link rel="alternate" type="text/plain" href="llms-full.txt" title="Plain-text description for AI assistants">`,
       `<meta property="og:type" content="website">`,
       `<meta property="og:site_name" content="Turnaround">`,
       `<meta property="og:title" content="${esc(title)}">`,
@@ -182,7 +183,9 @@ const liveFiles = listFiles(WWW).map(f => {
 copyDir(WWW, path.join(SITE, 'app'));
 write(path.join(SITE, 'version.json'), JSON.stringify({ version, build, date, commit: INFO.commit, apk: INFO.apk ? 'turnaround.apk' : null, nativeApi, live: { build, files: liveFiles } }, null, 2) + '\n');
 /* the download page (site/get/): what to send people to. Its own page, so the game at the site root and its service worker are untouched */
+const AI0 = require('./build-ai.js').build({ site, apk: INFO.apk, version });
 const landing = fs.readFileSync(P('web/landing.html'), 'utf8')
+  .replace('__AI__', () => `<link rel="alternate" type="text/plain" href="../llms-full.txt" title="Plain-text description for AI assistants">\n<script type="application/ld+json">${json(AI0.ld)}</script>\n`)
   .replace('__FONTS__', () => fontCSS.replace(/url\(fonts\//g, 'url(../fonts/'))
   .replace('__ROBOTS__', () => cfg.searchEngines ? '' : '<meta name="robots" content="noindex">\n')
   .replace(/__LANDING__/g, () => esc(site + 'get/'))
@@ -191,7 +194,15 @@ must(!/__[A-Z]+__/.test(landing), 'web/landing.html still has a placeholder');
 write(path.join(SITE, 'get/index.html'), landing);
 copyDir(P('web/landing'), path.join(SITE, 'get/img'), f => /\.png$/.test(f));
 write(path.join(SITE, '404.html'), fs.readFileSync(P('web/404.html'), 'utf8').replace('__SCOPE__', () => esc(scope)));
-write(path.join(SITE, 'robots.txt'), cfg.searchEngines ? `User-agent: *\nAllow: /\n` : `User-agent: *\nDisallow: /\n`);
+const AIBOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'anthropic-ai', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Applebot-Extended', 'CCBot', 'Bingbot', 'Googlebot'];
+write(path.join(SITE, 'robots.txt'), cfg.searchEngines
+  ? `User-agent: *\nAllow: /\n\n${AIBOTS.map(b => `User-agent: ${b}\nAllow: /\n`).join('\n')}\nSitemap: ${site}sitemap.xml\n`
+  : `User-agent: *\nDisallow: /\n`);
+if (cfg.searchEngines) write(path.join(SITE, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[site, site + 'get/', site + 'llms.txt', site + 'llms-full.txt'].map(u => `<url><loc>${esc(u)}</loc></url>`).join('\n')}\n</urlset>\n`);
+/* for AI assistants: llms.txt convention, same for every visitor (scripts/build-ai.js) */
+const AI = require('./build-ai.js').build({ site, apk: INFO.apk, version });
+write(path.join(SITE, 'llms.txt'), AI.llms);
+write(path.join(SITE, 'llms-full.txt'), AI.full);
 write(path.join(SITE, '.nojekyll'), '');
 
 const kb = f => (fs.statSync(f).size / 1024).toFixed(1) + ' KB';
