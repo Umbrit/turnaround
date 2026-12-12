@@ -26,17 +26,19 @@ const TEXTS = {
   await p.evaluate(() => Shell.copyText('Turnaround Jargon No. 5\n🟧🟨⬜⬜ 2/6', null, 'x'));
   ok(await p.evaluate(() => !!window.__nat && !window.__shared), 'the native bridge is used first');
   await p.evaluate(() => Shell.setShare(null));
-  /* no file sharing: the text is copied and the picture saved */
+  /* no file sharing: the card is shown in a sheet with Save picture and Copy text */
   await p.evaluate(() => { navigator.canShare = () => false; window.__c = []; Object.defineProperty(navigator, 'clipboard', { value: { writeText: t => { window.__c.push(t); return Promise.resolve(); } }, configurable: true }); });
-  const dl = p.waitForEvent('download', { timeout: 4000 }).catch(() => null);
   await p.evaluate(() => Shell.copyText('Turnaround Jargon No. 5\n🟧🟨⬜⬜ 2/6', null, 'x'));
-  const d = await dl;
-  ok(d && /\.png$/.test(d.suggestedFilename()), 'without file sharing the picture is downloaded');
-  ok(await p.evaluate(() => window.__c.length === 1), 'and the text is copied');
+  const im = await p.evaluate(async () => { const i = document.querySelector('#sheet img.sharecard'); if (!i) return null; await i.decode().catch(() => {}); return { w: i.naturalWidth, save: (document.getElementById('sc-save') || {}).download }; });
+  ok(im && im.w === 1080 && /\.png$/.test(im.save), 'without file sharing the card shows in a sheet with a Save picture link', im);
+  await p.screenshot({ path: '/tmp/shots/share-sheet.png' });
+  await p.click('#sc-copy'); await p.waitForTimeout(150);
+  ok(await p.evaluate(() => window.__c.length === 1), 'and Copy text copies the text');
+  await p.evaluate(() => Shell.closeSheet());
   /* cancelling the share sheet does nothing else */
   await p.evaluate(() => { navigator.canShare = () => true; navigator.share = async () => { const e = new Error('x'); e.name = 'AbortError'; throw e; }; window.__c = []; });
   await p.evaluate(() => Shell.copyText('Turnaround Jargon No. 5\n🟧🟨⬜⬜ 2/6', null, 'x'));
-  ok(await p.evaluate(() => window.__c.length === 0), 'closing the share sheet copies nothing');
+  ok(await p.evaluate(() => window.__c.length === 0 && document.getElementById('sheet').hidden), 'closing the share sheet copies nothing and opens nothing');
   ok(p.errors.length === 0, 'no console errors', p.errors);
   await close();
   if (fails.length) { console.log('\nFAILED:\n' + fails.join('\n')); process.exit(1); }

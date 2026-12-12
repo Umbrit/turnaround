@@ -181,6 +181,9 @@ const liveFiles = listFiles(WWW).map(f => {
 });
 copyDir(WWW, path.join(SITE, 'app'));
 write(path.join(SITE, 'version.json'), JSON.stringify({ version, build, date, commit: INFO.commit, apk: INFO.apk ? 'turnaround.apk' : null, nativeApi, live: { build, files: liveFiles } }, null, 2) + '\n');
+/* the page to send people to: the game's branding, the APK and how to install it (site/get/) */
+write(path.join(SITE, 'get', 'index.html'), fs.readFileSync(P('web/get.html'), 'utf8')
+  .replace('__SITE__', () => esc(site)).replace('__ROBOTS__', () => (cfg.searchEngines ? '' : '<meta name="robots" content="noindex">')));
 write(path.join(SITE, '404.html'), fs.readFileSync(P('web/404.html'), 'utf8').replace('__SCOPE__', () => esc(scope)));
 write(path.join(SITE, 'robots.txt'), cfg.searchEngines ? `User-agent: *\nAllow: /\n` : `User-agent: *\nDisallow: /\n`);
 write(path.join(SITE, '.nojekyll'), '');

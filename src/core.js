@@ -403,7 +403,7 @@ const Shell = (() => {
     return { blob: await new Promise(r => c.toBlob(r, 'image/png')), canvas: c, data: d };
   }
   const fileName = d => `turnaround-${(d.game || 'result').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}${d.no ? '-' + d.no : ''}.png`;
-  let nativeShare = null;
+  let nativeShare = null, shareNote = '';
   async function copyOnly(text, btn, label) {
     try {
       await navigator.clipboard.writeText(text);
@@ -416,28 +416,32 @@ const Shell = (() => {
     }
   }
   /* draws the card, then: the phone's own share sheet with the picture (the app's native bridge, else the browser's
-     Web Share with files); where files can't be shared, the picture is saved and the text copied */
+     Web Share with files). Where files can't be shared (an older app, a desktop browser) the card is shown in a sheet
+     with Save picture and Copy text, so the picture is always there to take. */
   async function copyText(text, btn, label) {
     let made = null;
     try { made = await cardBlob(text); } catch (e) { made = null; }
     if (!made || !made.blob) return copyOnly(text, btn, label);
     const name = fileName(made.data), title = label || 'Your result';
-    try {
-      if (nativeShare) { await nativeShare({ blob: made.blob, name, text, title }); return; }
-      const file = new File([made.blob], name, { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
-        await navigator.share({ files: [file], text, title });
-        return;
+    const file = new File([made.blob], name, { type: 'image/png' });
+    const canWeb = () => { try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { return false; } };
+    const go = async () => {
+      if (nativeShare) await nativeShare({ blob: made.blob, name, text, title });
+      else await navigator.share({ files: [file], text, title });
+    };
+    if (nativeShare || canWeb()) {
+      try { await go(); return; } catch (e) {
+        if (e && e.name === 'AbortError') return;   /* they closed the share sheet */
       }
-    } catch (e) {
-      if (e && e.name === 'AbortError') return;   /* they closed the share sheet */
-      /* anything else: fall through to saving it */
     }
-    const url = URL.createObjectURL(made.blob), a = document.createElement('a');
-    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-    await copyOnly(text, btn, label);
-    toast('Picture saved and text copied.');
+    const url = URL.createObjectURL(made.blob);
+    sheet(`<h2 id="sheet-t">${esc(title)}</h2>
+      <img class="sharecard" src="${url}" alt="Your scorecard: ${esc(U.plain(text).replace(/\n/g, '. '))}">
+      <div class="sharebtns">${canWeb() || nativeShare ? `<button class="btn" type="button" id="sc-share" data-first>${ic('share')}Share</button>` : ''}<a class="btn${canWeb() || nativeShare ? ' alt' : ''}" id="sc-save" href="${url}" download="${esc(name)}">Save picture</a><button class="btn alt" type="button" id="sc-copy">${ic('copy')}Copy text</button></div>
+      ${shareNote ? `<p class="small">${shareNote}</p>` : ''}`, { from: btn, name: 'share' });
+    const sh = $('sc-share'), cp = $('sc-copy');
+    if (sh) sh.onclick = () => go().catch(() => {});
+    if (cp) cp.onclick = () => copyOnly(text, cp, label);
   }
 
   /* ---------- moving between screens ---------- */
@@ -548,7 +552,7 @@ const Shell = (() => {
     get sel() { return S.sel; }, get real() { return S.real; }, get view() { return S.view; }, get sheetOpen() { return !!S.sheet; },
     G, ORDER, MORE, FUND_START, playable,
     /* for web/platform.js: settings(f) adds f() to the settings sheet, act(name, f) handles data-act="name", where(text) words the save note */
-    setShare: f => { nativeShare = f; },
+    setShare: (f, note) => { nativeShare = f; shareNote = note || ''; },
     extend: { settings: f => { EXT.settings.push(f); }, act: (a, f) => { EXT.acts[a] = f; }, where: t => { EXT.where = t; } },
     /* where saved games live, worded for a sentence: "in this browser" on the website, "in this app" on Android */
     saved: () => EXT.where

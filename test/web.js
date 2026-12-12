@@ -97,6 +97,9 @@ async function website(browser) {
   /* the rest of the site */
   const nf = await p.request.get(url + 'no-such-page');
   ok(nf.status() === 404 && (await nf.text()).includes('gone under') && (await nf.text()).includes('href="/turnaround/"'), 'missing pages get the 404 page, which links home');
+  const gp = await p.request.get(url + 'get/');
+  const gt = await gp.text();
+  ok(gp.status() === 200 && gt.includes('Download for Android') && gt.includes('href="../turnaround.apk"') && gt.includes('Play in your browser'), 'the download page (get/) is served with the APK link');
   const v = await (await p.request.get(url + 'version.json')).json();
   ok(v.version === INFO.version && Number.isInteger(v.build), 'version.json', v);
   /* live updates: version.json lists the app's page and fonts, and every listed file is there with the hash it claims */
