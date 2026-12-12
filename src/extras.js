@@ -70,7 +70,7 @@ const XG = (() => {
     return `<div class="xg-res">
       <div class="xg-rh${p && g.out ? ' pr' : ''}"><span class="stamp${o.bad ? ' bad' : ''}${o.fresh ? ' in' : ''}">${o.stamp}</span>${o.marks ? sqHTML(o.marks, o.marksLabel) : ''}${streakTag(g, i)}</div>
       ${o.line ? `<p class="xg-line">${o.line}</p>` : ''}
-      <div class="xg-btns"><button class="btn alt" type="button" data-act="xcopy">${ic('copy')}Copy<span class="wide"> result</span></button><button class="btn" type="button" data-act="next" data-from="${g.id}">${esc(Shell.nextLabel(nx))} ${ic('right', 20)}</button></div>
+      <div class="xg-btns"><button class="btn alt" type="button" data-act="xcopy">${ic('share')}Share<span class="wide"> result</span></button><button class="btn" type="button" data-act="next" data-from="${g.id}">${esc(Shell.nextLabel(nx))} ${ic('right', 20)}</button></div>
       ${p ? `<p class="xg-prac${g.out ? ' tagged' : ''}">Practice: doesn’t count.</p>` : ''}
       ${Shell.switchRow('review', o.reviewDesc)}
     </div>`;

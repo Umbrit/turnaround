@@ -17,6 +17,7 @@ const P = {
   lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   note: '<path d="M5 4h14v10l-6 6H5z"/><path d="M13 20v-6h6"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  share: '<path d="M12 15V3.5M7.5 8 12 3.5 16.5 8"/><path d="M5 12.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-6.5"/>',
   copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
   right: '<path d="M5 12h14M13 6l6 6-6 6"/>'
 };
@@ -132,7 +133,7 @@ function resultHTML(r, o) {
   return `<div class="res">
   <div class="res-head"><span class="stamp${won ? '' : ' bad'}${o.fresh ? ' in' : ''}">${stamp}</span>${pipsHTML(r, true)}</div>
   <p class="tip"><b>Remember it:</b> ${esc(PZ.d.tip)}</p>
-  <div class="res-btns"><button class="btn alt" type="button" data-act="copy">${ic('copy')}Copy<span class="wide"> result</span></button><button class="btn" type="button" data-act="next" data-from="jargon">${esc(Shell.nextLabel(nx))} ${ic('right', 20)}</button></div>
+  <div class="res-btns"><button class="btn alt" type="button" data-act="copy">${ic('share')}Share<span class="wide"> result</span></button><button class="btn" type="button" data-act="next" data-from="jargon">${esc(Shell.nextLabel(nx))} ${ic('right', 20)}</button></div>
   <p class="next">${pr ? '<span>Practice: stats and streak unchanged.</span>' : `<span>Jargon streak <b>${st.cur}</b></span>${Shell.live(S.day) && S.day === Shell.real ? `<span>Next term in <b data-cd>${U.clock()}</b></span>` : ''}`}</p>
   ${Shell.switchRow('review', 'What every guess means, and the other names that count.')}
   </div>${Store.set.review ? reviewHTML(r) : ''}`;

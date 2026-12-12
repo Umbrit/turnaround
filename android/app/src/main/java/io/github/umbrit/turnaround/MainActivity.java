@@ -17,6 +17,7 @@ public class MainActivity extends BridgeActivity {
         // Live updates and app updates (LiveUpdatePlugin): decide which page Capacitor serves before it starts.
         LiveUpdatePlugin.preflight(this);
         registerPlugin(LiveUpdatePlugin.class);
+        registerPlugin(ShareImagePlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         // Every screen is laid out to fit a phone held upright, so phones stay in portrait.
