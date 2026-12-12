@@ -94,7 +94,9 @@ const PLAY = { case: playCase, jargon: playJargon, shock: playShock, brk: playBr
   const fund1 = await p.evaluate(() => Shell.fund());
   ok(fund1 === 110000, `a perfect case with a £20,000 stake adds £10,000 (${fund1})`);
   ok(await p.evaluate(() => Shell.streak()) === 1, 'streak is 1 day');
-  await p.click('[data-act=shareday]'); await p.waitForTimeout(200);
+  await p.click('[data-act=shareday]'); await p.waitForTimeout(600);
+  ok(await p.evaluate(() => !!document.querySelector('#sheet img.sharecard')), 'Share day shows the picture scorecard');
+  await p.click('#sc-copy'); await p.waitForTimeout(200);
   const txt = await p.evaluate(() => window.__copied.slice(-1)[0] || '');
   console.log(txt.split('\n').map(l => '      | ' + l).join('\n'));
   for (const name of ['Case 100/100', 'Jargon', 'Shockwave', 'Breakpoint', 'Cash Gap']) ok(txt.includes(name), `day share mentions ${name}`);
