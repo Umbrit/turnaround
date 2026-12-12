@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Turnaround: the daily business puzzle game. Download for Android</title>
+<meta name="description" content="Turnaround is a free daily business puzzle. Rescue one made-up company a day, play quick extras, keep your streak and share a picture scorecard. Download the Android app or play in your browser.">
+<meta name="theme-color" content="#ffd84d">
+__ROBOTS__<link rel="icon" href="../icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="canonical" href="__LANDING__">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Turnaround">
+<meta property="og:title" content="Turnaround: the daily business puzzle">
+<meta property="og:description" content="Rescue one made-up company a day. Free Android app, or play in your browser.">
+<meta property="og:url" content="__LANDING__">
+<meta property="og:image" content="__SITE__og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../fonts/rubik-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+__FONTS__
+:root{--y:#ffd84d;--y-pale:#fff4c4;--ink:#111;--blue:#2448ff;--mute:#4f4a33;--bg:#fff;--soft:#f6f5f0;--orange:#ff9d2e;--sh:5px 5px 0 var(--ink);--bw:3px}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:72px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+h1,h2,h3{margin:0;line-height:1.05;letter-spacing:-.025em;font-weight:800;text-wrap:balance}
+h1{font-size:clamp(40px,11vw,76px)}
+h2{font-size:clamp(28px,6.5vw,44px);margin-bottom:12px}
+h3{font-size:20px;line-height:1.2;margin-bottom:6px;letter-spacing:-.01em}
+p{margin:0 0 12px;max-width:62ch}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(18px,4vw)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;background:#fff;border:var(--bw) solid var(--ink);border-radius:10px;padding:8px 14px;z-index:99;font-weight:700}
+.skip:focus{top:8px}
+
+/* buttons: thick ink outline and a hard shadow, like the game */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 26px;border:var(--bw) solid var(--ink);border-radius:999px;font:inherit;font-weight:800;font-size:19px;text-decoration:none;cursor:pointer;background:#fff;color:var(--ink);box-shadow:4px 4px 0 var(--ink);transition:transform .08s,box-shadow .08s;text-align:center}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn.blue{background:var(--blue);color:#fff}
+.btn.big{min-height:66px;font-size:20px;padding:0 24px}
+.btn svg{flex:none}
+.btns{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+
+/* bar */
+.bar{position:sticky;top:0;z-index:20;background:var(--y);border-bottom:var(--bw) solid var(--ink);padding-top:env(safe-area-inset-top,0)}
+.bar .wrap{display:flex;align-items:center;gap:12px;min-height:60px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;font-size:22px;letter-spacing:-.025em;text-decoration:none}
+.bar nav{margin-left:auto;display:flex;align-items:center;gap:20px}
+.bar nav a.l{font-weight:700;text-decoration:none;display:none}
+.bar nav a.l:hover{text-decoration:underline;text-underline-offset:4px}
+.bar .btn{min-height:42px;font-size:16px;padding:0 18px;box-shadow:3px 3px 0 var(--ink)}
+@media(min-width:760px){.bar nav a.l{display:inline}}
+
+/* hero */
+.hero{background:var(--y);border-bottom:var(--bw) solid var(--ink);overflow:hidden}
+.hero .wrap{display:grid;gap:34px;padding-top:34px;padding-bottom:0;align-items:end}
+.hero .copy{padding-bottom:6px}
+.kicker{display:inline-block;font-weight:800;font-size:14px;letter-spacing:.08em;text-transform:uppercase;background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:3px 12px;margin-bottom:16px}
+.hero h1{margin-bottom:16px}
+.hero .lead{font-size:clamp(18px,4.6vw,22px);line-height:1.45;max-width:30em;margin-bottom:24px}
+.hero .fine{font-size:15px;color:var(--mute);margin:18px 0 0;font-weight:500}
+.hero .fine b{color:var(--ink)}
+.phone{justify-self:center;width:min(300px,78vw);margin-bottom:-4px}
+.frame{border:var(--bw) solid var(--ink);border-bottom:0;border-radius:34px 34px 0 0;background:var(--ink);padding:10px 10px 0;box-shadow:var(--sh)}
+.frame img{display:block;width:100%;height:auto;border-radius:24px 24px 0 0}
+.hero .phone .frame{max-height:520px;overflow:hidden}
+@media(min-width:860px){.hero .wrap{grid-template-columns:1.15fr .85fr;padding-top:64px;gap:48px}.phone{width:330px;justify-self:end;margin-right:20px}.hero .phone .frame{max-height:none}}
+
+/* sections */
+section{padding:64px 0}
+.soft{background:var(--soft);border-top:var(--bw) solid var(--ink);border-bottom:var(--bw) solid var(--ink)}
+.intro{margin-bottom:30px}
+.intro p{font-size:19px;color:#3a3a3a}
+.grid{display:grid;gap:18px}
+@media(min-width:640px){.grid.c2{grid-template-columns:1fr 1fr}}
+@media(min-width:960px){.grid.c3{grid-template-columns:repeat(3,1fr)}}
+.card{background:#fff;border:var(--bw) solid var(--ink);border-radius:18px;box-shadow:var(--sh);padding:22px 22px 20px}
+.card.y{background:var(--y)}
+.card .ico{width:46px;height:46px;border-radius:13px;border:2.5px solid var(--ink);background:var(--y);display:grid;place-items:center;margin-bottom:14px}
+.card.y .ico{background:#fff}
+.card p{margin:0;font-size:16.5px}
+.tag{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:var(--blue);color:#fff;border-radius:999px;padding:2px 10px;margin-bottom:10px}
+
+/* screenshots */
+.shots{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px max(18px,4vw) 26px;margin:0 calc(-1 * max(18px,4vw));scrollbar-width:thin}
+.shot{flex:none;width:min(260px,68vw);scroll-snap-align:center;margin:0}
+.shot .frame{border-bottom:var(--bw) solid var(--ink);border-radius:30px;padding:9px;box-shadow:var(--sh)}
+.shot img{border-radius:22px}
+.shot figcaption{margin-top:16px;font-weight:700;text-align:center;font-size:16px}
+@media(min-width:1000px){.shots{overflow:visible;justify-content:center;margin:0;padding:6px 0 10px}.shot{width:calc((100% - 66px)/4)}}
+
+/* share */
+.share{display:grid;gap:34px;align-items:center}
+@media(min-width:860px){.share{grid-template-columns:1fr 1fr;gap:56px}}
+.cards2{display:grid;gap:18px;grid-template-columns:1fr 1fr;align-items:start}
+.cards2 img{display:block;width:100%;height:auto;border:var(--bw) solid var(--ink);border-radius:16px;box-shadow:var(--sh);background:var(--y)}
+.cards2 img:last-child{margin-top:34px}
+ul.tick{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px}
+ul.tick li{display:flex;gap:12px;align-items:flex-start}
+ul.tick li::before{content:"";flex:none;width:24px;height:24px;margin-top:2px;border:2.5px solid var(--ink);border-radius:8px;background:var(--y) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23111' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat}
+
+/* steps */
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:16px;max-width:760px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:48px 1fr;gap:16px;align-items:start;background:#fff;border:var(--bw) solid var(--ink);border-radius:18px;padding:18px 18px;box-shadow:4px 4px 0 var(--ink)}
+ol.steps li::before{content:counter(s);width:46px;height:46px;display:grid;place-items:center;border:var(--bw) solid var(--ink);border-radius:50%;background:var(--y);font-weight:800;font-size:22px}
+ol.steps h3{margin-bottom:3px}
+ol.steps p{margin:0;font-size:16.5px}
+.note{margin-top:22px;max-width:760px;background:var(--y-pale);border:var(--bw) dashed var(--ink);border-radius:16px;padding:16px 18px;font-size:16px}
+.note b{font-weight:800}
+
+/* faq */
+.faq{display:grid;gap:12px;max-width:820px}
+details{background:#fff;border:var(--bw) solid var(--ink);border-radius:16px;box-shadow:3px 3px 0 var(--ink)}
+summary{list-style:none;cursor:pointer;padding:16px 56px 16px 18px;font-weight:700;font-size:18px;position:relative;min-height:56px;display:flex;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:28px;font-weight:800;line-height:1}
+details[open] summary::after{content:"\2212"}
+details .a{padding:0 18px 18px}
+details .a p{font-size:16.5px}
+
+/* closing */
+.cta{background:var(--y);border-top:var(--bw) solid var(--ink);text-align:center;padding:64px 0}
+.cta .btns{justify-content:center}
+.cta p{margin:0 auto 24px;font-size:19px}
+footer{padding:26px 0 calc(26px + env(safe-area-inset-bottom,0));font-size:14.5px;color:#4a4a4a;border-top:var(--bw) solid var(--ink)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 22px;justify-content:space-between}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Turnaround, back to the top">
+      <img src="../icons/favicon.svg" width="32" height="32" alt="">
+      Turnaround
+    </a>
+    <nav aria-label="Page">
+      <a class="l" href="#what">The game</a>
+      <a class="l" href="#install">Install</a>
+      <a class="l" href="#faq">FAQ</a>
+      <a class="btn" href="../turnaround.apk" data-apk download>Get the app</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+<div class="hero" id="top">
+  <div class="wrap">
+    <div class="copy">
+      <span class="kicker">Free · Daily · Business</span>
+      <h1>The daily business puzzle.</h1>
+      <p class="lead">Every day a made-up company is in trouble. Spot what's wrong, make the moves, set the price, and see if it survives. Five minutes, a new case each day.</p>
+      <div class="btns">
+        <a class="btn blue big" href="../turnaround.apk" data-apk download>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M6.5 10.5L12 16l5.5-5.5M4 20h16"/></svg>
+          Download for Android
+        </a>
+        <a class="btn big" href="../">Play in your browser</a>
+      </div>
+      <p class="fine"><b>Free.</b> No account, no sign-up. <span id="ver">Android 8 or newer.</span></p>
+    </div>
+    <div class="phone"><div class="frame"><img src="img/today.png" width="560" height="1212" alt="Turnaround's home screen: today's case, the week, and four quick extras"></div></div>
+  </div>
+</div>
+
+<section id="what">
+  <div class="wrap">
+    <div class="intro">
+      <h2>One company. One day. Can you turn it around?</h2>
+      <p>Turnaround teaches how businesses really work, through short, friendly puzzles. Cash, profit, people, pricing, the economy. Every company and person in it is made up. Every lesson is real.</p>
+    </div>
+    <div class="grid c3">
+      <div class="card y"><div class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10l8-6 8 6v10zM9 20v-6h6v6"/></svg></div><h3>The Daily Case</h3><p>A new company in trouble every day. Diagnose the problem, choose your moves, set a price, then see the result and your score out of 100.</p></div>
+      <div class="card"><div class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h10l4 4v12H5zM14 4v5h5"/></svg></div><h3>Jargon</h3><p>Guess the business term from its definition, like a word game for people who want to sound clever in meetings.</p></div>
+      <div class="card"><div class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><h3>Quick extras</h3><p>Shockwave, Breakpoint and Cash Gap: the economy, break-even and the numbers, each a minute or two.</p></div>
+      <div class="card"><span class="tag">Monthly exclusive</span><h3>A mini game for each month</h3><p>One special game is open for a month at a time, then it's gone. Pecking Order, The Mix and more.</p></div>
+      <div class="card"><div class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4 0 7-2.8 7-7 0-3-2-5-3-7-1 2-2 3-3 3 0-4-1-7-4-9 0 4-4 6-4 12 0 4 3 8 7 8z"/></svg></div><h3>Streaks and your Fund</h3><p>Play on consecutive days to keep your streak. Every case earns money for your Fund, and it all stays on your phone.</p></div>
+      <div class="card"><div class="ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5M5 13v7h14v-7"/></svg></div><h3>Picture scorecards</h3><p>Share your day as a picture card with your score, your squares and your streak. Compare with friends.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="soft" id="screens">
+  <div class="wrap">
+    <div class="intro"><h2>A look inside</h2><p>Thick lines, sticky-note yellow and one clear thing to do at a time. Made for one hand on a phone.</p></div>
+    <div class="shots" role="list">
+      <figure class="shot" role="listitem"><div class="frame"><img loading="lazy" src="img/today.png" width="560" height="1212" alt="The home screen with the week, today's case and the extras"></div><figcaption>Today: your case and extras</figcaption></figure>
+      <figure class="shot" role="listitem"><div class="frame"><img loading="lazy" src="img/case.png" width="560" height="1212" alt="A case: Stonecrop Brewery, a craft brewery that has grown fast"></div><figcaption>The Daily Case</figcaption></figure>
+      <figure class="shot" role="listitem"><div class="frame"><img loading="lazy" src="img/jargon.png" width="560" height="1212" alt="Jargon: a finance definition and an empty row of letters"></div><figcaption>Jargon: name the term</figcaption></figure>
+      <figure class="shot" role="listitem"><div class="frame"><img loading="lazy" src="img/scorecard.png" width="720" height="650" alt="A shareable picture scorecard with a 6 day streak"></div><figcaption>Your scorecard</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="share">
+  <div class="wrap share">
+    <div>
+      <h2>Share a picture, not a spreadsheet.</h2>
+      <p>When you finish, tap Share and Turnaround draws a clean scorecard: your score, your squares, your streak. Send it to a group chat and let everyone see who rescued the company.</p>
+      <ul class="tick">
+        <li>One tap opens your phone's share sheet</li>
+        <li>The picture comes with the text version too</li>
+        <li>No spoilers: it never shows the answers</li>
+      </ul>
+    </div>
+    <div class="cards2"><img loading="lazy" src="img/scorecard.png" width="720" height="650" alt="A day scorecard picture"><img loading="lazy" src="img/scorecard2.png" width="720" height="838" alt="A case scorecard picture with Cash, Profit, People and Judgement bars"></div>
+  </div>
+</section>
+
+<section class="soft" id="install">
+  <div class="wrap">
+    <div class="intro"><h2>Install on Android in a minute</h2><p>Turnaround isn't on the Play Store, so you install it straight from this page. It's a normal app file. Takes about a minute.</p></div>
+    <ol class="steps">
+      <li><div><h3>Download the app</h3><p>Tap <b>Download for Android</b> below. Your phone may say this kind of file can harm your device. Tap <b>Download anyway</b> (or OK).</p></div></li>
+      <li><div><h3>Open the file</h3><p>Tap the notification when it finishes, or open <b>Files</b> or <b>Downloads</b> and tap <b>turnaround.apk</b>.</p></div></li>
+      <li><div><h3>Allow installs from this source</h3><p>If Android asks, tap <b>Settings</b> and switch on <b>Allow from this source</b> for your browser or Files app (called "unknown sources" on older phones). Then go back.</p></div></li>
+      <li><div><h3>Tap Install</h3><p>If Google Play Protect says it hasn't seen the app before, tap <b>More details</b>, then <b>Install anyway</b>. The app is open for anyone to check.</p></div></li>
+      <li><div><h3>Play</h3><p>Open Turnaround and play today's case. When a new version comes out, the app updates itself, or tells you to download the new file.</p></div></li>
+    </ol>
+    <div class="btns" style="margin-top:26px">
+      <a class="btn blue big" href="../turnaround.apk" data-apk download>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M6.5 10.5L12 16l5.5-5.5M4 20h16"/></svg>
+        Download for Android
+      </a>
+    </div>
+    <div class="note"><b>On an iPhone or a computer?</b> Use <a href="../"><b>Play in your browser</b></a>. On iPhone, open it in Safari, tap Share, then <b>Add to Home Screen</b> and it works like an app, even offline.</div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="intro"><h2>Questions</h2></div>
+    <div class="faq">
+      <details><summary>Is it free?</summary><div class="a"><p>Yes. Free to play, with no account and no sign-up.</p></div></details>
+      <details><summary>Is the app safe to install?</summary><div class="a"><p>Yes. It's a signed app made from open code that anyone can read on <a href="https://github.com/Umbrit/turnaround">GitHub</a>. Android shows warnings for any app that doesn't come from the Play Store, so Play Protect may ask you to confirm.</p></div></details>
+      <details><summary>Which phones does it work on?</summary><div class="a"><p>Android 8 or newer, with a reasonably recent Android System WebView, which updates itself through the Play Store. If the app says it needs an update, update System WebView and open it again.</p></div></details>
+      <details><summary>How do updates work?</summary><div class="a"><p>New games and fixes arrive by themselves while you play. Now and then there's a new app file: the app tells you, and you download it from this page. Your streak and Fund are kept when you install over the old app.</p></div></details>
+      <details><summary>Where is my progress saved?</summary><div class="a"><p>On your phone only. There is no account. Uninstalling the app, or clearing its data, removes it.</p></div></details>
+      <details><summary>Do I need the internet?</summary><div class="a"><p>No. Once installed, the games work offline. The internet is only used to check for updates.</p></div></details>
+      <details><summary>Are the companies real?</summary><div class="a"><p>No. Every company and person is made up. The business ideas they teach are real.</p></div></details>
+      <details><summary>Can I play without installing anything?</summary><div class="a"><p>Yes. <a href="../">Open it in your browser</a>, on a phone or a computer.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<div class="cta">
+  <div class="wrap">
+    <h2>Today's company is waiting.</h2>
+    <p>One case a day. See if you can turn it around.</p>
+    <div class="btns">
+      <a class="btn blue big" href="../turnaround.apk" data-apk download>Download for Android</a>
+      <a class="btn big" href="../">Play in your browser</a>
+    </div>
+  </div>
+</div>
+</main>
+<footer><div class="wrap"><span>Turnaround. Every company and person is made up.</span><span><a href="https://github.com/Umbrit/turnaround">Source on GitHub</a> · <span id="ver2"></span></span></div></footer>
+<script>
+/* fills in the version and download size from the site's version.json; the page reads fine without it */
+fetch('../version.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(v=>{
+  if(!v)return;
+  const mb=v.apkSize?' · '+(v.apkSize/1048576).toFixed(0)+' MB':'';
+  const a=document.getElementById('ver');if(a&&v.apk)a.textContent='Android 8 or newer · version '+v.version+mb;
+  const b=document.getElementById('ver2');if(b)b.textContent='Version '+v.version;
+}).catch(()=>{});
+</script>
+</body>
+</html>
