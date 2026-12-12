@@ -689,7 +689,7 @@ function vResult() {
     </div>
   </section>
   <div class="r-bar">
-    <div class="r-acts"><button type="button" class="btn alt" data-act="copy" id="copybtn">${ic('copy')}Copy result</button><button type="button" class="btn" data-act="next" data-from="case">${Shell.nextLabel(nx)} ${ic('right')}</button></div>
+    <div class="r-acts"><button type="button" class="btn alt" data-act="copy" id="copybtn">${ic('share')}Share result</button><button type="button" class="btn" data-act="next" data-from="case">${Shell.nextLabel(nx)} ${ic('right')}</button></div>
     ${Shell.switchRow('review')}
   </div>
   ${canReplay() ? `<p class="small r-test"><button type="button" class="linkbtn" data-act="askreplay" aria-haspopup="dialog">${ic('replay', 16)}Replay this case</button><span>${prac ? 'Practice games can be replayed.' : 'A replay replaces this result.'}</span></p>` : ''}

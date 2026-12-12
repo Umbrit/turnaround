@@ -101,6 +101,14 @@
     if (!navigator.clipboard || navigator.clipboard.writeText !== write) Object.defineProperty(navigator, 'clipboard', { value: { writeText: write }, configurable: true });
   } catch (e) { /* the game's own fallback shows the text to copy by hand */ }
 
+  /* sharing the picture scorecard: the native share sheet, through ShareImagePlugin (an APK made since it arrived;
+     older ones fall back to the browser's own sharing, or saving the picture) */
+  if (native && capx.Capacitor.isPluginAvailable('ShareImage')) {
+    const SI = plugin('ShareImage');
+    const b64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
+    Shell.setShare(async o => { await SI.share({ data: await b64(o.blob), name: o.name, text: o.text, title: o.title }); });
+  }
+
   /* Updates. At launch (and on coming back after a few hours) the website's version.json says what is newest:
        - a newer page: downloaded by the native side, checked, and used from the next start (or when you come back to
          the app, or at once from Settings). No install, nothing to do.

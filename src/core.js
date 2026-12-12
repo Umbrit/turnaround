@@ -289,16 +289,155 @@ const Shell = (() => {
     if (c && !c.prac) out.push(`Fund ${c.fund ? U.sgn(c.fund) : 'unchanged'} · Streak ${streak()}`);
     return U.plain(out.join('\n'));
   }
-  async function copyText(text, btn, label) {
+  /* ---------- the picture scorecard ----------
+     Every share button hands its plain result text to copyText, which draws it as a PNG card and opens the share sheet. */
+  const SQ = { '🟨': '#ffd84d', '🟧': '#ff9d2e', '⬜': '#ffffff', '⬛': '#111111', '🟥': '#cf2a17', '🟩': '#2fa84f', '🟦': '#2448ff', '🟪': '#8a4dff', '🟫': '#8a5a2b' };
+  const SQRE = /([🟥🟧🟨🟩🟦🟪🟫⬛⬜]+)/u;
+  function cardParse(text, dateStr) {
+    const lines = String(text).split('\n').map(l => l.trim()).filter(Boolean);
+    const m = /^Turnaround:?\s*(.*?)\s*(?:No\.\s*(\d+))?\s*(\(practice\))?\s*(?:·\s*(.*))?$/.exec(lines.shift() || '') || [];
+    let streak = 0;
+    const body = [];
+    for (const l of lines) {
+      const parts = l.split(' · ').filter(x => {
+        const k = /^Streak (\d+)$/.exec(x);
+        if (k) { streak = +k[1]; return false; }
+        return true;
+      });
+      if (parts.length) body.push(parts.join(' · '));
+    }
+    return { game: (m[1] || '').replace(/^The /, 'The ') || 'Your day', no: m[2] || '', practice: !!m[3], date: m[4] || dateStr || '', body, streak };
+  }
+  async function cardBlob(text) {
+    const d = cardParse(text, U.shortDate(U.dateOf(S.sel)));
+    try { await Promise.all([document.fonts.load('800 40px Rubik'), document.fonts.load('500 30px Rubik')]); } catch (e) { /* system font */ }
+    const W = 1080, PAD = 64, IN = 56, F = 'Rubik, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+    const meas = document.createElement('canvas').getContext('2d');
+    const wrap = (t, font, max) => {
+      meas.font = font;
+      const out = []; let cur = '';
+      for (const w of t.split(' ')) { const tr = cur ? cur + ' ' + w : w; if (meas.measureText(tr).width > max && cur) { out.push(cur); cur = w; } else cur = tr; }
+      if (cur) out.push(cur);
+      return out;
+    };
+    const maxW = W - 2 * PAD - 2 * IN;
+    /* lay everything out first so the card is as tall as it needs to be */
+    const items = [];
+    let y = PAD + IN;
+    const head = wrap(d.game, `800 84px ${F}`, maxW);
+    y += 54 + 28;                               /* brand row */
+    const gameY = y + 70; y += head.length * 92 + 8;
+    const sub = [d.no ? `No. ${d.no}` : '', d.date].filter(Boolean).join(' · ');
+    const subY = y + 30; y += 56;
+    y += 18; const ruleY = y; y += 34;
+    d.body.forEach((line, k) => {
+      const segs = line.split(SQRE).filter(Boolean).map(t => (SQRE.test(t) ? { sq: [...t] } : { t }));
+      const hero = k === 0 && !segs.some(x => x.sq);
+      const size = hero ? 50 : 40, wt = hero ? 800 : 600, font = `${wt} ${size}px ${F}`;
+      if (segs.length === 1 && segs[0].t) {
+        const ls = wrap(segs[0].t, font, maxW);
+        ls.forEach(t => { items.push({ k: 't', t, font, y: y + size, hero }); y += size * 1.3; });
+        y += hero ? 22 : 14;
+      } else {
+        const sqs = 52, gap = 10; let x = 0; const row = [];
+        segs.forEach(sg => {
+          if (sg.sq) { row.push({ sq: sg.sq, x }); x += sg.sq.length * (sqs + gap) + 10; }
+          else { meas.font = font; row.push({ t: sg.t.trim(), x }); x += meas.measureText(sg.t.trim()).width + 24; }
+        });
+        items.push({ k: 'r', row, font, size, sqs, gap, y: y + sqs / 2 });
+        y += sqs + 22;
+      }
+    });
+    const chipY = d.streak ? y + 8 : 0;
+    if (d.streak) y += 92;
+    y += 22; const footY = y + 28; y += 52;
+    const H = Math.round(y + IN + PAD);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.textBaseline = 'alphabetic';
+    /* the yellow desk, the white index card with its thick ink edge and hard shadow */
+    g.fillStyle = '#ffd84d'; g.fillRect(0, 0, W, H);
+    const rr = (x, y2, w, h, r) => { g.beginPath(); g.roundRect(x, y2, w, h, r); };
+    const cx = PAD, cy = PAD, cw = W - 2 * PAD, ch = H - 2 * PAD;
+    g.fillStyle = '#111'; rr(cx + 14, cy + 14, cw, ch, 28); g.fill();
+    g.fillStyle = '#fffbe6'; rr(cx, cy, cw, ch, 28); g.fill();
+    g.lineWidth = 6; g.strokeStyle = '#111'; rr(cx, cy, cw, ch, 28); g.stroke();
+    const L = cx + IN;
+    /* brand */
+    g.save(); g.translate(L, cy + IN - 2); g.scale(2.2, 2.2);
+    g.lineWidth = 3.2; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#2448ff';
+    g.stroke(new Path2D('M3 5c0 9 4 14 9 14s8-5 8-12')); g.stroke(new Path2D('M15.5 9.5 20 4.5l2.5 6')); g.restore();
+    g.fillStyle = '#111'; g.font = `800 44px ${F}`; g.fillText('Turnaround', L + 72, cy + IN + 36);
+    if (d.practice) {
+      g.font = `700 28px ${F}`; const tw = g.measureText('Practice').width;
+      g.fillStyle = '#111'; rr(cx + cw - IN - tw - 36, cy + IN - 2, tw + 36, 50, 25); g.fill();
+      g.fillStyle = '#ffd84d'; g.fillText('Practice', cx + cw - IN - tw - 18, cy + IN + 33);
+    }
+    g.fillStyle = '#111'; g.font = `800 84px ${F}`;
+    head.forEach((t, k) => g.fillText(t, L, gameY + k * 92));
+    g.fillStyle = '#56595f'; g.font = `500 32px ${F}`; g.fillText(sub, L, subY + 6);
+    g.fillStyle = '#111'; g.fillRect(L, ruleY, cw - 2 * IN, 5);
+    for (const it of items) {
+      if (it.k === 't') { g.font = it.font; g.fillStyle = it.hero ? '#2448ff' : '#111'; g.fillText(it.t, L, it.y); }
+      else {
+        for (const r of it.row) {
+          if (r.sq) r.sq.forEach((e, n) => {
+            const sx = L + r.x + n * (it.sqs + it.gap), sy = it.y - it.sqs / 2;
+            if (SQ[e]) { g.fillStyle = SQ[e]; rr(sx, sy, it.sqs, it.sqs, 11); g.fill(); g.lineWidth = 4; g.strokeStyle = '#111'; rr(sx, sy, it.sqs, it.sqs, 11); g.stroke(); }
+            else { g.font = `${it.sqs - 8}px ${F}`; g.fillStyle = '#111'; g.fillText(e, sx, sy + it.sqs - 10); }
+          });
+          else { g.font = it.font; g.fillStyle = '#111'; g.fillText(r.t, L + r.x, it.y + it.size * 0.35); }
+        }
+      }
+    }
+    if (d.streak) {
+      g.font = `800 40px ${F}`; const t = `${d.streak} day streak`, tw = g.measureText(t).width;
+      g.fillStyle = '#ff9d2e'; rr(L, chipY, tw + 100, 76, 38); g.fill(); g.lineWidth = 5; g.strokeStyle = '#111'; rr(L, chipY, tw + 100, 76, 38); g.stroke();
+      g.save(); g.translate(L + 22, chipY + 14); g.scale(2, 2); g.lineWidth = 2.2; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#111'; g.fillStyle = '#fff4c4';
+      for (const pth of ['M12 21c-3.9 0-6.5-2.6-6.5-6.2 0-3.4 2.4-5.4 3.6-8.3.3 1.9 1.2 3 2.3 3.6C11.6 7 13 4.6 15.4 3c-.4 2.9.8 4.6 2 6.3 1 1.5 1.6 3 1.6 5.2 0 3.8-3 6.5-7 6.5Z']) { const q = new Path2D(pth); g.fill(q); g.stroke(q); }
+      g.restore();
+      g.fillStyle = '#111'; g.fillText(t, L + 76, chipY + 52);
+    }
+    const site = String((window.TURNAROUND_BUILD || {}).site || '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+    g.fillStyle = '#56595f'; g.font = `500 28px ${F}`; g.fillText(site ? `Play today's case: ${site}` : 'A daily business puzzle game', L, footY);
+    return { blob: await new Promise(r => c.toBlob(r, 'image/png')), canvas: c, data: d };
+  }
+  const fileName = d => `turnaround-${(d.game || 'result').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}${d.no ? '-' + d.no : ''}.png`;
+  let nativeShare = null;
+  async function copyOnly(text, btn, label) {
     try {
       await navigator.clipboard.writeText(text);
-      toast('Copied. Paste it anywhere.');
+      toast('Copied the text. Paste it anywhere.');
       if (btn) { const was = btn.innerHTML; btn.innerHTML = ic('check') + 'Copied'; setTimeout(() => { if (document.body.contains(btn)) btn.innerHTML = was; }, 2000); }
     } catch (e) {
       sheet(`<h2 id="sheet-t">${esc(label || 'Your result')}</h2><pre class="share" id="sharepre">${esc(text)}</pre><p class="small">Copying was blocked here, so the text is selected. Copy it from there.</p>`, { from: btn, name: 'share' });
       const pre = $('sharepre'), rg = document.createRange(), sel = getSelection();
       rg.selectNodeContents(pre); sel.removeAllRanges(); sel.addRange(rg);
     }
+  }
+  /* draws the card, then: the phone's own share sheet with the picture (the app's native bridge, else the browser's
+     Web Share with files); where files can't be shared, the picture is saved and the text copied */
+  async function copyText(text, btn, label) {
+    let made = null;
+    try { made = await cardBlob(text); } catch (e) { made = null; }
+    if (!made || !made.blob) return copyOnly(text, btn, label);
+    const name = fileName(made.data), title = label || 'Your result';
+    try {
+      if (nativeShare) { await nativeShare({ blob: made.blob, name, text, title }); return; }
+      const file = new File([made.blob], name, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+        await navigator.share({ files: [file], text, title });
+        return;
+      }
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;   /* they closed the share sheet */
+      /* anything else: fall through to saving it */
+    }
+    const url = URL.createObjectURL(made.blob), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    await copyOnly(text, btn, label);
+    toast('Picture saved and text copied.');
   }
 
   /* ---------- moving between screens ---------- */
@@ -404,11 +543,12 @@ const Shell = (() => {
     if (!Store.seen('welcome') && S.view === 'today') Hub.welcome();
   }
   return {
-    boot, render, open, home, next, nextLabel, head, sheet, closeSheet, toast, clearToast, say, copyText, dayText, switchRow, syncSwitches, popFund, syncFund,
+    boot, render, open, home, next, nextLabel, head, sheet, closeSheet, toast, clearToast, say, copyText, cardBlob, dayText, switchRow, syncSwitches, popFund, syncFund,
     fund, titleOf, nextTitle, streak, bestStreak, counted, today, live, locked, select, test,
     get sel() { return S.sel; }, get real() { return S.real; }, get view() { return S.view; }, get sheetOpen() { return !!S.sheet; },
     G, ORDER, MORE, FUND_START, playable,
     /* for web/platform.js: settings(f) adds f() to the settings sheet, act(name, f) handles data-act="name", where(text) words the save note */
+    setShare: f => { nativeShare = f; },
     extend: { settings: f => { EXT.settings.push(f); }, act: (a, f) => { EXT.acts[a] = f; }, where: t => { EXT.where = t; } },
     /* where saved games live, worded for a sentence: "in this browser" on the website, "in this app" on Android */
     saved: () => EXT.where
