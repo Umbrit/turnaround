@@ -107,6 +107,8 @@
     const SI = plugin('ShareImage');
     const b64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(blob); });
     Shell.setShare(async o => { await SI.share({ data: await b64(o.blob), name: o.name, text: o.text, title: o.title }); });
+  } else if (native && site) {
+    Shell.setShare(null, `To share the picture straight from the app, <a href="${esc(site)}get/" target="_blank" rel="noopener">get the latest app</a> and install it over this one. You keep your games.`);
   }
 
   /* Updates. At launch (and on coming back after a few hours) the website's version.json says what is newest:
