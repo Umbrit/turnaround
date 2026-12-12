@@ -229,7 +229,7 @@ function startFakeSite(apkPath, updateApk) {
       const build = mode === 'bad' ? 1000 : 999;
       const v = { version: '9.9.' + build, build, date: '1 Jan 2027', commit: '', apk: null, nativeApi: 1,
         live: { build, files: Object.entries(set).map(([path, b]) => ({ path, size: b.length, sha256: sha(b) })) } };
-      if (fake.mode === 'apk') Object.assign(v, { apk: 'turnaround.apk', nativeApi: 2, apkSize: upd.length, apkSha256: sha(upd) });
+      if (fake.mode === 'apk') Object.assign(v, { apk: 'turnaround.apk', nativeApi: 3, apkSize: upd.length, apkSha256: sha(upd) });
       return send(200, JSON.stringify(v), 'application/json');
     }
     if (url === '/turnaround.apk') return send(200, upd, 'application/vnd.android.package-archive');
@@ -283,7 +283,7 @@ async function selfUpdate() {
   const isTest = await js('window.TURNAROUND_BUILD.site');
   ok(isTest === `http://10.0.2.2:${PORT}/`, 'this test build asks the pretend website', isTest);
   const have = await info();
-  ok(have.nativeApi === 1 && have.versionCode >= 1, 'the native side answers', have);
+  ok(have.nativeApi === 2 && have.versionCode >= 1, 'the native side answers', have);
   ok((await pageBuild()) === 0, 'it starts on the page inside the APK');
 
   /* 1. a newer page is downloaded, then used from the next start */

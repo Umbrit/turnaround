@@ -97,9 +97,6 @@ async function website(browser) {
   /* the rest of the site */
   const nf = await p.request.get(url + 'no-such-page');
   ok(nf.status() === 404 && (await nf.text()).includes('gone under') && (await nf.text()).includes('href="/turnaround/"'), 'missing pages get the 404 page, which links home');
-  const gp = await p.request.get(url + 'get/');
-  const gt = await gp.text();
-  ok(gp.status() === 200 && gt.includes('Download for Android') && gt.includes('href="../turnaround.apk"') && gt.includes('Play in your browser'), 'the download page (get/) is served with the APK link');
   const v = await (await p.request.get(url + 'version.json')).json();
   ok(v.version === INFO.version && Number.isInteger(v.build), 'version.json', v);
   /* live updates: version.json lists the app's page and fonts, and every listed file is there with the hash it claims */
@@ -114,7 +111,37 @@ async function website(browser) {
   ok(w.away.length === 0, 'nothing is fetched from any other site', w.away.slice(0, 5));
   ok(w.errors.length === 0, 'no errors in the console', w.errors);
   await ctx.close();
+  await landing(browser, origin);
   srv.close();
+}
+
+/* the download page people are sent to: site/get/ */
+async function landing(browser, origin) {
+  console.log('download page');
+  const url = origin + '/turnaround/get/';
+  for (const [wd, ht] of [[360, 740], [1280, 800]]) {
+    const ctx = await browser.newContext({ viewport: { width: wd, height: ht } });
+    const p = await ctx.newPage();
+    const w = watch(p, origin);
+    const res = await p.goto(url);
+    ok(res.status() === 200, `${wd}px: /get/ loads`);
+    await p.evaluate(() => document.fonts.ready);
+    await p.evaluate(async () => { for (const i of document.images) i.loading = 'eager'; await Promise.all([...document.images].map(i => i.decode().catch(() => {}))); });
+    const d = await p.evaluate(() => ({
+      apk: [...document.querySelectorAll('a[data-apk]')].map(a => a.href), play: [...document.querySelectorAll('a')].filter(a => /Play in your browser/.test(a.textContent)).map(a => a.href),
+      broken: [...document.images].filter(i => !i.naturalWidth).map(i => i.src), over: document.documentElement.scrollWidth - innerWidth,
+      robots: document.querySelector('meta[name=robots]')?.content, h1: document.querySelector('h1')?.textContent, font: getComputedStyle(document.querySelector('h1')).fontFamily,
+      steps: document.querySelectorAll('ol.steps li').length, faq: document.querySelectorAll('details').length, unknown: /unknown sources/i.test(document.body.textContent) }));
+    ok(d.apk.length >= 3 && d.apk.every(h => h === origin + '/turnaround/turnaround.apk'), `${wd}px: every download button points at the APK`, d.apk);
+    ok(d.play.length >= 2 && d.play.every(h => h === origin + '/turnaround/'), `${wd}px: Play in your browser opens the game`, d.play);
+    ok(!d.broken.length, `${wd}px: every picture loads`, d.broken);
+    ok(d.over <= 0, `${wd}px: nothing overflows sideways`, d.over);
+    ok(d.font.startsWith('Rubik') && /business/i.test(d.h1) && d.steps >= 4 && d.faq >= 5 && d.unknown, `${wd}px: headline, install steps, unknown-sources note and FAQ are there`, d);
+    ok((d.robots || '').includes('noindex') === !require(path.join(ROOT, 'package.json')).turnaround.searchEngines, `${wd}px: noindex matches package.json`);
+    ok(w.away.length === 0 && w.errors.length === 0, `${wd}px: no errors, nothing fetched from other sites`, [...w.away, ...w.errors].slice(0, 5));
+    if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/landing-${wd}.png`, fullPage: true });
+    await ctx.close();
+  }
 }
 
 async function app(browser) {

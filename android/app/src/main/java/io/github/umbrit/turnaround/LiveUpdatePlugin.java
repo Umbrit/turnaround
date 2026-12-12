@@ -39,7 +39,7 @@ import org.json.JSONObject;
 public class LiveUpdatePlugin extends Plugin {
 
     /** What this APK's native side can do. package.json turnaround.nativeApi (the page's need) must not be higher. */
-    static final int NATIVE_API = 1;
+    static final int NATIVE_API = 2;
 
     private static final String PREFS = "turnaround.live";
     private static final Pattern SAFE_PATH = Pattern.compile("^[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*$");

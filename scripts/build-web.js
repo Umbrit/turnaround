@@ -181,9 +181,15 @@ const liveFiles = listFiles(WWW).map(f => {
 });
 copyDir(WWW, path.join(SITE, 'app'));
 write(path.join(SITE, 'version.json'), JSON.stringify({ version, build, date, commit: INFO.commit, apk: INFO.apk ? 'turnaround.apk' : null, nativeApi, live: { build, files: liveFiles } }, null, 2) + '\n');
-/* the page to send people to: the game's branding, the APK and how to install it (site/get/) */
-write(path.join(SITE, 'get', 'index.html'), fs.readFileSync(P('web/get.html'), 'utf8')
-  .replace('__SITE__', () => esc(site)).replace('__ROBOTS__', () => (cfg.searchEngines ? '' : '<meta name="robots" content="noindex">')));
+/* the download page (site/get/): what to send people to. Its own page, so the game at the site root and its service worker are untouched */
+const landing = fs.readFileSync(P('web/landing.html'), 'utf8')
+  .replace('__FONTS__', () => fontCSS.replace(/url\(fonts\//g, 'url(../fonts/'))
+  .replace('__ROBOTS__', () => cfg.searchEngines ? '' : '<meta name="robots" content="noindex">\n')
+  .replace(/__LANDING__/g, () => esc(site + 'get/'))
+  .replace(/__SITE__/g, () => esc(site));
+must(!/__[A-Z]+__/.test(landing), 'web/landing.html still has a placeholder');
+write(path.join(SITE, 'get/index.html'), landing);
+copyDir(P('web/landing'), path.join(SITE, 'get/img'), f => /\.png$/.test(f));
 write(path.join(SITE, '404.html'), fs.readFileSync(P('web/404.html'), 'utf8').replace('__SCOPE__', () => esc(scope)));
 write(path.join(SITE, 'robots.txt'), cfg.searchEngines ? `User-agent: *\nAllow: /\n` : `User-agent: *\nDisallow: /\n`);
 write(path.join(SITE, '.nojekyll'), '');
