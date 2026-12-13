@@ -549,6 +549,14 @@ const Shell = (() => {
     if (v && v !== 'today' && G[v] && playable(v, S.sel)) { S.view = v; S.pushed = false; }
     render(false);
     if (!Store.seen('welcome') && S.view === 'today') Hub.welcome();
+    else if (S.view === 'today') nudge();
+  }
+  /* a gentle reminder, once a day: a streak is running and today's case isn't played yet */
+  function nudge() {
+    const t = today(), n = streak();
+    if (n < 1 || S.sel !== t || counted(t) || Store.D.seen.nudge === t) return;
+    Store.D.seen.nudge = t; Store.save();
+    toast(`Your ${n}-day streak is alive. Play today’s case to keep it going.`, 5200);
   }
   return {
     boot, render, open, home, next, nextLabel, head, sheet, closeSheet, toast, clearToast, say, copyText, cardBlob, dayText, switchRow, syncSwitches, popFund, syncFund,
