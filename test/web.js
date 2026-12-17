@@ -249,10 +249,12 @@ async function appLive(browser, scenario) {
     { name: 'App', methods: ['exitApp', 'getInfo', 'getLaunchUrl', 'getState', 'minimizeApp', 'removeAllListeners', 'toggleBackButtonHandler'].map(m).concat([{ name: 'addListener', rtype: 'callback' }, m('removeListener')]) },
     { name: 'SplashScreen', methods: [m('show'), m('hide')] },
     { name: 'Clipboard', methods: [m('write'), m('read')] },
+    { name: 'Reminder', methods: ['status', 'ask', 'schedule', 'cancel', 'test'].map(m) },
     { name: 'LiveUpdate', methods: ['getInfo', 'ok', 'stage', 'apply'].map(m).concat([{ name: 'addListener', rtype: 'callback' }, m('removeListener')]) }
   ];
   const responses = {
     'LiveUpdate.getInfo': { nativeApi: 1, versionCode: 1, versionName: '1.0.1' },
+    'Reminder.ask': { allowed: true }, 'Reminder.schedule': { allowed: true },
     'LiveUpdate.stage': needsApp ? { status: 'needsApk' } : { status: 'staged', version: '1.0.999', build: 999 }
   };
   await p.addInitScript(([bridgeJS, hdr, s, resp]) => {
@@ -285,6 +287,20 @@ async function appLive(browser, scenario) {
   await p.click('[data-act=settings]');
   await p.waitForTimeout(250);
   if (!needsApp) {
+    /* the daily reminder: off until switched on, then one notification a day at the chosen time */
+    ok(!names.includes('Reminder.schedule'), 'no reminder is set until the player asks', names);
+    await p.click('#remind-sw');
+    await p.waitForTimeout(300);
+    let rc = await p.evaluate(() => window.__native.calls.filter(c => c.plugin === 'Reminder').map(c => [c.method, c.options]));
+    ok(rc.some(c => c[0] === 'ask') && rc.some(c => c[0] === 'schedule' && c[1].hour === 19 && c[1].minute === 0 && c[1].at > Date.now() && c[1].body), 'switching it on asks permission and sets 19:00', rc);
+    await p.fill('#remind-time', '07:30');
+    await p.waitForTimeout(300);
+    rc = await p.evaluate(() => window.__native.calls.filter(c => c.method === 'schedule').map(c => c.options));
+    const last = rc[rc.length - 1];
+    ok(last.hour === 7 && last.minute === 30 && last.at > Date.now(), 'changing the time sets the new time', last);
+    await p.click('#remind-sw');
+    await p.waitForTimeout(300);
+    ok((await calls()).includes('Reminder.cancel'), 'switching it off cancels it');
     ok(names.includes('LiveUpdate.stage'), 'a newer page is downloaded by the native side', names);
     const st = await p.evaluate(() => window.__native.calls.find(c => c.method === 'stage').options);
     ok(st.site === SITE, 'asking the website only', st);

@@ -111,3 +111,7 @@ npx cap open android         # or open it in Android Studio
 
 Publishing on Google Play needs a developer account (a one-off $25). Build an app bundle with
 `./gradlew bundleRelease` (same signing setup) and enrol in Play App Signing; this key then becomes the upload key.
+
+## Daily reminder
+
+`ReminderPlugin.java` keeps one notification a day (Settings > Reminder, off until the player turns it on). The page (`web/platform.js`) tells it the next time and the words: tomorrow when today's case is already played, with the streak in the text. Each firing sets the next one for the same time tomorrow; a restart or app update sets it again (`Boot`). It uses an inexact alarm, so no special permission; Android 13 and later ask once to allow notifications. Older APKs do not have the plugin, so the row simply does not show. `scripts/android-smoke.js` checks it on the emulator.

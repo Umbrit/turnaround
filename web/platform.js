@@ -13,6 +13,8 @@
   const App = plugin('App'), Splash = plugin('SplashScreen'), Clip = plugin('Clipboard');
   /* the update plugin only exists in an APK made since live updates arrived; older ones keep the plain download link */
   const Live = native && capx.Capacitor.isPluginAvailable('LiveUpdate') ? plugin('LiveUpdate') : null;
+  /* the daily reminder only exists in an APK made since it arrived; older ones just don't show the row */
+  const Rem = native && capx.Capacitor.isPluginAvailable('Reminder') ? plugin('Reminder') : null;
   const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const ua = navigator.userAgent;
   const android = /Android/i.test(ua);
@@ -34,6 +36,69 @@
   const row = (inner, attrs, tag = 'button') => `<${tag} class="switchrow app-row" ${attrs}>${inner}</${tag}>`;
   const txt = (title, desc, id) => `<span class="sw-txt"><b>${title}</b><span${id ? ` id="${id}"` : ''}>${desc}</span></span>`;
   const go = icon => `<span class="app-go" aria-hidden="true">${ic(icon, 20)}</span>`;
+  function remindHtml() {
+    if (!Rem) return '';
+    const r = P.remind || {}, hh = String(r.h == null ? 19 : r.h).padStart(2, '0'), mm = String(r.m || 0).padStart(2, '0');
+    return `<p class="sethead">Reminder</p><div class="setlist"><button type="button" class="switchrow" role="switch" id="remind-sw" aria-checked="${!!r.on}" data-act="remind-toggle"><span class="sw-txt"><b>Daily reminder</b><span id="remind-d">${esc(remindNote())}</span></span><span class="sw" aria-hidden="true"><i></i></span></button>`
+      + `<label class="switchrow app-row" for="remind-time"><span class="sw-txt"><b>Remind me at</b><span>One quiet notification a day, skipped on days you have already played.</span></span><input type="time" id="remind-time" value="${hh}:${mm}" ${r.on ? '' : 'disabled'} style="font:inherit;font-weight:800;border:2px solid currentColor;border-radius:8px;padding:6px 8px;background:transparent;color:inherit"></label></div>`;
+  }
+  function remindNote() {
+    const r = P.remind || {};
+    if (!r.on) return 'Off. A nudge so your streak does not slip.';
+    if (r.denied) return 'Notifications are blocked for Turnaround. Allow them in the phone’s settings.';
+    return 'On.';
+  }
+  /* the next time to remind, and the words: tomorrow if today's case is already played or the time has gone */
+  function nextRemind() {
+    const r = P.remind, now = new Date(), d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), r.h, r.m, 0, 0);
+    const t = Shell.today(), played = Shell.counted(t);
+    if (played || d <= now) d.setDate(d.getDate() + 1);
+    const n = Shell.streak(); /* runs to today if played, else to yesterday */
+    const day = Math.floor(d.getTime() / 864e5);
+    const calm = ['Today’s case is ready. Five minutes, one decision.', 'A new business case just for today is waiting for you.', 'Take five: today’s case and the quick extras are ready.'];
+    const body = (!played && n > 0 && d.toDateString() === now.toDateString())
+      ? `Your ${n}-day streak is alive. Play today’s case to keep it going.`
+      : (played && n > 1 ? `${n} days in a row. Keep your streak going with today’s case.` : calm[day % calm.length]);
+    return { at: d.getTime(), title: 'Turnaround', body, alt: calm[(day + 1) % calm.length] };
+  }
+  async function remindSync() {
+    const r = P.remind;
+    if (!Rem) return;
+    try {
+      if (!r || !r.on) { await Rem.cancel(); return; }
+      const m = nextRemind();
+      const res = await Rem.schedule({ at: m.at, hour: r.h, minute: r.m, title: m.title, body: m.body, alt: m.alt });
+      if (!!r.denied !== !res.allowed) { r.denied = !res.allowed; keep(); }
+    } catch (e) { /* the reminder is a nicety */ }
+  }
+  if (Rem) Shell.extend.act('remind-toggle', async () => {
+    const r = P.remind || (P.remind = { on: false, h: 19, m: 0 });
+    r.on = !r.on;
+    if (r.on) {
+      let ok = true;
+      try { ok = (await Rem.ask()).allowed; } catch (e) { ok = false; }
+      r.denied = !ok;
+    }
+    keep();
+    const sw = document.getElementById('remind-sw'), tm = document.getElementById('remind-time'), d = document.getElementById('remind-d');
+    if (sw) sw.setAttribute('aria-checked', !!r.on);
+    if (tm) tm.disabled = !r.on;
+    if (d) d.textContent = remindNote();
+    await remindSync();
+    if (r.on && !r.denied) Shell.toast(`Reminder set for ${String(r.h).padStart(2, '0')}:${String(r.m).padStart(2, '0')} each day.`);
+  });
+  if (Rem) document.addEventListener('change', e => {
+    if (!e.target || e.target.id !== 'remind-time') return;
+    const m = /^(\d\d):(\d\d)$/.exec(e.target.value);
+    if (!m || !P.remind) return;
+    P.remind.h = +m[1]; P.remind.m = +m[2]; keep();
+    remindSync();
+  });
+  /* keep the next reminder right: when the app opens, comes back, or is put away after playing */
+  if (Rem) {
+    remindSync();
+    addEventListener('visibilitychange', () => remindSync());
+  }
   function section() {
     const rows = [];
     if (native) {
@@ -48,7 +113,7 @@
     }
     const when = B.date ? ` · ${esc(B.date)}` : '';
     const state = native && P.remote && !rows.length ? ' · up to date' : '';
-    return `<p class="small app-ver">Version ${esc(B.version)}${when}${state}</p>`
+    return remindHtml() + `<p class="small app-ver">Version ${esc(B.version)}${when}${state}</p>`
       + (rows.length ? `<p class="sethead">${native ? 'Update' : 'Get the app'}</p><div class="setlist">${rows.join('')}</div>` : '');
   }
   Shell.extend.settings(section);
@@ -176,6 +241,7 @@
     check();
   }, 2500);
   App.addListener('appStateChange', s => {
+    remindSync(); /* put away after playing: the next reminder moves to tomorrow */
     if (!s.isActive) return;
     /* coming back to the app: a page that was downloaded while it was away can start now */
     if (staged && Live && !Shell.sheetOpen) Live.apply().catch(() => {});

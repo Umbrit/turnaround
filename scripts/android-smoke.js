@@ -173,6 +173,20 @@ async function inFront(why) {
   shot('today-dark');
   adb('shell', 'cmd', 'uimode', 'night', 'no');
 
+  /* the daily reminder: the native side keeps the next one, and a notification really shows */
+  tryAdb('shell', 'pm', 'grant', PKG, 'android.permission.POST_NOTIFICATIONS');
+  const R = "window.capacitorExports.registerPlugin('Reminder')";
+  const when = Date.now() + 20 * 3600e3;
+  const sch = await js(`${R}.schedule({ at: ${when}, hour: 19, minute: 0, title: 'Turnaround', body: 'test body', alt: 'alt' }).then(r => JSON.stringify(r), e => 'ERR ' + e)`);
+  ok(/"allowed":true/.test(sch), 'a daily reminder can be set and notifications are allowed', sch);
+  const st = await js(`${R}.status().then(r => JSON.stringify(r), e => 'ERR ' + e)`);
+  ok(new RegExp(`"scheduled":true.*"at":${when}|"at":${when}.*"scheduled":true`).test(st), 'the native side keeps the next reminder', st);
+  await js(`${R}.test({ title: 'Turnaround', body: 'smoke reminder' }).then(() => 'ok', e => 'ERR ' + e)`);
+  await sleep(1500);
+  ok(/smoke reminder/.test(tryAdb('shell', 'dumpsys', 'notification', '--noredact')), 'a reminder notification shows on the phone');
+  await js(`${R}.cancel().then(() => 'ok')`);
+  ok(/"scheduled":false/.test(await js(`${R}.status().then(r => JSON.stringify(r))`)), 'switching it off clears it');
+
   if (process.env.UPDATE_APK) await selfUpdate();
   finish();
 })().catch(e => { console.error(e); try { console.log(adb('logcat', '-d', '-t', '120', '-v', 'brief')); } catch (x) { /* no log */ } process.exit(1); });
