@@ -28,6 +28,7 @@ and rerun the tests before you merge.
 | `scripts/make-icons.js`, `scripts/icon-svg.js` | Draw every icon, the link preview, Android's launcher icons and launch screen. Results are committed; run `npm run icons` after changing the logo. |
 | `scripts/serve.js` | `npm run serve`: the website on http://localhost:8080/turnaround/, the way GitHub Pages serves it. |
 | `android/` | The Capacitor Android project: icon, launch screen, phones held upright, signing. See [docs/ANDROID.md](docs/ANDROID.md). |
+| `worker/` | The free Pitch judge: a Cloudflare Worker that holds the OpenRouter key. See `worker/README.md`. |
 | `.github/workflows/` | `ci.yml` (every pull request) and `release.yml` (every merge to `main`). |
 
 ## Rules worth knowing

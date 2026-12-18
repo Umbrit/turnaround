@@ -553,3 +553,18 @@ tr.dead td.n b{font-weight:600}
 .gl-notes .note p{font-size:16px;font-weight:500;line-height:1.35;margin:0 0 6px}
 .gl-notes .note .sig{font-size:14px;font-weight:600;font-style:italic;margin:0;color:#4f4a33}
 
+
+/* ---------- Pitch (typed diagnosis) ---------- */
+.seg{display:inline-flex;border:var(--bw) solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);margin:0 0 14px;box-shadow:var(--sh-s)}
+.seg button{min-height:42px;padding:0 20px;font-weight:700;font-size:16px;background:transparent;color:var(--ink);border:0;cursor:pointer}
+.seg button+button{border-left:var(--bw) solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--y);color:#111}
+.seg button:disabled{opacity:.45;cursor:not-allowed}
+.pitchbox{display:grid;gap:10px;align-content:start}
+.pitch-l{font-weight:700;font-size:17px}
+.pitch-t{width:100%;box-sizing:border-box;font:inherit;font-size:17px;line-height:1.4;padding:12px 14px;border:var(--bw) solid var(--line);border-radius:var(--r);background:var(--card);color:var(--ink);resize:vertical;min-height:110px}
+.pitch-m{margin:0;font-size:15px;color:var(--mute)}
+.pitch-done{border:var(--bw) solid var(--line);border-radius:var(--r);background:var(--card);padding:14px 16px;box-shadow:var(--sh-s)}
+.pitch-done p{margin:0 0 8px}
+.pitch-done p:last-child{margin:0}
+.pitch-q{font-style:italic}
