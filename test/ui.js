@@ -19,6 +19,11 @@ async function open(o = {}) {
     if (now) { const RealDate = Date; const off = now - RealDate.now(); class FakeDate extends RealDate { constructor(...a) { if (!a.length) super(RealDate.now() + off); else super(...a); } static now() { return RealDate.now() + off; } } window.Date = FakeDate; }
     try { if (save && localStorage.getItem('turnaround.app.v1') === null) localStorage.setItem('turnaround.app.v1', JSON.stringify(save)); } catch (e) {}
   }, [o.save || null, o.now || 0]);
+  /* Headless Chromium now and then drops a file:// page's saved data on reload (seen with a plain set-then-reload loop), which
+     is the browser, not the app. So a reload carries the saved games across by hand, through window.name. */
+  await p.addInitScript(() => { try { if (window.name.startsWith('__ls__')) { localStorage.setItem('turnaround.app.v1', window.name.slice(6)); window.name = ''; } } catch (e) {} });
+  const reload = p.reload.bind(p);
+  p.reload = async (...a) => { await p.evaluate(() => { const v = localStorage.getItem('turnaround.app.v1'); if (v !== null) window.name = '__ls__' + v; }); return reload(...a); };
   await p.goto((o.file || FILE) + (o.hash ? '#' + o.hash : ''));
   await p.evaluate(() => document.fonts.ready);
   await p.waitForTimeout(o.wait ?? 300);

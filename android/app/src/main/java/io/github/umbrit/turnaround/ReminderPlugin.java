@@ -124,6 +124,18 @@ public class ReminderPlugin extends Plugin {
         return PendingIntent.getBroadcast(ctx, ID, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
+    /** The next hour:minute on the clock after `after`, so a daylight saving change cannot move the reminder by an hour. */
+    static long nextAfter(long after, int hour, int minute) {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.setTimeInMillis(after);
+        c.set(java.util.Calendar.HOUR_OF_DAY, hour);
+        c.set(java.util.Calendar.MINUTE, minute);
+        c.set(java.util.Calendar.SECOND, 0);
+        c.set(java.util.Calendar.MILLISECOND, 0);
+        while (c.getTimeInMillis() <= after) c.add(java.util.Calendar.DAY_OF_YEAR, 1);
+        return c.getTimeInMillis();
+    }
+
     static void arm(Context ctx, long at) {
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending(ctx));
@@ -163,8 +175,7 @@ public class ReminderPlugin extends Plugin {
             // the phone may have been asleep or off: a reminder far too late is skipped, not shown at a silly hour
             boolean late = now - at > 3L * 60 * 60 * 1000;
             if (!late) show(ctx, p.getString("title", "Turnaround"), p.getString("body", "Today’s case is ready."));
-            long next = at;
-            while (next <= now) next += DAY;
+            long next = nextAfter(Math.max(at, now), p.getInt("hour", 19), p.getInt("minute", 0));
             p.edit().putLong("at", next).putString("body", p.getString("alt", "Today’s case is ready.")).apply();
             arm(ctx, next);
         }
@@ -178,7 +189,7 @@ public class ReminderPlugin extends Plugin {
             if (!p.getBoolean("on", false)) return;
             long at = p.getLong("at", 0);
             long now = System.currentTimeMillis();
-            while (at <= now) at += DAY;
+            if (at <= now) at = nextAfter(now, p.getInt("hour", 19), p.getInt("minute", 0));
             p.edit().putLong("at", at).apply();
             arm(ctx, at);
         }
