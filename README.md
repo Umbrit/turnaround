@@ -43,6 +43,7 @@ Order, Staffroom, Shortcut).
 | `src/index.template.html` | The page shell: app bar, view, sheet, toast. CSS and JS are dropped in by the build. |
 | `src/core.js` | `U` (helpers, icons), `Store` (saves in localStorage, key `turnaround.app.v1`), `Shell` (app bar, sheets, settings, Fund, streak, test mode, moving between games). |
 | `src/hub.js` | The Today screen: date, week strip, case card, extras, More games. |
+| `src/badges.js` | Achievement badges: worked out from the saves (live play only), a toast when one is earned, and the Badges sheet from the Fund sheet. Earn days live in `Store.D.badges`. |
 | `src/extras.js` | `XG`: the parts every quick game shares (how-to sheet, result block, share squares, practice flag), and the stats sheet and streak for the four more games. |
 | `src/order.js` | `ORDER(n, seed)`: a fixed shuffle from a text seed, so an option's position never gives the answer away. |
 | `src/case/` | The Daily Case: `engine.js` (the six-month sim and scoring), `cases.js` and `cases2.js` (numbers for weeks 1 and 2), `words.js` and `words2.js` (all their text), `art.js` (pictures), `game.js` (screens, and which week a day plays). |

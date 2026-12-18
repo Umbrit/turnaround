@@ -72,7 +72,7 @@ const U = (() => {
 const Store = (() => {
   const KEY = 'turnaround.app.v1';
   const SET0 = { review: false, anim: true, hard: false, test: false };
-  const fresh = () => ({ v: 1, set: { ...SET0 }, seen: {}, pretend: null, days: {} });
+  const fresh = () => ({ v: 1, set: { ...SET0 }, seen: {}, pretend: null, days: {}, badges: {} });
   let D = fresh(), ok = true;
   try {
     const raw = localStorage.getItem(KEY);
@@ -98,6 +98,7 @@ const Store = (() => {
     if (rec == null) delete d[k]; else d[k] = rec;
     if (!Object.keys(d).length) delete D.days[i];
     save();
+    if (typeof Badges !== 'undefined' && rec != null && k !== 'cdraft') Badges.check();
   };
   return {
     get D() { return D; },
@@ -279,7 +280,8 @@ const Shell = (() => {
     <p>Stake up to £30,000 of it on each day’s case. If the company survives, you get the stake back plus <span class="nw">(score − 50)%</span>. If it goes under, the stake is gone.</p>
     <ol class="ladder">${TITLES.map(x => `<li class="${x === t ? 'on' : f >= x[0] ? 'past' : ''}"><span>${esc(x[1])}</span><b>${x[0] ? 'from ' + U.kgbp(x[0]) : 'to start'}</b></li>`).join('')}</ol>
     <p class="small">This week: ${week.length ? `${week.length} ${week.length === 1 ? 'case' : 'cases'}, ${wk ? sgn(wk) : 'no change'}` : 'no cases yet'}. Streak ${str}, best ${Math.max(str, bestStreak())}.</p>
-    <button class="btn alt" type="button" data-act="recap">${ic('share')}Weekly recap</button>`, { from, name: 'fund' });
+    <button class="btn alt" type="button" data-act="recap">${ic('share')}Weekly recap</button>
+    <button class="btn alt" type="button" data-act="badges">${ic('star')}Badges <span class="nw">(${Badges.count()}/${Badges.total})</span></button>`, { from, name: 'fund' });
   }
 
   /* ---------- the weekly recap: the week's case scores, Fund change and streak, shared as the same picture card ---------- */
@@ -538,6 +540,7 @@ const Shell = (() => {
     else if (a === 'open') { closeSheet(); open(t.dataset.g); }
     else if (a === 'next') { closeSheet(); goNext(t.dataset.from); }
     else if (a === 'recap') { clearToast(); recapSheet(t); }
+    else if (a === 'badges') { clearToast(); Badges.sheet(t); }
     else if (a === 'sharerecap') copyText(recapText(today()), t, 'Your week');
     else if (a === 'shareday') copyText(dayText(S.sel), t, 'Your day');
     else if (EXT.acts[a]) EXT.acts[a](t, e);
