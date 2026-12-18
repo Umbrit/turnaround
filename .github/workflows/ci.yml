@@ -83,12 +83,14 @@ jobs:
             run: node test/weeks.js "" "" rotate,today
           - part: every plan of the cases, weeks 1 and 2
             run: node test/weeks.js "" 0-13 plans
-          - part: every plan of the cases, week 3
-            run: node test/weeks.js "" 14-20 plans
+          - part: every plan of the cases, weeks 3 and 4
+            run: node test/weeks.js "" 14-27 plans
           - part: weeks 1 and 2 of cases, played at every size
             run: node test/weeks.js "" 0-13 play
           - part: week 3 of cases, played at every size
             run: node test/weeks.js "" 14-20 play
+          - part: week 4 of cases, played at every size
+            run: node test/weeks.js "" 21-27 play
           - part: exclusive slot (every game, phones and desktop)
             run: node test/exclusive.js
           - part: promoted and demoted notices, calculator, move list
