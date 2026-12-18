@@ -292,6 +292,72 @@ ${t ? tag(40, 86, -10, '+20%', 40, 70) : ''}`);
 <path d="M170 16q0-10 10-10 4-8 14-4 8-2 12 6 8 2 6 10-4 4-12 4h-26q-6 0-4-6z" fill="${W}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M178 34l-4 8M190 34l-4 8M202 34l-4 8" stroke="${B}" stroke-width="3" stroke-linecap="round"/>
 ${t ? tag(36, 100, -8, '£120k gate', 56, 84) : ''}`);
 
-  return { bike, van, game, bread, coffee, beer, sauce, pizza, pool, socks, fryer, pop, cards, hotel, wrench, coach, girder, crate, phone, bricks, tent };
+  /* Piper & Pine Pens: a fan of ballpoint pens with one shiny new refillable pen. */
+  const pens = t => svg(`${shadow()}
+<g stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<g transform="translate(70 118) rotate(-62)"><rect x="-7" y="-88" width="14" height="84" rx="5" fill="${B}"/><path d="M-7-4h14l-7 18z" fill="${W}"/><rect x="-7" y="-88" width="14" height="14" rx="5" fill="${INK}"/></g>
+<g transform="translate(104 120) rotate(-38)"><rect x="-7" y="-88" width="14" height="84" rx="5" fill="${W}"/><path d="M-7-4h14l-7 18z" fill="${W}"/><rect x="-7" y="-88" width="14" height="14" rx="5" fill="${B}"/></g>
+<g transform="translate(140 122) rotate(-14)"><rect x="-7" y="-92" width="14" height="88" rx="5" fill="${Y}"/><path d="M-7-4h14l-7 18z" fill="${W}"/><rect x="-7" y="-92" width="14" height="14" rx="5" fill="${INK}"/></g>
+<g transform="translate(176 120) rotate(14)"><rect x="-9" y="-96" width="18" height="92" rx="6" fill="${R}"/><path d="M-9-4h18l-9 20z" fill="${W}"/><rect x="-9" y="-70" width="18" height="6" fill="${W}"/><rect x="-9" y="-96" width="18" height="16" rx="6" fill="${INK}"/></g></g>
+<path d="M184 24l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="${Y}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>
+${t ? tag(30, 40, -8, '−10% a month', 50, 56) : ''}`);
+
+  /* Wobbleberry Yoghurt: a pot of kids' yoghurt with a cartoon face, and a shopping basket for the parents. */
+  const yoghurt = t => svg(`${shadow()}
+<path d="M62 52h72l-8 76H70z" fill="${W}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M60 44h76v12H60z" fill="${B}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="98" cy="84" r="22" fill="#e86aa6" stroke="${INK}" stroke-width="3.5"/><circle cx="90" cy="80" r="3.4" fill="${INK}"/><circle cx="106" cy="80" r="3.4" fill="${INK}"/><path d="M88 91q10 10 20 0" stroke="${INK}" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+<path d="M88 62q10-12 20 0" fill="#7cc46a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+<path d="M152 70h60l-8 52h-44z" fill="${Y}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M160 70q4-22 22-22t22 22" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M166 84v28M182 84v28M198 84v28" stroke="${INK}" stroke-width="2.6"/>
+${t ? tag(28, 36, -8, 'Who buys it?', 50, 52) : ''}`);
+
+  /* Cobbleway Footwear: a leather boot with a visible split in the sole. */
+  const boot = t => svg(`${shadow()}
+<path d="M70 26h54v50c0 10 8 14 20 18l36 12c12 4 16 10 16 20v8H56V26z" transform="translate(-6 -2)" fill="#c27a3e" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M60 24h60v14H60z" fill="${INK}"/><path d="M64 54h50M64 68h50M64 82h54" stroke="${W}" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+<circle cx="119" cy="54" r="4" fill="${Y}" stroke="${INK}" stroke-width="2"/><circle cx="119" cy="68" r="4" fill="${Y}" stroke="${INK}" stroke-width="2"/><circle cx="121" cy="82" r="4" fill="${Y}" stroke="${INK}" stroke-width="2"/>
+<path d="M50 124h160v8H50z" fill="${INK}"/><path d="M104 124l8-10 6 10 8-9 6 9" fill="none" stroke="${R}" stroke-width="3.4" stroke-linejoin="round"/>
+<g transform="translate(190 52)"><circle r="20" fill="${W}" stroke="${INK}" stroke-width="3.5"/><path d="M-9-2l7 7 12-14" stroke="${R}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="rotate(8)"/><path d="M-12-12 12 12M12-12-12 12" stroke="${R}" stroke-width="0"/></g>
+${t ? tag(150, 28, 8, '8% sent back', 158, 40) : ''}`);
+
+  /* Rolling Hills Caravans: a caravan on a hill, with a rate rising on a sign. */
+  const caravan = t => svg(`${shadow(120, 108)}
+<path d="M10 128Q70 84 130 110T240 100v28z" fill="#7cc46a" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M44 100V62q0-16 16-16h92q18 0 26 16l8 20v18z" fill="${W}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+<path d="M44 86h140" stroke="${B}" stroke-width="8"/><rect x="62" y="58" width="30" height="20" rx="4" fill="#cfe6ff" stroke="${INK}" stroke-width="3"/><rect x="100" y="58" width="30" height="20" rx="4" fill="#cfe6ff" stroke="${INK}" stroke-width="3"/>
+<path d="M170 62h14l12 20h-26z" fill="#cfe6ff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="100" cy="102" r="13" fill="${INK}"/><circle cx="100" cy="102" r="5" fill="${Y}"/>
+<path d="M44 100H20" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+<g transform="translate(206 38)"><path d="M0 40V0" stroke="${INK}" stroke-width="4"/><rect x="-22" y="-16" width="44" height="26" rx="4" fill="${R}" stroke="${INK}" stroke-width="3.5"/><path d="M-12 2l8-8 8 8M-4-6v14" transform="translate(4 0)" stroke="${W}" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+${t ? tag(30, 50, -8, '£800,000', 50, 66) : ''}`);
+
+  /* Flapjack Express: a tray of flapjacks, and a franchise shop front with a flag. */
+  const flapjack = t => svg(`${shadow()}
+<path d="M40 56h160l-8 24H48z" fill="${R}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+<path d="M60 56l-4 24M92 56l-2 24M124 56v24M156 56l2 24M188 56l4 24" stroke="${W}" stroke-width="5"/>
+<rect x="48" y="80" width="144" height="48" fill="${W}" stroke="${INK}" stroke-width="4"/><rect x="60" y="92" width="50" height="36" fill="#cfe6ff" stroke="${INK}" stroke-width="3"/><rect x="128" y="94" width="50" height="34" fill="${Y}" stroke="${INK}" stroke-width="3"/>
+<g stroke="${INK}" stroke-width="2.6"><rect x="134" y="100" width="18" height="10" rx="2" fill="#c27a3e"/><rect x="154" y="100" width="18" height="10" rx="2" fill="#c27a3e"/><rect x="144" y="114" width="18" height="10" rx="2" fill="#c27a3e"/></g>
+<path d="M120 56V20" stroke="${INK}" stroke-width="4"/><path d="M120 20h34l-8 10 8 10h-34z" fill="${B}" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
+<g transform="translate(24 106)"><rect x="-16" y="-8" width="32" height="22" rx="4" fill="${Y}" stroke="${INK}" stroke-width="3"/><text x="0" y="8" text-anchor="middle" font-size="12" font-weight="800" fill="${INK}" style="stroke:none">12</text></g>
+${t ? tag(190, 86, 8, '8% cut', 196, 70) : ''}`);
+
+  /* Gleamway Car Wash: a car being washed under a rotating brush and bubbles. */
+  const carwash = t => svg(`${shadow(120, 108)}
+<path d="M24 104v-26q0-10 10-12l30-8 24-22h60q12 0 20 10l14 20q10 4 10 14v24z" fill="${B}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M82 62l16-16h44l14 24H70z" fill="#cfe6ff" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><path d="M118 46v24" stroke="${INK}" stroke-width="3"/>
+<circle cx="64" cy="106" r="15" fill="${INK}"/><circle cx="64" cy="106" r="6" fill="${Y}"/><circle cx="174" cy="106" r="15" fill="${INK}"/><circle cx="174" cy="106" r="6" fill="${Y}"/>
+<g fill="${W}" stroke="${INK}" stroke-width="2.6"><circle cx="40" cy="48" r="9"/><circle cx="56" cy="34" r="6"/><circle cx="26" cy="68" r="5"/><circle cx="200" cy="44" r="10"/><circle cx="214" cy="62" r="6"/><circle cx="186" cy="30" r="5"/></g>
+<g transform="translate(124 22)"><rect x="-6" y="-20" width="12" height="30" fill="${INK}"/><rect x="-34" y="-10" width="68" height="14" rx="7" fill="${Y}" stroke="${INK}" stroke-width="3.5"/></g>
+${t ? tag(158, 120, -6, '+10% wages', 150, 110) : ''}`);
+
+  /* Mistletoe & Co: a gift box with a bow and a sprig of mistletoe, with a parcel label. */
+  const gift = t => svg(`${shadow(120, 100)}
+<rect x="54" y="62" width="132" height="66" rx="4" fill="${R}" stroke="${INK}" stroke-width="4.5"/><rect x="46" y="50" width="148" height="20" rx="4" fill="${R}" stroke="${INK}" stroke-width="4.5"/>
+<rect x="110" y="50" width="20" height="78" fill="${Y}" stroke="${INK}" stroke-width="3.5"/>
+<path d="M120 50q-26-34-40-18t40 18zM120 50q26-34 40-18t-40 18z" fill="${Y}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+<g transform="translate(190 34)"><path d="M0 0q-14-4-20 8 14 4 20-8zM0 0q14-4 20 8-14 4-20-8z" fill="#7cc46a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><circle cx="-4" cy="10" r="4.5" fill="${W}" stroke="${INK}" stroke-width="2.4"/><circle cx="6" cy="12" r="4.5" fill="${W}" stroke="${INK}" stroke-width="2.4"/></g>
+<g transform="translate(34 84) rotate(-8)"><rect x="0" y="0" width="44" height="30" rx="3" fill="${W}" stroke="${INK}" stroke-width="3"/><path d="M6 10h32M6 18h22" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/></g>
+${t ? tag(150, 112, 8, '£75k', 160, 126) : ''}`);
+
+  return { bike, van, game, bread, coffee, beer, sauce, pizza, pool, socks, fryer, pop, cards, hotel, wrench, coach, girder, crate, phone, bricks, tent, pens, yoghurt, boot, caravan, flapjack, carwash, gift };
 })();
 if (typeof module !== 'undefined') module.exports = ART;
