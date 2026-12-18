@@ -111,3 +111,7 @@ npx cap open android         # or open it in Android Studio
 
 Publishing on Google Play needs a developer account (a one-off $25). Build an app bundle with
 `./gradlew bundleRelease` (same signing setup) and enrol in Play App Signing; this key then becomes the upload key.
+
+## Home-screen widget
+
+`WidgetPlugin.java` (the plugin and, inside it, the widget `Provider`) draws a 3x1 widget: today's Daily Case done or not played, and the streak. The page (`web/platform.js`) tells it `{ day, played, streak }` on start, on coming back, when the app is put away and every minute while open; the widget keeps that note and checks it against the clock itself, so it flips to "not played" at midnight and drops the streak after a missed day without the app running (it redraws on the date change, and at least every 30 minutes). Tapping it opens the app. Settings > Widget asks the launcher to add it (Android 8+; else it says how to add it by hand). Feature-detected like the reminder, so older APKs just don't show the row and `nativeApi` is not raised. `scripts/android-smoke.js` checks the wording.
