@@ -72,7 +72,7 @@ const U = (() => {
 const Store = (() => {
   const KEY = 'turnaround.app.v1';
   const SET0 = { review: false, anim: true, hard: false, test: false };
-  const fresh = () => ({ v: 1, set: { ...SET0 }, seen: {}, pretend: null, days: {}, badges: {} });
+  const fresh = () => ({ v: 1, set: { ...SET0 }, seen: {}, pretend: null, days: {}, badges: {}, friends: [], name: '' });
   let D = fresh(), ok = true;
   try {
     const raw = localStorage.getItem(KEY);
@@ -281,6 +281,7 @@ const Shell = (() => {
     <ol class="ladder">${TITLES.map(x => `<li class="${x === t ? 'on' : f >= x[0] ? 'past' : ''}"><span>${esc(x[1])}</span><b>${x[0] ? 'from ' + U.kgbp(x[0]) : 'to start'}</b></li>`).join('')}</ol>
     <p class="small">This week: ${week.length ? `${week.length} ${week.length === 1 ? 'case' : 'cases'}, ${wk ? sgn(wk) : 'no change'}` : 'no cases yet'}. Streak ${str}, best ${Math.max(str, bestStreak())}.</p>
     <button class="btn alt" type="button" data-act="recap">${ic('share')}Weekly recap</button>
+    <button class="btn alt" type="button" data-act="friends" style="margin-top:8px">${ic('star')}Friends leaderboard</button>
     <button class="btn alt" type="button" data-act="badges">${ic('star')}Badges <span class="nw">(${Badges.count()}/${Badges.total})</span></button>`, { from, name: 'fund' });
   }
 

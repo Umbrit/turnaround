@@ -63,6 +63,7 @@ const css = [
   R('css/hub.css'),
   has('css/extras.css') ? R('css/extras.css') : '',
   has('css/badges.css') ? R('css/badges.css') : '',
+  has('css/friends.css') ? R('css/friends.css') : '',
   ...VIEWS.filter(([, f]) => has('css/' + f)).map(([id, f]) => `/* ${id} */\n` + scopeCSS(R('css/' + f), '.v-' + id))
 ].join('\n');
 
@@ -76,6 +77,7 @@ const js = [
   ...['order.js', 'excl.js', 'shock/data.js', 'brk/data.js', 'gap/calc.js', 'gap/data.js', 'mix/data.js', 'rank/data.js', 'staff/data.js', 'path/data.js'].filter(has).map(lib),
   `const PITCH_URL = ${JSON.stringify(PITCH_URL)};`,
   R('core.js'),
+  has('friends.js') ? R('friends.js') : '',
   R('hub.js'),
   has('badges.js') ? R('badges.js') : '',
   has('extras.js') ? R('extras.js') : '',
