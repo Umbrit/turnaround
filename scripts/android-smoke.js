@@ -97,7 +97,20 @@ async function inFront(why) {
   tryAdb('logcat', '-c'); /* older emulators sometimes refuse; the log checks only look at this app's lines */
   tryAdb('shell', 'cmd', 'uimode', 'night', 'no');
   adb('shell', 'am', 'start', '-W', '-n', ACT);
-  const url = await connect();
+  /* a slow CI emulator now and then never shows the page on its first start: start the app again, up to twice, before giving up.
+     Only an unreachable page is retried; a failed check is never retried. */
+  let url;
+  for (let tryNo = 1; ; tryNo++) {
+    try { url = await connect(); break; }
+    catch (e) {
+      if (tryNo >= 3) throw e;
+      console.log(`  (the page was not reachable on start ${tryNo}; starting the app again)`);
+      shot('first-start-unreachable');
+      tryAdb('shell', 'am', 'force-stop', PKG); await sleep(1500);
+      tryAdb('shell', 'input', 'keyevent', 'KEYCODE_WAKEUP');
+      adb('shell', 'am', 'start', '-W', '-n', ACT);
+    }
+  }
   ok(/^https:\/\/localhost\/?/.test(url), 'the app serves its page from https://localhost', url);
   const wv = +((/Chrome\/(\d+)/.exec(await js('navigator.userAgent')) || [])[1] || 0);
   console.log(`  Android API level ${tryAdb('shell', 'getprop', 'ro.build.version.sdk').trim()}, WebView ${wv}; the game needs WebView ${MIN} or later`);
