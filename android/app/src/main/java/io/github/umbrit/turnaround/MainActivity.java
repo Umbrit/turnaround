@@ -18,6 +18,7 @@ public class MainActivity extends BridgeActivity {
         LiveUpdatePlugin.preflight(this);
         registerPlugin(LiveUpdatePlugin.class);
         registerPlugin(ShareImagePlugin.class);
+        registerPlugin(WidgetPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         // Every screen is laid out to fit a phone held upright, so phones stay in portrait.

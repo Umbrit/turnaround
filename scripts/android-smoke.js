@@ -173,6 +173,16 @@ async function inFront(why) {
   shot('today-dark');
   adb('shell', 'cmd', 'uimode', 'night', 'no');
 
+  /* the home-screen widget: the page's note is kept, and the native side words it from the clock */
+  const W = "window.capacitorExports.registerPlugin('Widget')";
+  const dayNo = await js('Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5)');
+  await js(`${W}.update({ day: ${dayNo}, played: true, streak: 4 }).then(() => 'ok', e => 'ERR ' + e)`);
+  ok(/done \| 4 day streak/.test(await js(`${W}.status().then(r => r.text, e => 'ERR ' + e)`)), 'the widget says done with a 4 day streak');
+  await js(`${W}.update({ day: ${dayNo} - 1, played: true, streak: 4 }).then(() => 'ok')`);
+  ok(/not played \| 4 day streak at stake/.test(await js(`${W}.status().then(r => r.text)`)), 'a new day: not played, streak at stake');
+  await js(`${W}.update({ day: ${dayNo} - 3, played: true, streak: 4 }).then(() => 'ok')`);
+  ok(/not played \| Start a streak/.test(await js(`${W}.status().then(r => r.text)`)), 'after missed days the streak is gone');
+
   if (process.env.UPDATE_APK) await selfUpdate();
   finish();
 })().catch(e => { console.error(e); try { console.log(adb('logcat', '-d', '-t', '120', '-v', 'brief')); } catch (x) { /* no log */ } process.exit(1); });
