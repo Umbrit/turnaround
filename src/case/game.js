@@ -71,17 +71,19 @@ const P = {
 const ic = (n, s = 20) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
 
 /* ---------- state ---------- */
-const S = { step: 'brief', slide: 0, diag: null, picks: [], stake: 10000, r: null, simT: 0, month: 0, simDone: false, cbSeen: 0, titleWas: null };
+const blankPitch = () => ({ mode: 'pick', text: '', summary: '', tip: '', tries: 0, locked: false, busy: false, msg: '' });
+const S = { pitch: blankPitch(), step: 'brief', slide: 0, diag: null, picks: [], stake: 10000, r: null, simT: 0, month: 0, simDone: false, cbSeen: 0, titleWas: null };
 const fundFor = () => Shell.fund(CUR);   /* the Fund before this day's own result */
 const stakeMax = () => Math.max(0, Math.min(FUND.stakeMax, Math.floor(fundFor() / FUND.stakeStep) * FUND.stakeStep));
 const head = (t, s) => `<div class="vhead"><h1 tabindex="-1">${t}</h1>${s ? `<p class="sub">${s}</p>` : ''}</div>`;
 const backBtn = to => `<button type="button" class="btn alt back" data-act="go" data-to="${to}">${ic('left')}<span class="bt">Back</span></button>`;
 function doneState() { const last = lastM(S.r); Object.assign(S, { simDone: true, month: last, simT: last, cbSeen: seenBy(last) }); }
-function freshState() { Object.assign(S, { step: 'brief', slide: 0, diag: null, picks: [], stake: Math.min(10000, stakeMax()), r: null, simT: 0, month: 0, simDone: false, cbSeen: 0 }); }
+function freshState() { Object.assign(S, { pitch: blankPitch(), step: 'brief', slide: 0, diag: null, picks: [], stake: Math.min(10000, stakeMax()), r: null, simT: 0, month: 0, simDone: false, cbSeen: 0 }); }
 const result = () => Store.peek(CUR, 'case');
-const saveDraft = () => { if (CUR < 0 || result()) return; if (S.step === 'brief' && !S.diag && !S.picks.length && !S.slide) { Store.put(CUR, 'cdraft', null); return; } Store.put(CUR, 'cdraft', { step: S.step === 'sim' || S.step === 'result' ? 'stake' : S.step, slide: S.slide, diag: S.diag, picks: S.picks.slice(), stake: S.stake }); };
+const saveDraft = () => { if (CUR < 0 || result()) return; if (S.step === 'brief' && !S.diag && !S.picks.length && !S.slide) { Store.put(CUR, 'cdraft', null); return; } const P = S.pitch; Store.put(CUR, 'cdraft', { step: S.step === 'sim' || S.step === 'result' ? 'stake' : S.step, slide: S.slide, diag: S.diag, picks: S.picks.slice(), stake: S.stake, pitch: P.mode === 'pitch' || P.text ? { mode: P.mode, text: P.text, summary: P.summary, tip: P.tip, tries: P.tries, locked: P.locked } : null }); };
 function record() {
   const r = S.r, rec = { picks: r.picks.slice(), stake: r.stake, diag: r.diag, score: r.score, fund: r.fund, survived: r.survived, breach: r.breach, at: Date.now() };
+  if (S.pitch.locked) rec.pitch = { text: S.pitch.text, summary: S.pitch.summary, tip: S.pitch.tip };
   if (!Shell.live(CUR)) rec.prac = true;
   Store.put(CUR, 'case', rec);
   Store.put(CUR, 'cdraft', null);
@@ -94,10 +96,15 @@ function load(i) {
   const ok = v => Array.isArray(v.picks) && v.picks.every(id => DY.E.byId[id]);
   if (R && ok(R) && DY.K.diag.some(x => x.id === R.diag)) {
     Object.assign(S, { diag: R.diag, picks: DY.E.order(R.picks), stake: R.stake });
+    if (R.pitch && typeof R.pitch.text === 'string') S.pitch = Object.assign(blankPitch(), { mode: 'pitch', locked: true }, { text: String(R.pitch.text).slice(0, 500), summary: String(R.pitch.summary || '').slice(0, 200), tip: String(R.pitch.tip || '').slice(0, 200) });
     S.r = DY.E.run(S.picks, S.stake, S.diag); doneState(); S.step = 'result';
   } else if (dr && ok(dr)) {
     Object.assign(S, { diag: DY.K.diag.some(x => x.id === dr.diag) ? dr.diag : null, picks: DY.E.order(dr.picks).slice(0, DY.E.maxPicks), stake: Math.max(0, Math.min(stakeMax(), +dr.stake || 0)), slide: Math.max(0, Math.min(4, dr.slide | 0)) });
     S.step = ['brief', 'diag', 'moves', 'stake'].includes(dr.step) ? dr.step : 'brief';
+    const dp = dr.pitch;
+    if (dp && typeof dp.text === 'string' && PITCH_URL) {
+      S.pitch = Object.assign(blankPitch(), { mode: dp.mode === 'pitch' ? 'pitch' : 'pick', text: dp.text.slice(0, 500), summary: String(dp.summary || '').slice(0, 200), tip: String(dp.tip || '').slice(0, 200), tries: Math.min(2, dp.tries | 0), locked: !!dp.locked && !!S.diag });
+    }
     if (!S.diag && S.step !== 'brief') S.step = 'diag';
   }
 }
@@ -407,14 +414,67 @@ function onSlidesScroll(e) {
   });
 }
 
+/* ---------- Pitch: type the diagnosis, a free AI model says which one it matches ---------- */
+const PITCH_MAX = 500, PITCH_TRIES = 2;
+const pitchOn = () => !!PITCH_URL;
+async function askPitch(text) {
+  const { K, W } = DY, ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const res = await fetch(PITCH_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl.signal,
+      body: JSON.stringify({ text, company: W.name, situation: W.glance.map(g => plain(g[0]) + ': ' + plain(g[1])).join('. '), options: K.diag.map(d => ({ id: d.id, label: plain(W.diag[d.id][0]) })) }) });
+    const j = await res.json().catch(() => null);
+    if (res.ok && j && j.ok) return j;
+    return { ok: false, error: j && j.error === 'busy' ? 'busy' : 'unavailable' };
+  } catch (e) { return { ok: false, error: 'unavailable' }; } finally { clearTimeout(t); }
+}
+function pitchPanel() {
+  const P = S.pitch, W = DY.W;
+  if (P.locked) {
+    const d = W.diag[S.diag];
+    return `<div class="pitch-done"><p class="pitch-q">“${esc(P.text)}”</p>
+      <p><b>Counted as:</b> ${txt(d[0])}</p><p>${esc(P.summary)}</p>${P.tip ? `<p class="pitch-tip"><b>Tip:</b> ${esc(P.tip)}</p>` : ''}</div>`;
+  }
+  const left = PITCH_TRIES - P.tries;
+  return `<label class="pitch-l" for="pitch-t">In your own words: what’s really wrong?</label>
+    <textarea id="pitch-t" class="pitch-t" rows="4" maxlength="${PITCH_MAX}" placeholder="One or two sentences. Use the numbers if you can." ${P.busy ? 'disabled' : ''}>${esc(P.text)}</textarea>
+    <p class="pitch-m" id="pitch-m" role="status">${P.msg ? esc(P.msg) : `A free AI reads it and picks the closest diagnosis. You get ${left} ${left === 1 ? 'try' : 'tries'}, and it won’t say if you’re right.`}</p>
+    <button type="button" class="btn" data-act="pitchgo" id="pitch-go" ${P.busy || P.text.trim().length < 8 ? 'disabled' : ''}>${P.busy ? 'Reading your pitch…' : 'Lock in my pitch'}</button>`;
+}
+function pitchSwitch() {
+  const P = S.pitch, lock = P.locked || P.busy;
+  return `<div class="seg" role="group" aria-label="How to answer">${[['pick', 'Pick'], ['pitch', 'Pitch']].map(([m, t]) => `<button type="button" data-act="pmode" data-m="${m}" aria-pressed="${P.mode === m}" ${lock && P.mode !== m ? 'disabled' : ''}>${t}</button>`).join('')}</div>`;
+}
 function vDiag() {
-  const { K, W } = DY;
-  return `${head('What’s the real problem?', 'Diagnose before you treat. It’s worth 20 points, and you’ll find out at the end.')}
+  const { K, W } = DY, P = S.pitch, pitch = pitchOn() && P.mode === 'pitch';
+  const sub = pitch ? 'Say it in your own words. It’s worth 20 points, and you’ll find out at the end.' : 'Diagnose before you treat. It’s worth 20 points, and you’ll find out at the end.';
+  return `${head('What’s the real problem?', sub)}
+  ${pitchOn() ? pitchSwitch() : ''}
   <div class="diaggrid">
-    <div class="opts" role="group" aria-label="Pick one diagnosis">${K.diag.map(d => { const x = W.diag[d.id]; return `<button type="button" class="opt" data-act="diag" data-id="${d.id}" aria-pressed="${S.diag === d.id}"><span class="opt-top"><b>${txt(x[0])}</b><span class="radio" aria-hidden="true"></span></span></button>`; }).join('')}</div>
+    ${pitch ? `<div class="pitchbox">${pitchPanel()}</div>` : `<div class="opts" role="group" aria-label="Pick one diagnosis">${K.diag.map(d => { const x = W.diag[d.id]; return `<button type="button" class="opt" data-act="diag" data-id="${d.id}" aria-pressed="${S.diag === d.id}"><span class="opt-top"><b>${txt(x[0])}</b><span class="radio" aria-hidden="true"></span></span></button>`; }).join('')}</div>`}
     ${WIDE.matches ? `<aside>${glance()}</aside>` : ''}
   </div>
   <div class="actions">${backBtn('brief')}<button type="button" class="btn" data-act="go" data-to="moves" id="next" ${S.diag ? '' : 'disabled'}>Next: pick moves ${ic('right')}</button></div>`;
+}
+async function doPitch() {
+  const P = S.pitch, text = P.text.trim();
+  if (P.busy || P.locked || text.length < 8 || P.tries >= PITCH_TRIES) return;
+  P.busy = true; P.msg = ''; render(false);
+  const tok = CUR, out = await askPitch(text);
+  if (tok !== CUR || S.pitch !== P) return;
+  P.busy = false;
+  if (!out.ok) {
+    P.mode = 'pick'; P.msg = '';
+    render(false);
+    Shell.toast(out.error === 'busy' ? 'The free AI is busy right now, so pick your answer instead. Try Pitch again later.' : 'Pitch couldn’t be reached, so pick your answer instead.');
+    saveDraft(); return;
+  }
+  P.tries++;
+  const d = DY.K.diag.find(x => x.id === out.match);
+  if (d) { P.locked = true; P.summary = String(out.summary || '').slice(0, 200); P.tip = String(out.tip || '').slice(0, 200); S.diag = d.id; }
+  else if (P.tries >= PITCH_TRIES) { P.mode = 'pick'; P.msg = ''; render(false); Shell.toast('That didn’t name one clear problem, so pick your answer instead.'); saveDraft(); return; }
+  else P.msg = 'I couldn’t tell which problem that points to. Say what is going wrong, and why.';
+  saveDraft(); render(false);
+  const f = app.querySelector(d ? '#next' : '#pitch-t'); if (f) f.focus({ preventScroll: true });
 }
 
 function vMoves() {
@@ -734,7 +794,7 @@ function reviewHTML() {
     : `<p class="failnote">${esc(W.name)} went under in month ${r.breach}, so it scores 5 for each month it lasted: ${r.breach - 1} ${r.breach - 1 === 1 ? 'month' : 'months'} × 5 = ${r.score}. Cash, profit, people and judgement only count if the company survives.</p><p style="margin-top:12px">${fundTxt}</p>`}
     </section>
     <section class="card r-moves"><h2>What you did</h2><ul class="verdicts">
-      <li><span class="mini-l q">?</span><div><h3>${txt(dv[0])} <span class="tag ${dv[2]}">${esc(dv[3])}</span></h3><p>${rich(dv[4])}</p></div></li>
+      <li><span class="mini-l q">?</span><div><h3>${txt(dv[0])} <span class="tag ${dv[2]}">${esc(dv[3])}</span></h3><p>${rich(dv[4])}</p>${S.pitch.locked ? `<p class="pitch-q">Your pitch: “${esc(S.pitch.text)}”</p>` : ''}</div></li>
       ${r.picks.length ? r.picks.map(id => { const v = W.verdict(id, r, has); return `<li><span class="mini-l">${letter(id)}</span><div><h3>${txt(W.moves[id].t)} <span class="tag ${v[0]}">${esc(v[1])}</span></h3><p>${rich(v[2])}</p></div></li>`; }).join('')
     : `<li><span class="mini-l">${MINUS}</span><div><h3>No moves <span class="tag bad">Did nothing</span></h3><p>${rich(r.survived ? `With no moves, ${W.name} only survived because of your stake: on its own, the balance would have gone past the limit in month ${r.ownBreach}.` : W.noMoves(r))}</p></div></li>`}
     </ul></section>
@@ -856,7 +916,13 @@ function act(a, t, e) {
     const to = t.dataset.to;
     if (to === 'moves' && !S.diag) return;
     go(to);
-  } else if (a === 'diag') {
+  } else if (a === 'pmode') {
+    if (S.pitch.busy || S.pitch.locked) return;
+    S.pitch.mode = t.dataset.m === 'pitch' && pitchOn() ? 'pitch' : 'pick'; S.pitch.msg = '';
+    if (S.pitch.mode === 'pitch') S.diag = null;
+    saveDraft(); render(false);
+  } else if (a === 'pitchgo') doPitch();
+  else if (a === 'diag') {
     S.diag = t.dataset.id;
     app.querySelectorAll('.opt').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === S.diag));
     const n = document.getElementById('next'); if (n) n.disabled = false;
@@ -897,7 +963,14 @@ function key(e) {
     e.preventDefault(); goSlide(S.slide + (e.key === 'ArrowRight' ? 1 : -1));
   }
 }
-const onInput = e => { if (e.target.id === 'stake') setStake(+e.target.value); };
+const onInput = e => {
+  if (e.target.id === 'stake') setStake(+e.target.value);
+  else if (e.target.id === 'pitch-t') {
+    S.pitch.text = e.target.value; S.pitch.msg = '';
+    const g = document.getElementById('pitch-go'); if (g) g.disabled = S.pitch.text.trim().length < 8;
+    saveDraft();
+  }
+};
 const onChange = e => { if (e.target.id === 'stake') saveDraft(); };
 const onWide = () => { if (app && ['brief', 'diag', 'moves'].includes(S.step)) render(false); };
 
