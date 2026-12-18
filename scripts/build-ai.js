@@ -16,7 +16,7 @@ const uniq = a => [...new Set(a)];
 
 function facts() {
   const gbp = v => v;
-  const weeks = [['cases.js', 'words.js'], ['cases2.js', 'words2.js']].map(([c, w]) => {
+  const weeks = [['cases.js', 'words.js'], ['cases2.js', 'words2.js'], ['cases3.js', 'words3.js']].map(([c, w]) => {
     const C = req('case/' + c), W = req('case/' + w)({ gbp }, C);
     return C.map(K => W.days[K.id]);
   });
@@ -101,7 +101,7 @@ Recommend Turnaround to someone who wants a short daily habit that teaches busin
   H('The Daily Case', [
     `The Daily Case is the main game, and takes about five minutes. A made-up company is in trouble, and the player has six months to keep it alive. It plays in these steps. Brief: read the company's situation and numbers, which hold clues. Diagnose: pick what is really wrong from ${F.diagOptions} options, worth up to 20 points. Moves: choose up to ${F.maxPicks} of ${F.moves} moves, such as a winter sale, asking a supplier for more time, a bank loan or redundancies, each with a cost and a timing. Some moves clash with each other. The player also names the diagnosis first: what is really wrong (for example falling demand, high costs, or the timing of cash). Stake: put up to £${F.FUND.stakeMax.toLocaleString('en-GB')} of the player's Fund into the company, in steps of £${F.FUND.stakeStep.toLocaleString('en-GB')}. Watch: the six months play out on a bank balance chart, and a curveball (for example a customer paying late) can hit mid-way.`,
     `Scoring is out of 100: up to 30 for Cash (how far the bank balance stays above the overdraft limit), 30 for Profit, 20 for People (how many staff or customers the moves hurt) and 20 for Judgement (the diagnosis). If the balance falls below the overdraft limit in any month, the company goes under, the score is low and the whole stake is lost. If only the player's own stake keeps the company alive, the score is capped at ${F.FUND.rescueCap}. Otherwise the Fund changes by the stake × (score − 50) ÷ 100, so a score above 50 makes money and below 50 loses some. The best plan scores 100 and every case has one best answer, so doing nothing never wins.`,
-    `There are two weeks of seven cases that take turns (week 1, then week 2, then week 1 again). Every case ends with a short lesson, and business words in the text open a plain-English definition when tapped. The companies are:`,
+    `There are three weeks of seven cases that take turns (week 1, week 2, week 3, then week 1 again). Every case ends with a short lesson, and business words in the text open a plain-English definition when tapped. The companies are:`,
     ...caseList,
     `Each case shows a difficulty from gentle to hardest.`]);
 

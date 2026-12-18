@@ -223,6 +223,75 @@ ${win}
 ${t ? tag(170, 70, 8, '£60', 190, 52) : ''}`);
   };
 
-  return { bike, van, game, bread, coffee, beer, sauce, pizza, pool, socks, fryer, pop, cards, hotel };
+  /* Plumbline Plumbers: a copper pipe elbow with a drip, and a big spanner. */
+  const wrench = t => svg(`${shadow()}
+<path d="M40 112V70q0-26 26-26h54" fill="none" stroke="${INK}" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><path d="M40 112V70q0-26 26-26h54" fill="none" stroke="#d98a4a" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="114" y="30" width="20" height="28" rx="3" fill="#d98a4a" stroke="${INK}" stroke-width="3.5"/><rect x="28" y="108" width="24" height="16" rx="3" fill="#d98a4a" stroke="${INK}" stroke-width="3.5"/>
+<path d="M80 52 80 68" stroke="${W}" stroke-width="3" opacity=".7" stroke-linecap="round"/>
+<path d="M66 88q-8 14 0 20 8-6 0-20z" fill="${B}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+<g transform="translate(168 78) rotate(-38)"><rect x="-8" y="-14" width="16" height="74" rx="6" fill="${Y}" stroke="${INK}" stroke-width="4"/><path d="M-20-38a20 20 0 0 1 12-8v26h16v-26a20 20 0 0 1 12 8v18a14 14 0 0 1-14 14h-12a14 14 0 0 1-14-14z" fill="${Y}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></g>
+${t ? tag(150, 112, 10, '£58 an hour', 140, 100) : ''}`);
+
+  /* Hobbledon Coach Tours: a coach with plenty of empty seats in its windows. */
+  const coach = t => svg(`${shadow(120, 106)}
+<rect x="20" y="40" width="190" height="72" rx="14" fill="${W}" stroke="${INK}" stroke-width="4"/>
+<path d="M20 90h190" stroke="${INK}" stroke-width="3"/><path d="M20 98h190v8a6 6 0 0 1-6 6H26a6 6 0 0 1-6-6z" fill="${B}" stroke="${INK}" stroke-width="3"/>
+<rect x="34" y="50" width="26" height="28" rx="4" fill="#cfe6ff" stroke="${INK}" stroke-width="3"/><rect x="66" y="50" width="26" height="28" rx="4" fill="#cfe6ff" stroke="${INK}" stroke-width="3"/><rect x="98" y="50" width="26" height="28" rx="4" fill="#cfe6ff" stroke="${INK}" stroke-width="3"/><rect x="130" y="50" width="26" height="28" rx="4" fill="#cfe6ff" stroke="${INK}" stroke-width="3"/>
+<circle cx="47" cy="62" r="6" fill="${INK}"/><circle cx="143" cy="62" r="6" fill="${INK}"/>
+<path d="M168 48h30a8 8 0 0 1 8 8v22h-38z" fill="#cfe6ff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="64" cy="112" r="14" fill="${INK}"/><circle cx="64" cy="112" r="6" fill="${Y}"/><circle cx="168" cy="112" r="14" fill="${INK}"/><circle cx="168" cy="112" r="6" fill="${Y}"/>
+<rect x="76" y="26" width="64" height="14" rx="4" fill="${Y}" stroke="${INK}" stroke-width="3"/><text x="108" y="37" text-anchor="middle" font-size="9.5" font-weight="800" fill="${INK}" style="stroke:none">DAY TRIP</text>
+${t ? tag(168, 20, 8, '£60', 176, 40) : ''}`);
+
+  /* Ironbridge Fabrication: a steel beam, a welder's mask and a shower of sparks. */
+  const girder = t => svg(`${shadow()}
+<path d="M30 52h150v18h-58v40h58v18H30v-18h58V70H30z" transform="translate(0 -6)" fill="#9aa5b1" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="44" cy="52" r="3" fill="${INK}"/><circle cx="166" cy="52" r="3" fill="${INK}"/><circle cx="44" cy="122" r="3" fill="${INK}"/><circle cx="166" cy="122" r="3" fill="${INK}"/>
+<g transform="translate(176 52)"><path d="M0 0 22-14M0 0 26 2M0 0 18 20M0 0 6-22M0 0 -8 -18" stroke="${Y}" stroke-width="3.5" stroke-linecap="round"/><circle cx="0" cy="0" r="6" fill="${W}" stroke="${INK}" stroke-width="2.5"/></g>
+<g transform="translate(60 30)"><path d="M0 20q0-22 20-22t20 22v10H0z" fill="${B}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><rect x="6" y="16" width="28" height="9" rx="2" fill="${INK}"/></g>
+${t ? tag(168, 106, 8, '80%', 160, 90) : ''}`);
+
+  /* Bramblecote Farm Shop: a crate of apples and veg under a shop sign. */
+  const crate = t => svg(`${shadow()}
+<rect x="40" y="26" width="140" height="22" rx="4" fill="${R}" stroke="${INK}" stroke-width="3.5"/><text x="110" y="42" text-anchor="middle" font-size="12" font-weight="800" fill="${W}" style="stroke:none">FARM SHOP</text>
+<path d="M54 48v10M166 48v10" stroke="${INK}" stroke-width="3"/>
+<path d="M44 88h132v38H44z" fill="#d9a15f" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M44 102h132M44 114h132" stroke="${INK}" stroke-width="2.4"/>
+<circle cx="66" cy="82" r="14" fill="${R}" stroke="${INK}" stroke-width="3"/><circle cx="96" cy="78" r="15" fill="#7cc46a" stroke="${INK}" stroke-width="3"/><circle cx="128" cy="82" r="14" fill="${R}" stroke="${INK}" stroke-width="3"/><circle cx="156" cy="80" r="13" fill="${Y}" stroke="${INK}" stroke-width="3"/>
+<path d="M96 63q2-8 8-9M66 68q0-6 5-8" stroke="${INK}" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<path d="M196 128q-2-30 6-52M214 128q2-24-4-44" stroke="#7cc46a" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M202 76l-8-12M210 84l10-10" stroke="#7cc46a" stroke-width="5" stroke-linecap="round"/>
+${t ? tag(150, 56, 8, '+25%', 140, 48) : ''}`);
+
+  /* Quickmend Phone Repairs: a phone with a cracked screen and a screwdriver. */
+  const phone = t => svg(`${shadow(120, 70)}
+<rect x="76" y="14" width="76" height="118" rx="14" fill="${INK}" stroke="${INK}" stroke-width="4"/><rect x="82" y="24" width="64" height="94" rx="6" fill="#cfe6ff" stroke="${INK}" stroke-width="2.5"/>
+<path d="M114 24 108 52 126 66 104 86 122 118M108 52 86 46M126 66 146 60M104 86 84 96" stroke="${INK}" stroke-width="2.6" fill="none" stroke-linejoin="round"/>
+<circle cx="114" cy="124" r="4" fill="${W}"/><rect x="104" y="18" width="20" height="3.5" rx="1.7" fill="${W}"/>
+<g transform="translate(176 100) rotate(40)"><rect x="-6" y="-10" width="12" height="42" rx="5" fill="${Y}" stroke="${INK}" stroke-width="3.5"/><rect x="-2" y="-38" width="4" height="30" fill="${INK}"/><path d="M-4-38h8" stroke="${INK}" stroke-width="3"/></g>
+<circle cx="44" cy="100" r="14" fill="${Y}" stroke="${INK}" stroke-width="3.5"/><path d="M44 92v8l6 4" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>
+${t ? tag(50, 56, -8, '3 shops', 68, 40) : ''}`);
+
+  /* Corbel & Stone Builders: a half-built brick wall, a trowel and a hard hat. */
+  const bricks = t => svg(`${shadow()}
+<g stroke="${INK}" stroke-width="3" stroke-linejoin="round" fill="${R}">
+<rect x="30" y="104" width="44" height="18"/><rect x="74" y="104" width="44" height="18"/><rect x="118" y="104" width="44" height="18"/><rect x="162" y="104" width="44" height="18"/>
+<rect x="52" y="86" width="44" height="18"/><rect x="96" y="86" width="44" height="18"/><rect x="140" y="86" width="44" height="18"/>
+<rect x="74" y="68" width="44" height="18"/><rect x="118" y="68" width="44" height="18"/>
+<rect x="96" y="50" width="44" height="18" stroke-dasharray="6 4" fill="none"/></g>
+<g transform="translate(176 46) rotate(-24)"><path d="M0 40V14" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M-18 14h36l-18-36z" fill="#9aa5b1" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/></g>
+<g transform="translate(60 40)"><path d="M0 24q0-24 24-24t24 24z" fill="${Y}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><rect x="-6" y="24" width="60" height="7" rx="3" fill="${Y}" stroke="${INK}" stroke-width="3.5"/><path d="M24 0v14" stroke="${INK}" stroke-width="3"/></g>
+${t ? tag(40, 86, -10, '+20%', 40, 70) : ''}`);
+
+  /* Skylark Festival: a big top tent with bunting, a flag and rain clouds. */
+  const tent = t => svg(`${shadow(120, 108)}
+<path d="M30 124 120 28 210 124z" fill="${Y}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M120 28 90 124M120 28 150 124" stroke="${INK}" stroke-width="3" fill="none"/>
+<path d="M120 28 66 124h24zM120 28 150 124h24z" fill="${R}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+<path d="M96 124q24-44 48 0z" fill="${INK}"/>
+<path d="M120 28V8" stroke="${INK}" stroke-width="3"/><path d="M120 8h22l-6 7 6 7h-22z" fill="${B}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M20 52Q70 74 120 56T220 52" stroke="${INK}" stroke-width="2.4" fill="none"/>
+<path d="M44 62l6 12 6-12M80 66l6 12 6-12M150 66l6 12 6-12M186 62l6 12 6-12" fill="${B}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+<path d="M170 16q0-10 10-10 4-8 14-4 8-2 12 6 8 2 6 10-4 4-12 4h-26q-6 0-4-6z" fill="${W}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M178 34l-4 8M190 34l-4 8M202 34l-4 8" stroke="${B}" stroke-width="3" stroke-linecap="round"/>
+${t ? tag(36, 100, -8, '£120k gate', 56, 84) : ''}`);
+
+  return { bike, van, game, bread, coffee, beer, sauce, pizza, pool, socks, fryer, pop, cards, hotel, wrench, coach, girder, crate, phone, bricks, tent };
 })();
 if (typeof module !== 'undefined') module.exports = ART;

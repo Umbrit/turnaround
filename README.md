@@ -31,7 +31,7 @@ Every company and person in Turnaround is made up.
 
 ## The game
 
-One page that holds the whole daily game: a Today screen, The Daily Case (two weeks of 7 cases that take turns), the four launch
+One page that holds the whole daily game: a Today screen, The Daily Case (three weeks of 7 cases that take turns), the four launch
 extras (Jargon, Shockwave, Breakpoint, Cash Gap) and four more daily games with 28 days each (The Mix, Pecking
 Order, Staffroom, Shortcut).
 `node build.js` inlines everything into `dist/index.html`; `scripts/build-web.js` then wraps that page into the website and the Android app.
@@ -70,7 +70,7 @@ UI tests need Playwright (`/opt/node22/lib/node_modules/playwright`) and Chrome.
 ## Rules worth knowing
 
 - Day 0 is Monday 7 December 2026. Each day's games come from `i % 7` (the newer games from `i % length`). The Daily Case
-  plays week `floor(i / 7) % 2`: week 1, then week 2, then week 1 again. Results are saved by day number, so a repeat week starts fresh.
+  plays week `floor(i / 7) % 3`: week 1, week 2, week 3, then week 1 again. Results are saved by day number, so a repeat week starts fresh.
 - Test mode (on by default in this build): tap any day of the week and it plays as today, counting towards the Fund and streak.
   On today, a Next week pill opens the same day a week on (the other week of cases); while testing another day, Today goes back.
   Off: future days lock, past days are practice.
@@ -79,20 +79,20 @@ UI tests need Playwright (`/opt/node22/lib/node_modules/playwright`) and Chrome.
   their own day only), and a finished one adds its line to the day's share text.
 - Cash Gap uses four months, not six, so the table fits a phone without scrolling; negatives are shown in brackets, like exam papers.
 
-## The Daily Case: two weeks
+## The Daily Case: three weeks
 
 Each case has 8 moves (pick up to 2) and one curveball, with a clue to it in the brief; Sunday's big case has 10 moves
 (pick 3) and two curveballs. Difficulty rises through the week. The right diagnosis sits in a different place each day.
 
-| Day | Level | Week 1 | Week 2 |
-| --- | --- | --- | --- |
-| Mon | Gentle | Fernhollow Cycles: cash flow timing. Best: Factoring | Tumbledough Pizza: labour turnover, staff leave for £1 an hour more. Best: Pay rise |
-| Tue | Steady | Gullrock Creamery: a new van paid for in the quietest months. Best: Lease the van + Christmas vouchers | Larkwater Leisure: competition from a £16 budget gym. Best: Swim school + Raise class prices |
-| Wed | Tricky | Boxfort Games: too much stock. Best: Smaller print runs + Clear old stock | Heelstone Socks: spare capacity, and a supermarket order below full cost. Best: Take the order + Yarn bulk deal |
-| Thu | Tricky | Crustworthy Bakery: a loss on every contract sandwich. Best: Raise the price + Oven instalments | Crispwell: 6,000 air fryers that can overheat. Best: Recall batch 7 + Claim from Thermion |
-| Fri | Hard | Kestrel Coffee Roasters: exchange rates. Best: Lock in the rate + Raise prices | Gingerbeck Drinks: a sugar tax, which starts early. Best: Delay the lorry + New recipes |
-| Sat | Hardest | Stonecrop Brewery: long-term things paid for with the overdraft. Best: Five-year loan + Sell the canning line | Paperlark Cards: £120,000 owed by one customer, which goes into administration. Best: Cash with order + Credit insurance |
-| Sun | Big case | Hotfoot Sauce Co.: overtrading. Best: Lease the machine + Factoring + Fixed chilli price | Sablewood Hotel: empty rooms, housekeepers leaving and a customer that collapses. Best: Crew contract + Pay rise + Payment up front |
+| Day | Level | Week 1 | Week 2 | Week 3 |
+| --- | --- | --- | --- | --- |
+| Mon | Gentle | Fernhollow Cycles: cash flow timing. Best: Factoring | Tumbledough Pizza: labour turnover, staff leave for £1 an hour more. Best: Pay rise | Plumbline Plumbers: prices that never kept up with costs. Best: Raise prices + Minimum charge |
+| Tue | Steady | Gullrock Creamery: a new van paid for in the quietest months. Best: Lease the van + Christmas vouchers | Larkwater Leisure: competition from a £16 budget gym. Best: Swim school + Raise class prices | Hobbledon Coach Tours: trips that never break even. Best: Cancel quiet trips + Group seats |
+| Wed | Tricky | Boxfort Games: too much stock. Best: Smaller print runs + Clear old stock | Heelstone Socks: spare capacity, and a supermarket order below full cost. Best: Take the order + Yarn bulk deal | Ironbridge Fabrication: 80% of sales from one customer, which walks. Best: Supply contract + Win new work |
+| Thu | Tricky | Crustworthy Bakery: a loss on every contract sandwich. Best: Raise the price + Oven instalments | Crispwell: 6,000 air fryers that can overheat. Best: Recall batch 7 + Claim from Thermion | Bramblecote Farm Shop: one supplier raises prices, then collapses. Best: Local growers + Raise prices |
+| Fri | Hard | Kestrel Coffee Roasters: exchange rates. Best: Lock in the rate + Raise prices | Gingerbeck Drinks: a sugar tax, which starts early. Best: Delay the lorry + New recipes | Quickmend Phone Repairs: head office costs more than the shops earn. Best: Smaller head office + Mail-in repairs |
+| Sat | Hardest | Stonecrop Brewery: long-term things paid for with the overdraft. Best: Five-year loan + Sell the canning line | Paperlark Cards: £120,000 owed by one customer, which goes into administration. Best: Cash with order + Credit insurance | Corbel & Stone Builders: fixed prices on dearer materials, and a customer holds back payment. Best: Price-rise clause + Buy materials ahead |
+| Sun | Big case | Hotfoot Sauce Co.: overtrading. Best: Lease the machine + Factoring + Fixed chilli price | Sablewood Hotel: empty rooms, housekeepers leaving and a customer that collapses. Best: Crew contract + Pay rise + Payment up front | Skylark Festival: one weekend of risk, cash arriving last. Best: Early-bird tickets + Insurance + Sponsors |
 
 ## The four more games (under More games)
 
