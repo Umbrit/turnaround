@@ -25,6 +25,7 @@ async function fake(p, answer) {
 }
 async function toDiag(p) {
   await p.evaluate(() => { const b = document.querySelector('[data-act=close][data-first]'); if (b && !document.getElementById('sheet').hidden) b.click(); });
+  if (await p.evaluate(() => document.body.dataset.step) === 'diag') return;
   const deck = await p.$('.deck');
   if (deck) { for (let k = 0; k < 6 && await p.$('#bnext'); k++) { await p.click('#bnext'); await p.waitForTimeout(350); } }
   else await p.click('[data-act=go][data-to=diag]');
@@ -64,9 +65,8 @@ const typeIn = async (p, t) => { await p.fill('#pitch-t', t); };
     const o2 = await overflow(p); ok(o2.h === 0 && o2.clip === 0 && !o2.wide.length, 'judged view fits ' + JSON.stringify(o2));
     // reload keeps the lock
     await p.reload(); await p.waitForTimeout(500);
-    await toDiag(p).catch(() => {});
-    if (!(await p.$('.pitch-done'))) { await p.evaluate(() => 0); }
-    ok(await p.$('.pitch-done') !== null, 'a reload keeps the locked pitch');
+    await toDiag(p);
+    ok(await p.$('.pitch-done') !== null, 'a reload keeps the locked pitch' + (await p.$('.pitch-done') ? '' : ' ' + await p.evaluate(() => document.body.dataset.step + ' ' + JSON.stringify(Store.peek(Shell.sel, 'cdraft')) + ' ' + document.getElementById('view').innerText.slice(0, 200))));
     // finish the case
     await p.click('#next'); await p.waitForTimeout(300);
     const best = await p.evaluate(() => CaseGame._days[Shell.sel % 7].E.BEST);
