@@ -18,6 +18,7 @@ public class MainActivity extends BridgeActivity {
         LiveUpdatePlugin.preflight(this);
         registerPlugin(LiveUpdatePlugin.class);
         registerPlugin(ShareImagePlugin.class);
+        registerPlugin(ReminderPlugin.class);
         registerPlugin(WidgetPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
