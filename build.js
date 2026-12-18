@@ -62,6 +62,7 @@ const css = [
   darkTokens(R('css/base.css')),
   R('css/hub.css'),
   has('css/extras.css') ? R('css/extras.css') : '',
+  has('css/badges.css') ? R('css/badges.css') : '',
   has('css/friends.css') ? R('css/friends.css') : '',
   ...VIEWS.filter(([, f]) => has('css/' + f)).map(([id, f]) => `/* ${id} */\n` + scopeCSS(R('css/' + f), '.v-' + id))
 ].join('\n');
@@ -78,6 +79,7 @@ const js = [
   R('core.js'),
   has('friends.js') ? R('friends.js') : '',
   R('hub.js'),
+  has('badges.js') ? R('badges.js') : '',
   has('extras.js') ? R('extras.js') : '',
   R('case/game.js'),
   ...['jargon/game.js', 'shock/game.js', 'brk/game.js', 'gap/game.js', 'mix/game.js', 'rank/game.js', 'staff/game.js', 'path/game.js'].filter(has).map(R),
