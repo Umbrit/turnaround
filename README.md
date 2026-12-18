@@ -31,7 +31,7 @@ Every company and person in Turnaround is made up.
 
 ## The game
 
-One page that holds the whole daily game: a Today screen, The Daily Case (five weeks of 7 cases that take turns), the four launch
+One page that holds the whole daily game: a Today screen, The Daily Case (six weeks of 7 cases that take turns), the four launch
 extras (Jargon, Shockwave, Breakpoint, Cash Gap) and four more daily games with 28 days each (The Mix, Pecking
 Order, Staffroom, Shortcut).
 `node build.js` inlines everything into `dist/index.html`; `scripts/build-web.js` then wraps that page into the website and the Android app.
@@ -47,7 +47,7 @@ Order, Staffroom, Shortcut).
 | `src/friends.js` | `Friends`: the friends leaderboard. Share codes (`TA1-…`) carry a name and a few numbers, opened as `#f=CODE` links or pasted; friends live in `Store.D.friends`. No server. |
 | `src/extras.js` | `XG`: the parts every quick game shares (how-to sheet, result block, share squares, practice flag), and the stats sheet and streak for the four more games. |
 | `src/order.js` | `ORDER(n, seed)`: a fixed shuffle from a text seed, so an option's position never gives the answer away. |
-| `src/case/` | The Daily Case: `engine.js` (the six-month sim and scoring), `cases.js` to `cases5.js` (numbers for weeks 1 to 5), `words.js` to `words5.js` (all their text), `art.js` (pictures), `game.js` (screens, and which week a day plays). |
+| `src/case/` | The Daily Case: `engine.js` (the six-month sim and scoring), `cases.js` to `cases6.js` (numbers for weeks 1 to 6), `words.js` to `words6.js` (all their text), `art.js` (pictures), `game.js` (screens, and which week a day plays). |
 | `src/jargon/` | Jargon: 287-term glossary and 28 daily puzzles (`words.js`), matching and reveals (`engine.js`), screens (`game.js`). |
 | `src/shock/`, `src/brk/` | Shockwave and Breakpoint: `data.js` (7 days each) and `game.js`. |
 | `src/gap/` | Cash Gap: `calc.js` (the forecast maths, solver and hints), `data.js` (7 forecasts), `game.js`. |
@@ -71,7 +71,7 @@ UI tests need Playwright (`/opt/node22/lib/node_modules/playwright`) and Chrome.
 ## Rules worth knowing
 
 - Day 0 is Monday 7 December 2026. Each day's games come from `i % 7` (the newer games from `i % length`). The Daily Case
-  plays week `floor(i / 7) % 5`: weeks 1 to 5, then week 1 again. Results are saved by day number, so a repeat week starts fresh.
+  plays week `floor(i / 7) % 6`: weeks 1 to 6, then week 1 again. Results are saved by day number, so a repeat week starts fresh.
 - Test mode (on by default in this build): tap any day of the week and it plays as today, counting towards the Fund and streak.
   On today, a Next week pill opens the same day a week on (the other week of cases); while testing another day, Today goes back.
   Off: future days lock, past days are practice.
@@ -80,7 +80,7 @@ UI tests need Playwright (`/opt/node22/lib/node_modules/playwright`) and Chrome.
   their own day only), and a finished one adds its line to the day's share text.
 - Cash Gap uses four months, not six, so the table fits a phone without scrolling; negatives are shown in brackets, like exam papers.
 
-## The Daily Case: five weeks
+## The Daily Case: six weeks
 
 Each case has 8 moves (pick up to 2) and one curveball, with a clue to it in the brief; Sunday's big case has 10 moves
 (pick 3) and two curveballs. Difficulty rises through the week. The right diagnosis sits in a different place each day.

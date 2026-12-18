@@ -167,7 +167,7 @@ const CASES6 = (() => {
     id: 'sat6', start: 10000, limit: -15000, headroom: 12000, best: ['giftaid', 'online'],
     diag: [{ id: 'income', pts: 20 }, { id: 'costs', pts: 0 }, { id: 'volunteers', pts: 0 }, { id: 'stock', pts: 10 }],
     cb: [{ month: 4 }],
-    clashes: [['paidstaff', 'giftaid']],
+    clashes: [['bigevent', 'lottery']],
     labels: {
       trade: 'Shop sales, less rent and running costs', fall: 'Donations falling as households cut back', giftaid: 'Claiming Gift Aid on donations: paperwork', giftgain: 'Gift Aid paid by the tax office', online: 'Selling the best donated items online: set-up',
       onlinegain: 'Online sales of the best items', lottery: 'Weekly lottery: prizes and set-up', lotterygain: 'Lottery tickets sold', bigevent: 'Charity ball: venue and food', eventgain: 'Charity ball raises money', paidstaff: 'Paid managers in place of volunteers',
@@ -192,7 +192,7 @@ const CASES6 = (() => {
   /* ---------------- Sunday: Oakheart Furniture (big case: up to three of ten moves, two curveballs) ---------------- */
   const SUN = build({
     id: 'sun6', start: 6000, limit: -25000, headroom: 15000, maxPicks: 3, best: ['localtimber', 'apprentices', 'export'],
-    diag: [{ id: 'growth', pts: 20 }, { id: 'costs', pts: 0 }, { id: 'prices', pts: 0 }, { id: 'quality', pts: 10 }],
+    diag: [{ id: 'growth', pts: 20 }, { id: 'costs', pts: 0 }, { id: 'prices', pts: 0 }, { id: 'exposure', pts: 10 }],
     cb: [{ month: 3 }, { month: 5 }],
     clashes: [['sellshowroom', 'online'], ['cutrange', 'newrange']],
     labels: {

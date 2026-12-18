@@ -1,8 +1,8 @@
-/* Turnaround: The Daily Case inside the app. Weeks of seven cases (Monday to Sunday) take turns: week 1, 2, 3, 4, 5, then week 1 again, and so on.
+/* Turnaround: The Daily Case inside the app. Weeks of seven cases (Monday to Sunday) take turns: week 1, 2 to 6, then week 1 again, and so on.
    Day 0 is Monday 7 December 2026.
    Steps: brief (swipeable cards on phones), diagnose, moves, stake, six months, result. Results and half-made plans are saved by day. */
 const CaseGame = (() => {
-const { ENGINE, CASES, CASES2, CASES3, CASES4, CASES5, WORDS, WORDS2, WORDS3, WORDS4, WORDS5, ART } = CASEMOD;
+const { ENGINE, CASES, CASES2, CASES3, CASES4, CASES5, CASES6, WORDS, WORDS2, WORDS3, WORDS4, WORDS5, WORDS6, ART } = CASEMOD;
 const FUND = ENGINE.FUND;
 let app = null;
 const RM = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -15,7 +15,7 @@ const andList = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' 
 const LET = 'ABCDEFGHIJKL';
 
 /* ---------- the weeks ---------- */
-const WEEKS = [[CASES, WORDS], [CASES2, WORDS2], [CASES3, WORDS3], [CASES4, WORDS4], [CASES5, WORDS5]].map(([cases, words], w) => {
+const WEEKS = [[CASES, WORDS], [CASES2, WORDS2], [CASES3, WORDS3], [CASES4, WORDS4], [CASES5, WORDS5], [CASES6, WORDS6]].map(([cases, words], w) => {
   const wd = words({ gbp }, cases);
   return { w, terms: wd.terms, days: cases.map((K, d) => ({ w, d, id: K.id, K, E: ENGINE.make(K), W: wd.days[K.id] })) };
 });

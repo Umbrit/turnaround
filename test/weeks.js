@@ -9,7 +9,7 @@
 const { open, close, seen, overflow } = require('./ui.js');
 const fs = require('fs');
 const SIZES = (process.argv[2] || '360x640,375x667,390x664,390x844,412x915,768x1024,1280x800').split(',').map(s => s.split('x').map(Number));
-const DAYS = process.argv[3] ? process.argv[3].split(',').flatMap(x => { const [a, b = a] = x.split('-').map(Number); return Array.from({ length: b - a + 1 }, (_, k) => a + k); }) : [...Array(35).keys()];
+const DAYS = process.argv[3] ? process.argv[3].split(',').flatMap(x => { const [a, b = a] = x.split('-').map(Number); return Array.from({ length: b - a + 1 }, (_, k) => a + k); }) : [...Array(42).keys()];
 const PARTS = (process.argv[4] || 'rotate,today,play,plans').split(',');
 const JOBS = Math.max(1, +process.env.JOBS || 3);
 const NOW = new Date(2026, 11, 9, 12).getTime(); /* Wednesday 9 December 2026: day 2, in week 1 */
@@ -32,15 +32,16 @@ const fitsOk = (o, scrollOk) => !(o.h > 0 || o.clip > 0 || o.wide.length || (o.v
 async function rotation() {
   console.log('The weeks take turns, and the test build’s pill moves between them');
   const p = await open({ w: 360, h: 640, save: seen(), now: NOW });
-  const ids = await p.evaluate(() => Array.from({ length: 42 }, (_, i) => CaseGame._day(i).id));
+  const ids = await p.evaluate(() => Array.from({ length: 49 }, (_, i) => CaseGame._day(i).id));
   ok(ids.slice(0, 7).join() === 'mon,tue,wed,thu,fri,sat,sun', `week 1 is days 0 to 6 (${ids.slice(0, 7)})`);
   ok(ids.slice(7, 14).join() === 'mon2,tue2,wed2,thu2,fri2,sat2,sun2', `week 2 is days 7 to 13 (${ids.slice(7, 14)})`);
   ok(ids.slice(14, 21).join() === 'mon3,tue3,wed3,thu3,fri3,sat3,sun3', `week 3 is days 14 to 20 (${ids.slice(14, 21)})`);
   ok(ids.slice(21, 28).join() === 'mon4,tue4,wed4,thu4,fri4,sat4,sun4', `week 4 is days 21 to 27 (${ids.slice(21, 28)})`);
   ok(ids.slice(28, 35).join() === 'mon5,tue5,wed5,thu5,fri5,sat5,sun5', `week 5 is days 28 to 34 (${ids.slice(28, 35)})`);
-  ok(ids.slice(35).join() === ids.slice(0, 7).join(), 'then week 1 comes round again');
+  ok(ids.slice(35, 42).join() === 'mon6,tue6,wed6,thu6,fri6,sat6,sun6', `week 6 is days 35 to 41 (${ids.slice(35, 42)})`);
+  ok(ids.slice(42).join() === ids.slice(0, 7).join(), 'then week 1 comes round again');
   const comp = await p.evaluate(() => CaseGame._weeks.map(w => w.days.map(d => d.W.company)));
-  ok(new Set(comp.flat()).size === 35, `35 different firms (${comp.flat().join(', ')})`);
+  ok(new Set(comp.flat()).size === 42, `42 different firms (${comp.flat().join(', ')})`);
 
   const state = () => p.evaluate(() => {
     const pill = document.querySelector('.hub .testpill'), r = pill && pill.getBoundingClientRect(), sub = document.querySelector('.hub-sub').getBoundingClientRect();
@@ -227,6 +228,6 @@ async function plans(i) {
     await pool(DAYS.map(i => () => plans(i)), JOBS);
   }
   await close();
-  console.log(fails.length ? `\n${fails.length} problems (${Math.round((Date.now() - t0) / 1000)}s)` : `\nAll five weeks check out (${Math.round((Date.now() - t0) / 1000)}s)`);
+  console.log(fails.length ? `\n${fails.length} problems (${Math.round((Date.now() - t0) / 1000)}s)` : `\nAll six weeks check out (${Math.round((Date.now() - t0) / 1000)}s)`);
   process.exit(fails.length ? 1 : 0);
 })().catch(async e => { console.error(e); await close(); process.exit(1); });
