@@ -186,6 +186,15 @@ async function inFront(why) {
   ok(/smoke reminder/.test(tryAdb('shell', 'dumpsys', 'notification', '--noredact')), 'a reminder notification shows on the phone');
   await js(`${R}.cancel().then(() => 'ok')`);
   ok(/"scheduled":false/.test(await js(`${R}.status().then(r => JSON.stringify(r))`)), 'switching it off clears it');
+  /* the home-screen widget: the page's note is kept, and the native side words it from the clock */
+  const W = "window.capacitorExports.registerPlugin('Widget')";
+  const dayNo = await js('Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5)');
+  await js(`${W}.update({ day: ${dayNo}, played: true, streak: 4 }).then(() => 'ok', e => 'ERR ' + e)`);
+  ok(/done \| 4 day streak/.test(await js(`${W}.status().then(r => r.text, e => 'ERR ' + e)`)), 'the widget says done with a 4 day streak');
+  await js(`${W}.update({ day: ${dayNo} - 1, played: true, streak: 4 }).then(() => 'ok')`);
+  ok(/not played \| 4 day streak at stake/.test(await js(`${W}.status().then(r => r.text)`)), 'a new day: not played, streak at stake');
+  await js(`${W}.update({ day: ${dayNo} - 3, played: true, streak: 4 }).then(() => 'ok')`);
+  ok(/not played \| Start a streak/.test(await js(`${W}.status().then(r => r.text)`)), 'after missed days the streak is gone');
 
   if (process.env.UPDATE_APK) await selfUpdate();
   finish();

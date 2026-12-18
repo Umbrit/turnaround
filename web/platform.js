@@ -15,6 +15,8 @@
   const Live = native && capx.Capacitor.isPluginAvailable('LiveUpdate') ? plugin('LiveUpdate') : null;
   /* the daily reminder only exists in an APK made since it arrived; older ones just don't show the row */
   const Rem = native && capx.Capacitor.isPluginAvailable('Reminder') ? plugin('Reminder') : null;
+  /* the home-screen widget only exists in an APK made since it arrived; older ones just don't show the row */
+  const Wid = native && capx.Capacitor.isPluginAvailable('Widget') ? plugin('Widget') : null;
   const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   const ua = navigator.userAgent;
   const android = /Android/i.test(ua);
@@ -176,6 +178,33 @@
     Shell.setShare(null, `To share the picture straight from the app, <a href="${esc(site)}get/" target="_blank" rel="noopener">get the latest app</a> and install it over this one. You keep your games.`);
   }
 
+
+  /* ---------- the home-screen widget: today's case played or not, and the streak ---------- */
+  let widgetSync = () => {};
+  if (Wid) {
+    /* the phone's local day number, the same count the native side makes */
+    const localDay = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5);
+    let last = '';
+    widgetSync = () => {
+      try {
+        if (Shell.today() !== Shell.real) return; /* a day picked in test mode isn't today: the widget is about the real day */
+        const o = { day: localDay(), played: !!Shell.counted(Shell.today()), streak: Shell.streak() };
+        const k = JSON.stringify(o);
+        if (k !== last) { last = k; Wid.update(o).catch(() => {}); }
+      } catch (e) { /* the widget is a nicety */ }
+    };
+    Shell.extend.settings(() => `<p class="sethead">Widget</p><div class="setlist"><button type="button" class="switchrow app-row" data-act="widget-pin"><span class="sw-txt"><b>Home-screen widget</b><span id="widget-d">Shows whether today’s case is played and your streak. Tap to add it.</span></span><span class="app-go" aria-hidden="true">${ic('down', 20)}</span></button></div>`);
+    Shell.extend.act('widget-pin', async () => {
+      let asked = false;
+      try { asked = (await Wid.pin()).asked; } catch (e) { asked = false; }
+      const d = document.getElementById('widget-d');
+      if (!asked && d) d.textContent = 'Press and hold an empty spot on your home screen, tap Widgets, then pick Turnaround.';
+    });
+    setTimeout(widgetSync, 600);
+    addEventListener('visibilitychange', widgetSync);
+    setInterval(widgetSync, 60000);
+  }
+
   /* Updates. At launch (and on coming back after a few hours) the website's version.json says what is newest:
        - a newer page: downloaded by the native side, checked, and used from the next start (or when you come back to
          the app, or at once from Settings). No install, nothing to do.
@@ -242,6 +271,7 @@
   }, 2500);
   App.addListener('appStateChange', s => {
     remindSync(); /* put away after playing: the next reminder moves to tomorrow */
+    widgetSync(); /* put away after playing: the widget shows the new state */
     if (!s.isActive) return;
     /* coming back to the app: a page that was downloaded while it was away can start now */
     if (staged && Live && !Shell.sheetOpen) Live.apply().catch(() => {});

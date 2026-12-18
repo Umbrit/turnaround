@@ -249,10 +249,15 @@ async function appLive(browser, scenario) {
     { name: 'App', methods: ['exitApp', 'getInfo', 'getLaunchUrl', 'getState', 'minimizeApp', 'removeAllListeners', 'toggleBackButtonHandler'].map(m).concat([{ name: 'addListener', rtype: 'callback' }, m('removeListener')]) },
     { name: 'SplashScreen', methods: [m('show'), m('hide')] },
     { name: 'Clipboard', methods: [m('write'), m('read')] },
+<<<<<<< HEAD
     { name: 'Reminder', methods: ['status', 'ask', 'schedule', 'cancel', 'test'].map(m) },
+=======
+    { name: 'Widget', methods: ['update', 'status', 'pin'].map(m) },
+>>>>>>> origin/main
     { name: 'LiveUpdate', methods: ['getInfo', 'ok', 'stage', 'apply'].map(m).concat([{ name: 'addListener', rtype: 'callback' }, m('removeListener')]) }
   ];
   const responses = {
+    'Widget.pin': { asked: true },
     'LiveUpdate.getInfo': { nativeApi: 1, versionCode: 1, versionName: '1.0.1' },
     'Reminder.ask': { allowed: true }, 'Reminder.schedule': { allowed: true },
     'LiveUpdate.stage': needsApp ? { status: 'needsApk' } : { status: 'staged', version: '1.0.999', build: 999 }
@@ -287,6 +292,7 @@ async function appLive(browser, scenario) {
   await p.click('[data-act=settings]');
   await p.waitForTimeout(250);
   if (!needsApp) {
+<<<<<<< HEAD
     /* the daily reminder: off until switched on, then one notification a day at the chosen time */
     ok(!names.includes('Reminder.schedule'), 'no reminder is set until the player asks', names);
     await p.click('#remind-sw');
@@ -301,6 +307,14 @@ async function appLive(browser, scenario) {
     await p.click('#remind-sw');
     await p.waitForTimeout(300);
     ok((await calls()).includes('Reminder.cancel'), 'switching it off cancels it');
+=======
+    /* the home-screen widget: told the day, whether today is played and the streak; can ask the launcher to add it */
+    const wc = await p.evaluate(() => window.__native.calls.filter(c => c.plugin === 'Widget' && c.method === 'update').map(c => c.options));
+    ok(wc.length >= 1 && wc[0].played === false && wc[0].streak === 0 && Math.abs(wc[0].day - Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 864e5)) <= 1, 'the widget is told today is not played yet', wc);
+    await p.click('[data-act=widget-pin]');
+    await p.waitForTimeout(250);
+    ok((await calls()).includes('Widget.pin'), 'the widget row asks the launcher to add it');
+>>>>>>> origin/main
     ok(names.includes('LiveUpdate.stage'), 'a newer page is downloaded by the native side', names);
     const st = await p.evaluate(() => window.__native.calls.find(c => c.method === 'stage').options);
     ok(st.site === SITE, 'asking the website only', st);
