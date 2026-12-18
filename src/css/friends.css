@@ -1,0 +1,14 @@
+/* the friends leaderboard sheet */
+.ft{display:flex;gap:4px;margin:0 0 10px;flex-wrap:wrap}
+.ft button{flex:1 1 auto;min-height:40px;padding:0 10px;border:2px solid var(--rule);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.ft button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.fb li{align-items:center;gap:10px;padding:6px 8px 6px 12px}
+.fb li.on{border-color:var(--blue)}
+.fb .fr{flex:none;width:18px;font-weight:800;color:var(--mute);font-variant-numeric:tabular-nums}
+.fb .fn{flex:1;min-width:0;display:flex;flex-direction:column}
+.fb .fn b{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fb .fn small{font-size:12px;color:var(--mute)}
+.fb .fv{flex:none;color:var(--ink)}
+.fb .fx{flex:none;width:32px;height:32px;display:grid;place-items:center;border:0;background:none;color:var(--mute);cursor:pointer}
+.finput{width:100%;box-sizing:border-box;min-height:44px;margin:0 0 8px;padding:0 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+.fnote{margin:8px 0;font-weight:700}
