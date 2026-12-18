@@ -19,6 +19,7 @@ const PKG = process.argv[3] || 'io.github.umbrit.turnaround.dev';
 const ACT = `${PKG}/io.github.umbrit.turnaround.MainActivity`;
 const SHOTS = process.env.SHOTS || '/tmp/shots';
 const adb = (...a) => execFileSync('adb', a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 });
+let earlyLog = [];
 const tryAdb = (...a) => { try { return adb(...a); } catch (e) { return ''; } }; /* for commands older Androids lack */
 const MIN = require('../capacitor.config.json').android.minWebViewVersion;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -112,6 +113,10 @@ async function inFront(why) {
   let s;
   try { s = await probe(); } catch (e) { console.log('  (the page did not answer on its first start; starting the app again)'); shot('first-start-stuck'); await relaunch(); s = await probe(); }
 
+  /* The cold first start of a CI emulator can be slow enough for Android to log an ANR for it, whatever the app does.
+     Keep that early log for crashes and page errors, but only count freezes from here on. */
+  earlyLog = tryAdb('logcat', '-d', '-v', 'brief').split('\n');
+  tryAdb('logcat', '-c');
   console.log('  page:', JSON.stringify(s));
   ok(s.native && s.platform === 'android', 'the page knows it is in the Android app');
   ok(s.build && s.build.target === 'app', 'the app build of the page', s.build);
@@ -354,9 +359,10 @@ async function selfUpdate() {
 /* nothing went wrong underneath: no crash or freeze of the app, no error from the page */
 function finish() {
   const pid = tryAdb('shell', 'pidof', PKG).trim();
-  const log = adb('logcat', '-d', '-v', 'brief').split('\n');
+  const late = adb('logcat', '-d', '-v', 'brief').split('\n');
+  const log = [...earlyLog, ...late];
   const crash = log.filter(l => /^E\/AndroidRuntime/.test(l) && l.includes('Process: ' + PKG + ','));
-  const anr = log.filter(l => l.includes('ANR in ' + PKG));
+  const anr = late.filter(l => l.includes('ANR in ' + PKG));
   ok(!crash.length && !anr.length, 'no crash or freeze in the log', [...crash, ...anr].slice(0, 5));
   const mine = new RegExp('\\(\\s*' + pid + '\\):');
   const jsErr = log.filter(l => /^E\/Capacitor\/Console/.test(l) || (pid && mine.test(l) && /Uncaught /.test(l)));

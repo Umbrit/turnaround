@@ -220,8 +220,8 @@ public class LiveUpdatePlugin extends Plugin {
         File fin = new File(root, "b" + build);
         deleteTree(fin);
         if (!tmp.renameTo(fin)) throw new Exception("could not keep the update");
-        c.getSharedPreferences(WebView.WEBVIEW_PREFS_NAME, Context.MODE_PRIVATE).edit().putString(WebView.CAP_SERVER_PATH, fin.getAbsolutePath()).apply();
-        mine().edit().putInt("tries", 0).putString("version", v.optString("version", "")).apply();
+        c.getSharedPreferences(WebView.WEBVIEW_PREFS_NAME, Context.MODE_PRIVATE).edit().putString(WebView.CAP_SERVER_PATH, fin.getAbsolutePath()).commit(); /* commit: written before we return, so a quick app stop cannot lose it */
+        mine().edit().putInt("tries", 0).putString("version", v.optString("version", "")).commit();
         out.put("status", "staged");
         out.put("build", build);
         out.put("version", v.optString("version", ""));
@@ -235,7 +235,7 @@ public class LiveUpdatePlugin extends Plugin {
             call.reject("nothing staged");
             return;
         }
-        mine().edit().putInt("tries", 1).apply();
+        mine().edit().putInt("tries", 1).commit();
         Activity a = getActivity();
         a.runOnUiThread(() -> getBridge().setServerBasePath(path));
         call.resolve();
