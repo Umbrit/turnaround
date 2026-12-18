@@ -358,6 +358,66 @@ ${t ? tag(158, 120, -6, '+10% wages', 150, 110) : ''}`);
 <g transform="translate(34 84) rotate(-8)"><rect x="0" y="0" width="44" height="30" rx="3" fill="${W}" stroke="${INK}" stroke-width="3"/><path d="M6 10h32M6 18h22" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/></g>
 ${t ? tag(150, 112, 8, '£75k', 160, 126) : ''}`);
 
-  return { bike, van, game, bread, coffee, beer, sauce, pizza, pool, socks, fryer, pop, cards, hotel, wrench, coach, girder, crate, phone, bricks, tent, pens, yoghurt, boot, caravan, flapjack, carwash, gift };
+  /* Snippet & Co Salon: a barber's chair with scissors and a comb, and an empty appointment book. */
+  const salon = t => svg(`${shadow()}
+<path d="M64 128V92q0-16 16-16h26q16 0 16 16v36z" fill="${B}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M62 76V36q0-12 12-12h38q12 0 12 12v40" fill="${R}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M56 94h12M124 94h12" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M80 128v8M112 128v8" stroke="${INK}" stroke-width="5"/>
+<g transform="translate(168 56) rotate(24)"><path d="M0 0 22 60M0 0 -22 60" stroke="${INK}" stroke-width="5.5" stroke-linecap="round"/><circle cx="-26" cy="68" r="10" fill="none" stroke="${Y}" stroke-width="5"/><circle cx="26" cy="68" r="10" fill="none" stroke="${Y}" stroke-width="5"/><circle cx="0" cy="0" r="4" fill="${INK}"/></g>
+<g transform="translate(176 96) rotate(-10)"><rect x="0" y="0" width="40" height="28" rx="3" fill="${W}" stroke="${INK}" stroke-width="3"/><path d="M8 9h24M8 16h24M8 23h12" stroke="${INK}" stroke-width="2.2" stroke-linecap="round" opacity=".5"/></g>
+${t ? tag(150, 18, 6, 'Empty chairs', 156, 30) : ''}`);
+
+  /* Pennant Printers: a printing press feeding out a stack of paper, with a stack of bills. */
+  const printer = t => svg(`${shadow(120, 106)}
+<rect x="30" y="52" width="130" height="68" rx="5" fill="${B}" stroke="${INK}" stroke-width="4.5"/>
+<rect x="44" y="64" width="64" height="26" rx="3" fill="${W}" stroke="${INK}" stroke-width="3"/><circle cx="132" cy="78" r="12" fill="${Y}" stroke="${INK}" stroke-width="3.5"/><circle cx="132" cy="78" r="4" fill="${INK}"/>
+<path d="M44 120v10M146 120v10" stroke="${INK}" stroke-width="6"/>
+<path d="M50 52V32q0-6 6-6h60q6 0 6 6v20" fill="${W}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M160 100h54v-8h-50zM160 112h54v-8h-50zM160 124h54v-8h-50z" fill="${W}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+<path d="M176 84l12-10 12 10 8-18 4 18" fill="none" stroke="${R}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+${t ? tag(50, 12, -6, 'Over budget', 66, 28) : ''}`);
+
+  /* Tarragon Takeaway: a scooter with a delivery box and a phone showing an app. */
+  const takeaway = t => svg(`${shadow()}
+<circle cx="62" cy="114" r="20" fill="${INK}"/><circle cx="62" cy="114" r="8" fill="${Y}"/><circle cx="176" cy="114" r="20" fill="${INK}"/><circle cx="176" cy="114" r="8" fill="${Y}"/>
+<path d="M62 114 92 92h44l18 22M136 92l14-44h16" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M84 94h58l-6 10H88z" fill="${R}" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+<rect x="30" y="38" width="56" height="48" rx="5" fill="${Y}" stroke="${INK}" stroke-width="4.5"/><path d="M30 54h56" stroke="${INK}" stroke-width="3.5"/><path d="M44 70h28" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+<g transform="translate(176 20) rotate(8)"><rect x="0" y="0" width="34" height="56" rx="6" fill="${W}" stroke="${INK}" stroke-width="4"/><rect x="6" y="10" width="22" height="26" rx="3" fill="${R}"/><text x="17" y="28" text-anchor="middle" font-size="14" font-weight="800" fill="${W}">%</text><path d="M10 46h14" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></g>
+${t ? tag(90, 22, -4, '+£1,500 a month', 104, 38) : ''}`);
+
+  /* Little Acorn Nursery: a stack of letter blocks with an acorn on top, and a tiny teddy. */
+  const nursery = t => svg(`${shadow()}
+<rect x="52" y="86" width="44" height="42" rx="4" fill="${R}" stroke="${INK}" stroke-width="4.5"/><rect x="100" y="86" width="44" height="42" rx="4" fill="${B}" stroke="${INK}" stroke-width="4.5"/><rect x="76" y="44" width="44" height="42" rx="4" fill="${Y}" stroke="${INK}" stroke-width="4.5"/>
+<g font-size="26" font-weight="800" text-anchor="middle" fill="${W}" style="stroke:${INK};stroke-width:1.2px"><text x="74" y="118">A</text><text x="122" y="118">B</text></g><text x="98" y="76" text-anchor="middle" font-size="26" font-weight="800" fill="${INK}">C</text>
+<path d="M86 30q12-10 24 0v10H86z" fill="#c27a3e" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><path d="M98 18v-8" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/><path d="M88 40h20l-10 14z" fill="#e0a368" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+<g transform="translate(184 94)"><circle cx="0" cy="-6" r="14" fill="#c27a3e" stroke="${INK}" stroke-width="3.5"/><circle cx="-11" cy="-18" r="6" fill="#c27a3e" stroke="${INK}" stroke-width="3"/><circle cx="11" cy="-18" r="6" fill="#c27a3e" stroke="${INK}" stroke-width="3"/><ellipse cx="0" cy="18" rx="16" ry="16" fill="#c27a3e" stroke="${INK}" stroke-width="3.5"/><circle cx="-5" cy="-8" r="2.2" fill="${INK}"/><circle cx="5" cy="-8" r="2.2" fill="${INK}"/><ellipse cx="0" cy="-1" rx="4" ry="3" fill="#e0a368" stroke="${INK}" stroke-width="2"/></g>
+${t ? tag(140, 26, 8, '1 adult : 4', 148, 40) : ''}`);
+
+  /* Brightbarrel Cold Store: a freezer door with a snowflake, and a meter spinning. */
+  const coldstore = t => svg(`${shadow(120, 108)}
+<rect x="34" y="26" width="108" height="102" rx="5" fill="${W}" stroke="${INK}" stroke-width="4.5"/><rect x="46" y="38" width="84" height="78" rx="3" fill="#cfe6ff" stroke="${INK}" stroke-width="3.5"/><path d="M122 62v30" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+<g transform="translate(88 77)" stroke="${B}" stroke-width="4.5" stroke-linecap="round"><path d="M0-26V26M-22-13 22 13M-22 13 22-13"/><path d="M-6-22 0-16 6-22M-6 22 0 16 6 22"/></g>
+<g transform="translate(184 70)"><circle r="30" fill="${W}" stroke="${INK}" stroke-width="4.5"/><path d="M-20 12A22 22 0 0 1 20 12" fill="none" stroke="${INK}" stroke-width="3"/><path d="M0 10 14-10" stroke="${R}" stroke-width="5" stroke-linecap="round"/><circle r="4" fill="${INK}"/><path d="M-14 24h28" stroke="${INK}" stroke-width="3" stroke-linecap="round"/></g>
+<path d="M170 112h30" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+${t ? tag(150, 112, 4, '+£6,000 a month', 160, 100) : ''}`);
+
+  /* Halcyon Robotics: a small robot waving beside a money jar. */
+  const robot = t => svg(`${shadow()}
+<rect x="62" y="60" width="64" height="58" rx="8" fill="${B}" stroke="${INK}" stroke-width="4.5"/><rect x="72" y="22" width="44" height="34" rx="8" fill="${W}" stroke="${INK}" stroke-width="4.5"/>
+<circle cx="86" cy="38" r="6" fill="${Y}" stroke="${INK}" stroke-width="2.6"/><circle cx="102" cy="38" r="6" fill="${Y}" stroke="${INK}" stroke-width="2.6"/><path d="M84 48h18" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="M94 22v-10" stroke="${INK}" stroke-width="3.5"/><circle cx="94" cy="10" r="4" fill="${R}" stroke="${INK}" stroke-width="2.6"/>
+<path d="M62 72 40 56M126 72l22 14" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M78 118v12M110 118v12" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>
+<rect x="80" y="76" width="28" height="20" rx="3" fill="${W}" stroke="${INK}" stroke-width="3"/><path d="M86 86h16" stroke="${R}" stroke-width="3.4" stroke-linecap="round"/>
+<g transform="translate(180 62)"><path d="M-22 0h44v50q0 10-10 10h-24q-10 0-10-10z" fill="#cfe6ff" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><rect x="-26" y="-8" width="52" height="10" rx="3" fill="${INK}"/><circle cx="-6" cy="38" r="9" fill="${Y}" stroke="${INK}" stroke-width="2.6"/><circle cx="8" cy="46" r="9" fill="${Y}" stroke="${INK}" stroke-width="2.6"/><text x="0" y="22" text-anchor="middle" font-size="17" font-weight="800" fill="${INK}">£</text></g>
+${t ? tag(140, 18, 6, 'Run out by May', 150, 32) : ''}`);
+
+  /* Marshbank Rovers FC: a football in front of a goal with a floodlight. */
+  const football = t => svg(`${shadow(120, 108)}
+<path d="M28 124V54h108v70" fill="none" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M28 66h108M28 80h108M28 94h108M28 108h108M46 54v70M64 54v70M82 54v70M100 54v70M118 54v70" stroke="${INK}" stroke-width="1.4" opacity=".45"/>
+<circle cx="102" cy="104" r="26" fill="${W}" stroke="${INK}" stroke-width="4.5"/><path d="M102 90l12 8-4 14H94l-4-14z" fill="${INK}"/><path d="M102 90V78M114 98l11-5M110 112l8 9M94 112l-8 9M90 98l-11-5" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/>
+<g transform="translate(196 22)"><path d="M0 0v100" stroke="${INK}" stroke-width="5"/><rect x="-22" y="-8" width="44" height="22" rx="3" fill="${Y}" stroke="${INK}" stroke-width="3.5"/><path d="M-12-8v22M0-8v22M12-8v22" stroke="${INK}" stroke-width="2"/><path d="M-18 18l-8 18M0 18v22M18 18l8 18" stroke="${Y}" stroke-width="4" stroke-linecap="round" opacity=".8"/></g>
+${t ? tag(28, 22, -6, '1 in 3 pay', 50, 38) : ''}`);
+
+  return { bike, van, game, bread, coffee, beer, sauce, pizza, pool, socks, fryer, pop, cards, hotel, wrench, coach, girder, crate, phone, bricks, tent, pens, yoghurt, boot, caravan, flapjack, carwash, gift, salon, printer, takeaway, nursery, coldstore, robot, football };
 })();
 if (typeof module !== 'undefined') module.exports = ART;
