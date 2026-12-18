@@ -278,7 +278,36 @@ const Shell = (() => {
     ${nx ? `<div class="fs-track" aria-hidden="true"><i style="width:${pc}%"></i></div><p class="small" style="margin:6px 0 12px">${gbp(nx[0] - f)} more to become <b>${esc(nx[1])}</b>.</p>` : '<p class="small" style="margin:6px 0 12px">You’ve reached the top of the ladder.</p>'}
     <p>Stake up to £30,000 of it on each day’s case. If the company survives, you get the stake back plus <span class="nw">(score − 50)%</span>. If it goes under, the stake is gone.</p>
     <ol class="ladder">${TITLES.map(x => `<li class="${x === t ? 'on' : f >= x[0] ? 'past' : ''}"><span>${esc(x[1])}</span><b>${x[0] ? 'from ' + U.kgbp(x[0]) : 'to start'}</b></li>`).join('')}</ol>
-    <p class="small">This week: ${week.length ? `${week.length} ${week.length === 1 ? 'case' : 'cases'}, ${wk ? sgn(wk) : 'no change'}` : 'no cases yet'}. Streak ${str}, best ${Math.max(str, bestStreak())}.</p>`, { from, name: 'fund' });
+    <p class="small">This week: ${week.length ? `${week.length} ${week.length === 1 ? 'case' : 'cases'}, ${wk ? sgn(wk) : 'no change'}` : 'no cases yet'}. Streak ${str}, best ${Math.max(str, bestStreak())}.</p>
+    <button class="btn alt" type="button" data-act="recap">${ic('share')}Weekly recap</button>`, { from, name: 'fund' });
+  }
+
+  /* ---------- the weekly recap: the week's case scores, Fund change and streak, shared as the same picture card ---------- */
+  function recapData(i) {
+    const mon = i - (i % 7), days = [];
+    let n = 0, sum = 0, fnd = 0;
+    for (let k = mon; k < mon + 7; k++) {
+      const c = Store.peek(k, 'case'), ok = c && !c.prac && Number.isFinite(c.score);
+      days.push({ d: U.DAYS[U.dateOf(k).getDay()].slice(0, 3), score: ok ? c.score : null, bad: !!(ok && !c.survived) });
+      if (ok) { n++; sum += c.score; fnd += Number.isFinite(c.fund) ? c.fund : 0; }
+    }
+    return { mon, days, n, avg: n ? Math.round(sum / n) : 0, fund: fnd, streak: streak() };
+  }
+  function recapText(i) {
+    const r = recapData(i);
+    const out = [`Turnaround: Weekly recap · ${U.shortDate(U.dateOf(r.mon))} to ${U.shortDate(U.dateOf(r.mon + 6))}`];
+    out.push(r.n ? `${r.n} ${r.n === 1 ? 'case' : 'cases'}, average ${r.avg}/100` : 'No cases this week');
+    out.push(r.days.map(x => `${x.d} ${x.score == null ? '-' : x.score}`).join(' · '));
+    out.push(`Fund ${r.fund ? U.sgn(r.fund) : 'unchanged'} · Streak ${r.streak}`);
+    return U.plain(out.join('\n'));
+  }
+  function recapSheet(from, i) {
+    const r = recapData(i == null ? today() : i), t = recapText(i == null ? today() : i);
+    sheet(`<h2 id="sheet-t">Your week</h2>
+    <p class="small" style="margin:0 0 10px">${esc(U.shortDate(U.dateOf(r.mon)))} to ${esc(U.shortDate(U.dateOf(r.mon + 6)))}</p>
+    <ol class="ladder recap">${r.days.map(x => `<li><span>${esc(x.d)}</span><b>${x.score == null ? '–' : x.score + (x.bad ? ' (went under)' : '')}</b></li>`).join('')}</ol>
+    <p>${r.n ? `<b>${r.n} ${r.n === 1 ? 'case' : 'cases'}</b>, average <b>${r.avg}</b>. ` : 'No cases played yet this week. '}Fund <b class="nw">${r.fund ? sgn(r.fund) : 'unchanged'}</b>. Streak <b>${r.streak}</b>.</p>
+    <button class="btn" type="button" data-act="sharerecap" data-first>${ic('share')}Share my week</button>`, { from, name: 'recap' });
   }
 
   /* ---------- the day's share text ---------- */
@@ -427,7 +456,7 @@ const Shell = (() => {
     /* the words that travel with the picture: a short friendly line and the link, not the whole text scorecard */
     const link = String((window.TURNAROUND_BUILD || {}).site || '').replace(/\/?$/, '');
     const g = made.data.game, what = /^(Your day|)$/.test(g) ? 'score' : g.replace(/^The /, '') + ' score';
-    const caption = `Look at my Turnaround ${what} today!${link ? ' Try it: ' + link : ''}`;
+    const caption = `Look at my Turnaround ${/^Weekly recap/.test(g) ? 'week' : what + ' today'}!${link ? ' Try it: ' + link : ''}`;
     const canWeb = () => { try { return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { return false; } };
     const go = async () => {
       if (nativeShare) await nativeShare({ blob: made.blob, name, text: caption, title });
@@ -508,6 +537,8 @@ const Shell = (() => {
     else if (a === 'untoast') clearToast();
     else if (a === 'open') { closeSheet(); open(t.dataset.g); }
     else if (a === 'next') { closeSheet(); goNext(t.dataset.from); }
+    else if (a === 'recap') { clearToast(); recapSheet(t); }
+    else if (a === 'sharerecap') copyText(recapText(today()), t, 'Your week');
     else if (a === 'shareday') copyText(dayText(S.sel), t, 'Your day');
     else if (EXT.acts[a]) EXT.acts[a](t, e);
     else if (S.view === 'today') Hub.act(a, t, e);
@@ -554,6 +585,12 @@ const Shell = (() => {
   /* a gentle reminder, once a day: a streak is running and today's case isn't played yet */
   function nudge() {
     const t = today(), n = streak();
+    /* Sundays: the week's recap, once, if any case was played in it */
+    if (t % 7 === 6 && S.sel === t && Store.D.seen.recap !== t && recapData(t).n) {
+      Store.D.seen.recap = t; Store.save();
+      toast('Your week is ready. <button type="button" class="btn alt" data-act="recap" style="margin-left:8px;padding:4px 12px;min-height:0">See recap</button>', 7000);
+      return;
+    }
     if (n < 1 || S.sel !== t || counted(t) || Store.D.seen.nudge === t) return;
     Store.D.seen.nudge = t; Store.save();
     toast(`Your ${n}-day streak is alive. Play today’s case to keep it going.`, 5200);
