@@ -22,6 +22,13 @@ async function open(o = {}) {
   await p.goto((o.file || FILE) + (o.hash ? '#' + o.hash : ''));
   await p.evaluate(() => document.fonts.ready);
   await p.waitForTimeout(o.wait ?? 300);
+  /* headless Chrome sometimes drops a file:// page's saved state across a reload, so a reload carries the save over by hand */
+  const reload = p.reload.bind(p);
+  p.reload = async (...a) => {
+    const snap = await p.evaluate(() => localStorage.getItem('turnaround.app.v1'));
+    await p.addInitScript(s => { if (s) localStorage.setItem('turnaround.app.v1', s); }, snap);
+    return reload(...a);
+  };
   p.errors = errors;
   p.ctx = ctx;
   return p;
