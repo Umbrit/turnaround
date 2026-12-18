@@ -1,7 +1,7 @@
 // Solver: plays every plan of every case, in every week, and checks each day is well designed.
 // usage: node test/solve.js [case id or week (w1, w2) = all] [rows=14]
 const ENGINE = require('../src/case/engine.js');
-const WEEKS = [require('../src/case/cases.js'), require('../src/case/cases2.js'), require('../src/case/cases3.js'), require('../src/case/cases4.js'), require('../src/case/cases5.js')];
+const WEEKS = [require('../src/case/cases.js'), require('../src/case/cases2.js'), require('../src/case/cases3.js'), require('../src/case/cases4.js'), require('../src/case/cases5.js'), require('../src/case/cases6.js')];
 const [only = 'all', rowsArg = '14'] = process.argv.slice(2);
 const ROWS = +rowsArg;
 const k = v => (v / 1000).toFixed(1).replace(/\.0$/, '');
