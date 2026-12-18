@@ -90,7 +90,7 @@ const CASES5 = (() => {
     clashes: [['exclusive', 'ownorders']],
     labels: {
       trade: 'Orders, less food, wages and bills', commission: 'DashDrop’s rising commission', ownset: 'Own website and app', own: 'Direct orders, no commission', passon: 'Dearer menu on the apps, less lost orders',
-      minorder: 'Minimum order on the apps', exclusive: 'Exclusive deal: lower commission', exclusivelost: 'Orders lost from other apps', cutmenu: 'Smaller menu: less waste', loyalty: 'Loyalty stamps', ads: 'Advertising', adsales: 'Extra orders from the adverts',
+      loyal: 'Regulars who come back for stamps', minorder: 'Minimum order on the apps', exclusive: 'Exclusive deal: lower commission', exclusivelost: 'Orders lost from other apps', cutmenu: 'Smaller menu: less waste', loyalty: 'Loyalty stamps', ads: 'Advertising', adsales: 'Extra orders from the adverts',
       loanin: 'Bank loan arrives', repay: 'Loan repayments', cloud: 'DashDrop opens its own kitchen nearby'
     },
     base: [['trade', 1, 6, 1000], ['commission', 2, 6, m => -[0, 1500, 3000, 3000, 3000, 3000][m - 1]]],

@@ -2,7 +2,7 @@
 // usage: node test/check.js
 const ENGINE = require('../src/case/engine.js');
 const ART = require('../src/case/art.js');
-const WEEKS = [[require('../src/case/cases.js'), require('../src/case/words.js')], [require('../src/case/cases2.js'), require('../src/case/words2.js')], [require('../src/case/cases3.js'), require('../src/case/words3.js')], [require('../src/case/cases4.js'), require('../src/case/words4.js')]];
+const WEEKS = [[require('../src/case/cases.js'), require('../src/case/words.js')], [require('../src/case/cases2.js'), require('../src/case/words2.js')], [require('../src/case/cases3.js'), require('../src/case/words3.js')], [require('../src/case/cases4.js'), require('../src/case/words4.js')], [require('../src/case/cases5.js'), require('../src/case/words5.js')]];
 const WJ = '⁠', MINUS = '−' + WJ;
 const gbp = v => (Math.round(v) < 0 ? MINUS : '') + '£' + Math.abs(Math.round(v)).toLocaleString('en-GB');
 let bad = 0;
