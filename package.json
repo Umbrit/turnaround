@@ -12,7 +12,7 @@
     "title": "Turnaround: the daily business puzzle game",
     "searchEngines": true,
     "nativeApi": 2,
-    "pitchUrl": ""
+    "pitchUrl": "https://turnaround-pitch.robloxamrit.workers.dev"
   },
   "scripts": {
     "build": "node build.js && node scripts/build-web.js",
