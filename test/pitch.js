@@ -9,6 +9,8 @@ const URL_ = 'https://pitch.test/judge';
 const src = fs.readFileSync(path.join(__dirname, '..', 'dist', 'index.html'), 'utf8');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pitch-'));
 const withUrl = path.join(dir, 'index.html');
+const noUrl = path.join(dir, 'none.html');
+fs.writeFileSync(noUrl, src.replace(/const PITCH_URL = "[^"]*";/, 'const PITCH_URL = "";'));
 fs.writeFileSync(withUrl, src.replace(/const PITCH_URL = "[^"]*";/, `const PITCH_URL = ${JSON.stringify(URL_)};`));
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type' };
 
@@ -38,7 +40,7 @@ const typeIn = async (p, t) => { await p.fill('#pitch-t', t); };
     const [w, h] = sz.split('x').map(Number);
     console.log('\n' + sz);
     // 1. no URL set: no Pitch switch at all
-    let p = await open({ w, h, save: seen(), hash: 'case' });
+    let p = await open({ w, h, save: seen(), hash: 'case', file: 'file://' + noUrl });
     await toDiag(p);
     ok(await p.$('.opt') !== null && await p.$('.seg') === null, 'no Worker set: plain Pick, no switch');
     await p.close();
