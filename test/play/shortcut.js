@@ -1,6 +1,6 @@
 // Plays one game of Shortcut: a wrong path first, then the critical path; checks every task box fits.
 module.exports = async (p, snap) => {
-  const info = await p.evaluate(() => { const c = PathGame._cpm(PathGame._data[Shell.sel % PathGame._data.length]); const wrong = c.paths.filter(x => x.days < c.end).sort((a, b) => a.days - b.days)[0]; return { crit: c.crit, wrong: wrong.ids }; });
+  const info = await p.evaluate(() => { const c = PathGame._cpm(PathGame._puzzle(Shell.sel)); const wrong = c.paths.filter(x => x.days < c.end).sort((a, b) => a.days - b.days)[0]; return { crit: c.crit, wrong: wrong.ids }; });
   for (const id of info.wrong) { await p.click(`.ph-t[data-id="${id}"]`); await p.waitForTimeout(80); }
   await snap('shortcut-picked');
   await p.click('#phcheck'); await p.waitForTimeout(250);

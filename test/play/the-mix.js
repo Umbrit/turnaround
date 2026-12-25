@@ -1,7 +1,7 @@
 // Plays one Mix: a first try with no fits, then either the right mix (a win) or two more wrong tries
 // (a loss, the tallest finished screen). Even days win, odd days lose; PLAY_LOSE=1 or 0 forces one.
 module.exports = async (p, snap) => {
-  const { ps, day } = await p.evaluate(() => ({ ps: MixGame._data[Shell.sel % MixGame._data.length].ps.map(([, o]) => o.map(x => x[1])), day: Shell.sel }));
+  const { ps, day } = await p.evaluate(() => ({ ps: MixGame._puzzle(Shell.sel).ps.map(([, o]) => o.map(x => x[1])), day: Shell.sel }));
   const lose = process.env.PLAY_LOSE ? process.env.PLAY_LOSE === '1' : day % 2 === 1;
   const row = j => `.mx-row:nth-child(${j + 1})`;
   /* first try: the close option for each P */

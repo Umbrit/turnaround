@@ -2,7 +2,7 @@
 // The game sends a typed diagnosis; the Worker asks a free OpenRouter model which of the case's diagnoses it
 // matches, and sends back a short, neutral summary and one tip. It never says whether the diagnosis is right.
 // Secrets and settings (Cloudflare dashboard or `wrangler secret put`): OPENROUTER_KEY (secret),
-// MODELS (optional, comma list, default openrouter/free), ALLOWED_ORIGINS (optional, comma list).
+// MODELS (optional, comma list, default openrouter/free, asked twice at most), ALLOWED_ORIGINS (optional, comma list).
 
 const DEFAULT_ORIGINS = ['https://umbrit.github.io', 'https://localhost', 'http://localhost'];
 const MAX_TEXT = 500;
@@ -54,8 +54,10 @@ function parse(content, options) {
   return { match, summary, tip: clean(o.tip) };
 }
 
+/* The free router picks a different model each time. Some think before they answer, so leave room for that; if one
+   answers with nothing useful, the next in the list is asked (by default the router again). */
 async function judge(r, env, fetchFn) {
-  const models = (env.MODELS || 'openrouter/free').split(',').map(s => s.trim()).filter(Boolean);
+  const models = (env.MODELS || 'openrouter/free,openrouter/free').split(',').map(s => s.trim()).filter(Boolean);
   let limited = false;
   for (const model of models) {
     let res;
@@ -63,7 +65,7 @@ async function judge(r, env, fetchFn) {
       res = await fetchFn('https://openrouter.ai/api/v1/chat/completions', {
         method: 'POST',
         headers: { authorization: `Bearer ${env.OPENROUTER_KEY}`, 'content-type': 'application/json', 'x-title': 'Turnaround' },
-        body: JSON.stringify({ model, messages: prompt(r), temperature: 0.2, max_tokens: 300 })
+        body: JSON.stringify({ model, messages: prompt(r), temperature: 0.2, max_tokens: 1500, reasoning: { effort: 'low' } })
       });
     } catch (e) { continue; }
     if (res.status === 429 || res.status === 402) { limited = true; continue; }

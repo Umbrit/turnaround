@@ -19,7 +19,7 @@ const G = {
   streakRule: 'Your streak counts days in a row solved.'
 };
 let app = null, DAY = 0, P = RANK[0], picked = -1;
-const pz = i => RANK[((i % RANK.length) + RANK.length) % RANK.length];
+const nth = Store.deck('rank', RANK.length), pz = i => RANK[nth(i)];
 const value = (p, f) => RANK.value(p, f);
 const right = p => RANK.right(p);
 const fresh = () => ({ o: P.firms.map((f, k) => k), t: [], lock: [0, 0, 0, 0, 0], st: 'play' });
@@ -163,5 +163,5 @@ function status(i) {
   if (r && r.t && r.t.length) { const left = TRIES - r.t.length; return { state: 'play', done: false, line: `${left} ${left === 1 ? 'try' : 'tries'} left`, say: `${left} tries left` }; }
   return { state: 'new', done: false, line: p.tag, say: `${p.measure}, not played` };
 }
-return { id: 'rank', name: 'Pecking Order', icon: U.ic('order', 22), blurb: 'Rank five firms by a measure from their accounts.', mount, unmount, act, key, onSetting, status, _data: RANK, _right: right, _shown: shown, _cell: cell };
+return { id: 'rank', name: 'Pecking Order', icon: U.ic('order', 22), blurb: 'Rank five firms by a measure from their accounts.', mount, unmount, act, key, onSetting, status, _data: RANK, _puzzle: pz, _right: right, _shown: shown, _cell: cell };
 })();
