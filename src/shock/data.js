@@ -255,7 +255,7 @@ const SHOCK = [
     h: 'Big firms must pay small suppliers within 60 days',
     dek: 'Many take 90 days or more today. Under the new law, late payers will be fined.',
     firms: [
-      ['Hem & Haw Uniforms', 'Sells uniforms to big firms that pay in 90 days.', 'up', 'Its money arrives a month sooner, so it has more cash to pay staff and buy cloth.'],
+      ['Hem & Haw Uniforms', 'A small firm whose big customers pay in 90 days.', 'up', 'Its money arrives a month sooner, so it has more cash to pay staff and buy cloth.'],
       ['Waitless Finance', 'Lends small firms money against their unpaid invoices.', 'down', 'If small firms are paid sooner, fewer need to borrow while they wait.'],
       ['Colossal Foods', 'A food giant. It pays its suppliers after 90 days.', 'down', 'It must pay a month earlier. That’s a month of free credit gone, so it needs more cash.'],
       ['Shortback Barbers', 'Cuts hair. Customers pay before they leave.', 'none', 'Nobody owes it money, so a law about late payment changes nothing.'],
