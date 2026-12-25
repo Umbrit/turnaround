@@ -56,6 +56,8 @@
 .xg-re.told .pk-h,.xg-re.told .pk-r{grid-template-columns:minmax(0,1fr) auto}
 .xg-re .pk-r{position:relative;padding-left:12px}
 .xg-re .pk-h{padding-left:12px}
+.xg-re .pk-h span:nth-child(n+2){text-align:right}
+.xg-re .pk-f b{white-space:normal;overflow:visible;line-height:1.15}
 .xg-re .pk-r.right{background:var(--y);color:#111;border-color:#111}
 .xg-re .pk-r.right small{color:#4f4a33}
 .xg-re .pk-r.wrong{background:var(--red-pale);border-color:var(--red)}

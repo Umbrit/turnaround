@@ -157,6 +157,13 @@
  .excl{margin-top:10px}.excl-h{margin-bottom:5px}.excl-h .ex-more{min-height:28px}
 }
 .cc.tighter .cc-hook{-webkit-line-clamp:1}
+/* a finished case on a small phone: the stamp, the score and the Fund change stay on one line */
+.cc.tight .cc-res{gap:6px 8px}
+.cc.tight .cc-res .stamp{font-size:14.5px;padding:2px 8px;gap:5px;border-width:2.5px}
+.cc.tight .cc-res .sc{font-size:26px}
+.cc.tight .cc-res .sc small{font-size:14px;margin-left:2px}
+.cc.tight .cc-res .fd{font-size:13.5px;padding:1px 8px}
+.cc.tighter .cc-res .sc small{display:none}
 @media(max-height:660px) and (max-width:859px){
  .hub{gap:8px;padding-bottom:8px}
  .xgrid{gap:8px}
