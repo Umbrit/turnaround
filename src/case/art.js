@@ -477,6 +477,21 @@ ${t ? tag(170, 56, 8, 'Gifts falling', 176, 70) : ''}`);
 <path d="M40 40q8-18 22-12-2 16-22 12z" fill="#7cc46a" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
 ${t ? tag(22, 104, -8, 'Tax on timber', 48, 92) : ''}`);
 
-  return { bike, van, game, bread, coffee, beer, sauce, pizza, pool, socks, fryer, pop, cards, hotel, wrench, coach, girder, crate, phone, bricks, tent, pens, yoghurt, boot, caravan, flapjack, carwash, gift, salon, printer, takeaway, nursery, coldstore, robot, football, florist, musicshop, cafe, garden, crisps, charity, furniture };
+  /* Drawstring Hoodies (the tutorial): a leavers' hoodie, and a pile of folded ones waiting to be printed. */
+  const hoodie = t => {
+    const fold = (y, c) => `<rect x="166" y="${y}" width="58" height="17" rx="7" fill="${c}" stroke="${INK}" stroke-width="3.5"/><path d="M180 ${y + 8.5}h30" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>`;
+    return svg(`${shadow(122, 104)}
+<path d="M72 46 34 98l19 15 19-24v44h72V89l19 24 19-15-38-52z" fill="${B}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M41 89 60 104M175 89 156 104M72 122h72" stroke="${INK}" stroke-width="3"/>
+<path d="M78 50C68 8 148 8 138 50c-8 14-52 14-60 0z" fill="${B}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M90 47c-4-24 40-24 36 0-6 9-30 9-36 0z" fill="${INK}"/>
+<path d="M98 56v17M118 56v17" stroke="${INK}" stroke-width="6.5" stroke-linecap="round"/><path d="M98 56v17M118 56v17" stroke="${W}" stroke-width="3" stroke-linecap="round"/>
+<text x="108" y="93" text-anchor="middle" font-size="14" font-weight="800" fill="${Y}" style="stroke:none">LEAVERS</text>
+<path d="M90 101h36l7 17H83z" fill="${W}" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
+${fold(116, W)}${fold(99, Y)}${fold(82, R)}
+${t ? tag(160, 28, 8, '£20 each', 137, 40) : ''}`);
+  };
+
+  return { bike, van, game, bread, coffee, beer, sauce, pizza, pool, socks, fryer, pop, cards, hotel, wrench, coach, girder, crate, phone, bricks, tent, pens, yoghurt, boot, caravan, flapjack, carwash, gift, salon, printer, takeaway, nursery, coldstore, robot, football, florist, musicshop, cafe, garden, crisps, charity, furniture, hoodie };
 })();
 if (typeof module !== 'undefined') module.exports = ART;
