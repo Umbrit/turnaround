@@ -25,7 +25,7 @@ const names = new Map(), firsts = new Map();
 const firmName = (where, n) => {
   if (names.has(n)) err(`${where}: firm name ${n} also used in ${names.get(n)}`);
   names.set(n, where);
-  const f = n.split(' ')[0];
+  const f = n.replace(/^The /, '').split(' ')[0];
   if (firsts.has(f) && firsts.get(f) !== n) warn(`${where}: ${n} starts like ${firsts.get(f)}`);
   firsts.set(f, n);
 };
@@ -33,10 +33,14 @@ const firmName = (where, n) => {
 for (const f of ['words.js', 'words2.js', 'words3.js', 'words4.js', 'words5.js', 'words6.js']) for (const m of fs.readFileSync(path.join(__dirname, '../src/case', f), 'utf8').matchAll(/company: '([^']+)'/g)) firmName('the Daily Case', m[1]);
 
 /* ---------- Shockwave ---------- */
-if (SHOCK.length !== 7) err(`Shockwave has ${SHOCK.length} days, expected 7`);
+if (SHOCK.length !== 42) err(`Shockwave has ${SHOCK.length} days, expected 42`);
+const swAt = { up: [0, 0, 0, 0, 0], down: [0, 0, 0, 0, 0], none: [0, 0, 0, 0, 0] }, swHeads = new Set();
 SHOCK.forEach((d, i) => {
-  const w = `Shockwave ${i + 1}`;
-  if (d.lvl !== LV[i]) err(`${w}: level ${d.lvl}, expected ${LV[i]}`);
+  const w = `Shockwave ${i + 1} (${d.topic})`;
+  if (d.lvl !== LV[i % 7]) err(`${w}: level ${d.lvl}, expected ${LV[i % 7]}`);
+  plainText(`${w} topic`, d.topic, 15); /* one line on the Today screen's tile */
+  if (swHeads.has(d.h)) err(`${w}: the same headline twice`);
+  swHeads.add(d.h);
   plainText(`${w} headline`, d.h, 56);
   plainText(`${w} dek`, d.dek, 110);
   plainText(`${w} lesson`, d.lesson, 230);
@@ -45,10 +49,20 @@ SHOCK.forEach((d, i) => {
   if (kinds.size < 2) err(`${w}: every firm has the same answer`);
   d.firms.forEach(([n, prof, ans, why], k) => {
     firmName(`${w} firm ${k + 1}`, n);
-    if (!['up', 'down', 'none'].includes(ans)) err(`${w} ${n}: answer ${ans}`);
+    if (!['up', 'down', 'none'].includes(ans)) err(`${w} ${n}: answer ${ans}`); else swAt[ans][k]++;
     plainText(`${w} ${n} profile`, prof, 62);
     plainText(`${w} ${n} reason`, why, 135);
+    if (![prof, why].every(t => /[.!?]$/.test(t))) err(`${w} ${n}: a sentence without its full stop`);
   });
+});
+/* a firm's place in the list never gives its answer away: each answer turns up about equally in all five places */
+for (const [a, at] of Object.entries(swAt)) { const n = at.reduce((x, y) => x + y); at.forEach((c, k) => { if (c < n * 0.14 || c > n * 0.26) err(`Shockwave: ${c} of the ${n} "${a}" answers sit in place ${k + 1}, expected about ${Math.round(n / 5)}`); }); }
+/* the order fresh days play in: every headline once a round, always on its own weekday, and never the same topic two days running */
+const swO = SHOCK.ORDER;
+if (swO.length !== SHOCK.length || new Set(swO).size !== SHOCK.length || swO.some(x => !SHOCK[x])) err('Shockwave: SHOCK_ORDER must hold every headline once');
+else swO.forEach((x, s) => {
+  if (x % 7 !== s % 7) err(`Shockwave: ${SHOCK[x].topic} is written for another weekday than its place in SHOCK_ORDER`);
+  if (SHOCK[x].topic === SHOCK[swO[(s + 1) % swO.length]].topic) err(`Shockwave: ${SHOCK[x].topic} two days running`);
 });
 
 /* ---------- Breakpoint ---------- */

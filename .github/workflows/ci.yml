@@ -75,8 +75,10 @@ jobs:
             run: node test/fit.js 768x1024,1280x800
           - part: every day of the more games
             run: node test/fit-days.js
-          - part: every day of Shockwave, Breakpoint and Cash Gap
-            run: node test/fit-days.js 360x640,390x844 shockwave,breakpoint,cash-gap 0-6
+          - part: every day of Shockwave
+            run: node test/fit-days.js 360x640,390x844 shockwave 0-41
+          - part: every day of Breakpoint and Cash Gap
+            run: node test/fit-days.js 360x640,390x844 breakpoint,cash-gap 0-6
           - part: every day of Jargon
             run: node test/fit-days.js 360x640,390x844 jargon 0-55
           - part: all weeks of cases, rotation and Today screens
