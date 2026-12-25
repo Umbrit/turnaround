@@ -556,7 +556,81 @@ ${t ? tag(105, 12, 6, '£37,500 due now', 204, 76) : ''}`);
 <g transform="translate(130 114)"><circle r="17" fill="${W}" stroke="${INK}" stroke-width="4"/><path d="M-4-10h8v6h6v8h-6v6h-8v-6h-6v-8h6z" fill="${B}"/></g>
 ${t ? tag(136, 12, 6, 'Two of each', 122, 32) : ''}`);
 
+  /* Barleymow Tavern: a beer barrel leaking onto the floor, and a pint that's been poured. */
+  const pub = t => svg(`${shadow()}
+<path d="M22 136c4-9 22-10 40-9 30-3 62-2 76 4 4 3-4 6-14 6H34c-8 0-13 0-12-1z" fill="${Y}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+<path d="M36 118l-8 14h16zM128 118l-8 14h16z" fill="${INK}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+<path d="M34 40c26-9 70-9 96 0 12 22 12 56 0 78-26 9-70 9-96 0-12-22-12-56 0-78z" fill="#b8763a" stroke="${INK}" stroke-width="4.8" stroke-linejoin="round"/>
+<path d="M27 62c34-5 76-5 110 0M25 79h114M27 96c34 5 76 5 110 0" fill="none" stroke="${INK}" stroke-width="2.2" opacity=".5"/>
+<path d="M50 35c-9 26-9 62 0 88M114 35c9 26 9 62 0 88" fill="none" stroke="${INK}" stroke-width="12"/><path d="M50 36c-9 26-9 60 0 86M114 36c9 26 9 60 0 86" fill="none" stroke="#8d97a5" stroke-width="5.5"/>
+<g stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><path d="M70 84l8 6-5 6 9 6" fill="none" stroke-width="4"/><path d="M80 100c0 12-3 20-4 31" fill="none" stroke-width="10"/><path d="M80 100c0 12-3 20-4 31" fill="none" stroke="${Y}" stroke-width="5"/><path d="M92 112c3 5 4 7 4 9a4 4 0 0 1-8 0c0-2 1-4 4-9z" fill="${Y}" stroke-width="2.4"/></g>
+<g stroke="${INK}" stroke-linejoin="round"><path d="M202 74h14c8 0 12 6 12 15v8c0 9-4 15-12 15h-16" fill="none" stroke-width="12"/><path d="M202 74h14c8 0 12 6 12 15v8c0 9-4 15-12 15h-16" fill="none" stroke="${W}" stroke-width="4.5"/><path d="M162 60h42l-3 74h-36z" fill="${W}" stroke-width="4.5"/><path d="M165 72h36l-2.5 59h-31z" fill="${Y}" stroke-width="0"/><path d="M160 66c-6-4-3-13 5-13 2-8 13-10 18-5 6-5 16-1 17 6 8 0 10 10 4 13-3 6-9 5-11 1-4 5-11 5-14 0-4 5-11 4-12-1-3 2-6 1-7-1z" fill="${W}" stroke-width="4"/></g>
+<path d="M174 84v34M186 84v34" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" opacity=".3"/>
+${t ? tag(118, 12, 6, '£4,000 a month', 100, 38) : ''}`);
+
+  /* Thimblewick Fabrics: rolls of fabric behind a road works barrier. */
+  const fabric = t => svg(`${shadow()}
+<g stroke="${INK}" stroke-width="4" stroke-linejoin="round"><path d="M36 28h30v100H36z" fill="${B}"/><path d="M70 42h30v86H70z" fill="${R}"/><path d="M104 22h30v106h-30z" fill="#8fd3a8"/><path d="M138 36h30v92h-30z" fill="${Y}"/></g>
+<g fill="none" stroke="${W}" stroke-width="3" stroke-linecap="round"><path d="M44 46h.1M57 58h.1M44 70h.1M57 82h.1" stroke-width="6"/><path d="M70 60l30-14M70 76l30-14M70 92l30-14" stroke-width="3.5"/></g>
+<path d="M112 34v60M119 34v60M126 34v60" stroke="${INK}" stroke-width="2.4" opacity=".45"/><path d="M146 48l7 7 7-7M146 62l7 7 7-7M146 76l7 7 7-7" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>
+<g stroke="${INK}" stroke-width="3.4"><ellipse cx="51" cy="28" rx="15" ry="5.5" fill="${W}"/><ellipse cx="85" cy="42" rx="15" ry="5.5" fill="${W}"/><ellipse cx="119" cy="22" rx="15" ry="5.5" fill="${W}"/><ellipse cx="153" cy="36" rx="15" ry="5.5" fill="${W}"/></g><g fill="${INK}"><ellipse cx="51" cy="28" rx="4" ry="1.8"/><ellipse cx="85" cy="42" rx="4" ry="1.8"/><ellipse cx="119" cy="22" rx="4" ry="1.8"/><ellipse cx="153" cy="36" rx="4" ry="1.8"/></g>
+<path d="M36 92l-8 44M168 92l8 44M36 92l10 44M168 92l-10 44" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
+<rect x="18" y="92" width="168" height="24" rx="3" fill="${W}" stroke="${INK}" stroke-width="4.5"/><path d="M34 94h18l-13 20H21zM70 94h18l-13 20H57zM106 94h18l-13 20H93zM142 94h18l-13 20h-18z" fill="${R}"/><rect x="18" y="92" width="168" height="24" rx="3" fill="none" stroke="${INK}" stroke-width="4.5"/>
+<g stroke="${INK}" stroke-linejoin="round"><path d="M188 136l13-52h10l13 52z" fill="${R}" stroke-width="4"/><path d="M196.5 104h19l3.5 13h-26z" fill="${W}" stroke-width="3"/><path d="M180 131h52v7h-52z" fill="${R}" stroke-width="3.5"/></g>
+${t ? tag(140, 5, 5, 'Still open!', 124, 20) : ''}`);
+
+  /* Whiskerbox: a very pleased cat in a parcel, and a toy mouse. */
+  const catbox = t => svg(`${shadow()}
+<g stroke="${INK}" stroke-linejoin="round"><path d="M76 72l-4-46 24 16c10-3 24-3 34 0l24-16-4 46z" fill="#e79a3c" stroke-width="4.6"/><path d="M80 36l12 10-8 10zM146 36l-12 10 8 10z" fill="#ffd0c4" stroke-width="2.4"/>
+<path d="M70 74c-2-24 16-36 43-36s45 12 43 36v16H70z" fill="#e79a3c" stroke-width="4.6"/><path d="M105 40l2 14M113 39v16M121 40l-2 14" stroke-width="4" stroke-linecap="round" fill="none"/><ellipse cx="113" cy="77" rx="15" ry="10" fill="${W}" stroke-width="2.6"/><path d="M107 71h12l-6 7z" fill="${R}" stroke-width="2.2"/><path d="M113 78v3c-2 4-7 4-9 1M113 81c2 4 7 4 9 1" fill="none" stroke-width="2.4" stroke-linecap="round"/><path d="M92 74 66 69M92 79l-26 3M134 74l26-5M134 79l26 3" stroke-width="2.4" stroke-linecap="round"/></g>
+<path d="M86 62c3-6 11-6 14 0M126 62c3-6 11-6 14 0" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+<g stroke="${INK}" stroke-linejoin="round"><path d="M48 88 22 72l12-13 26 24zM178 88l26-16-12-13-26 24z" fill="#d9a066" stroke-width="4"/><path d="M46 88h134l-8 48H54z" fill="#e8b67c" stroke-width="4.8"/><path d="M80 84c-6 0-9 4-9 9s4 7 9 7 9-2 9-7-3-9-9-9zM146 84c-6 0-9 4-9 9s4 7 9 7 9-2 9-7-3-9-9-9z" fill="#e79a3c" stroke-width="3.6"/><path d="M77 95v4M83 95v4M143 95v4M149 95v4" stroke-width="2.2" stroke-linecap="round"/></g>
+<g transform="translate(113 116)" fill="${INK}"><ellipse cx="0" cy="5" rx="8" ry="6.5"/><circle cx="-10" cy="-2" r="3.4"/><circle cx="-4" cy="-7" r="3.6"/><circle cx="4" cy="-7" r="3.6"/><circle cx="10" cy="-2" r="3.4"/></g>
+<g stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><path d="M192 128c-3-14 8-22 20-20 8 1 14 8 18 18-8 6-28 8-38 2z" fill="#b9c2cd" stroke-width="3.8"/><circle cx="212" cy="107" r="6" fill="#ffd0c4" stroke-width="3"/><path d="M192 126c-8 2-10-6-16-3" fill="none" stroke-width="3.2"/><path d="M222 119h.1" stroke-width="4.5"/></g>
+${t ? tag(142, 7, 5, '£35 to win', 146, 40) : ''}`);
+
+  /* Hartshill Tiles: a wall of patterned tiles, and a placard from the factory floor. */
+  const tiles = t => {
+    const one = (x, y, k) => `<g transform="translate(${x} ${y})"><rect width="36" height="36" fill="${k ? W : B}" stroke="${INK}" stroke-width="3"/>${k ? `<path d="M18 4 32 18 18 32 4 18z" fill="${Y}" stroke="${INK}" stroke-width="2.4"/><circle cx="18" cy="18" r="5" fill="${R}" stroke="${INK}" stroke-width="2"/>` : `<path d="M0 0a18 18 0 0 0 18 18A18 18 0 0 0 0 36M36 0a18 18 0 0 1-18 18 18 18 0 0 1 18 18" fill="${W}" stroke="${INK}" stroke-width="2.4"/>`}</g>`;
+    let wall = '';
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) if (!(r === 0 && c === 2)) wall += one(20 + c * 36, 24 + r * 36, (r + c) % 2);
+    return svg(`${shadow()}
+${wall}
+<path d="M56 60l9 10-5 9 10 8" fill="none" stroke="${INK}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="rotate(14 112 130)"><rect x="96" y="98" width="36" height="36" fill="${Y}" stroke="${INK}" stroke-width="4"/><path d="M114 103l12 13-12 13-12-13z" fill="${B}" stroke="${INK}" stroke-width="2.4"/></g>
+<path d="M184 74v62" stroke="${INK}" stroke-width="10" stroke-linecap="round"/><path d="M184 74v62" stroke="#d9a066" stroke-width="4.5" stroke-linecap="round"/>
+<g transform="rotate(5 184 48)"><rect x="142" y="22" width="84" height="54" rx="4" fill="${W}" stroke="${INK}" stroke-width="4.8"/><text x="184" y="46" text-anchor="middle" font-size="17" font-weight="900" fill="${R}">2 YEARS</text><text x="184" y="65" text-anchor="middle" font-size="15" font-weight="900" fill="${INK}">NO RISE</text></g>
+<g stroke="${INK}" stroke-linejoin="round" stroke-width="3.6"><path d="M172 100c0-6 5-8 9-8h10c4 0 6 3 6 6s-2 5-2 5c2 1 2 6-1 7 1 2 0 6-3 6h-11c-5 0-8-4-8-9z" fill="#c98a4b"/></g><path d="M183 101h10M183 109h9" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
+${t ? tag(22, 3, 3, '40 staff', 34, 26) : ''}`);
+  };
+
+  /* Babelbrook Translations: speech bubbles in three languages, and a small robot joining in. */
+  const translate = t => svg(`${shadow()}
+<g stroke="${INK}" stroke-linejoin="round"><path d="M22 30h92a8 8 0 0 1 8 8v36a8 8 0 0 1-8 8H58l-20 18 3-18H22a8 8 0 0 1-8-8V38a8 8 0 0 1 8-8z" fill="${B}" stroke-width="4.8"/><path d="M128 52h84a8 8 0 0 1 8 8v30a8 8 0 0 1-8 8h-12l4 15-19-15h-57a8 8 0 0 1-8-8V60a8 8 0 0 1 8-8z" fill="${W}" stroke-width="4.8"/></g>
+<text x="68" y="65" text-anchor="middle" font-size="26" font-weight="900" fill="${W}">Hello</text><text x="170" y="84" text-anchor="middle" font-size="22" font-weight="900" fill="${R}">¡Hola!</text>
+<g stroke="${INK}" stroke-linejoin="round"><path d="M96 98v-9" stroke-width="4" stroke-linecap="round"/><circle cx="96" cy="86" r="4.5" fill="${R}" stroke-width="3"/><rect x="70" y="98" width="52" height="38" rx="8" fill="${Y}" stroke-width="4.6"/><path d="M66 110v14M126 110v14" stroke-width="6" stroke-linecap="round"/><circle cx="85" cy="114" r="5" fill="${W}" stroke-width="3"/><circle cx="107" cy="114" r="5" fill="${W}" stroke-width="3"/><path d="M84 127h24" stroke-width="3.6" stroke-linecap="round"/></g>
+<g stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><path d="M132 116h38a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6h-38l-9-9z" fill="${W}" stroke-width="3.8"/></g><text x="153" y="131" text-anchor="middle" font-size="13" font-weight="900" fill="${INK}">Ciao</text>
+${t ? tag(114, 9, 5, 'In 10 seconds', 106, 32) : ''}`);
+
+  /* Emberfold Pottery: the kiln with its door open, packed with pots, and one huge planter. */
+  const pottery = t => svg(`${shadow()}
+<g stroke="${INK}" stroke-linejoin="round"><path d="M62 28h30v-14h20v14" fill="#8d97a5" stroke-width="4"/><path d="M30 30h112a8 8 0 0 1 8 8v98H22V38a8 8 0 0 1 8-8z" fill="#d2693c" stroke-width="4.8"/><path d="M22 56h16M22 82h16M22 108h16M134 56h16M134 82h16M134 108h16M34 30v14M58 30v12M86 30v12M114 30v12M138 30v14" stroke-width="2.2" opacity=".5"/><rect x="38" y="46" width="96" height="84" rx="4" fill="#5a1f10" stroke-width="4.2"/><rect x="42" y="50" width="88" height="76" rx="2" fill="${R}" stroke-width="0" opacity=".85"/><path d="M40 86h92" stroke-width="5"/></g>
+<g stroke="${INK}" stroke-linejoin="round" stroke-width="3.4"><path d="M64 68h9c4 0 5 9-1 9h-8" fill="none"/><rect x="48" y="64" width="17" height="19" rx="2.5" fill="${W}"/><path d="M99 68h9c4 0 5 9-1 9h-8" fill="none"/><rect x="83" y="64" width="17" height="19" rx="2.5" fill="${B}"/><path d="M110 70h18c0 9-3 13-9 13s-9-4-9-13z" fill="${Y}"/><path d="M50 98h72l-9 28H59z" fill="#e8a477"/><path d="M46 94h80v9H46z" fill="#e8a477"/></g>
+<path d="M66 110l10 6 10-6 10 6 10-6" fill="none" stroke="${INK}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>
+<g stroke="${INK}" stroke-linejoin="round"><path d="M164 96h58l-9 40h-40z" fill="#e8a477" stroke-width="4.6"/><path d="M159 84h68v13h-68z" fill="#e8a477" stroke-width="4.4"/><path d="M193 84c-2-16-1-24 0-34" fill="none" stroke-width="4" stroke-linecap="round"/><path d="M193 66c-16 2-24-6-26-20 16-1 25 6 26 20zM194 56c2-14 11-20 26-18-1 14-10 20-26 18z" fill="#3fa564" stroke-width="3.8"/></g><path d="M176 112l9 7 9-7 9 7 8-7" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".6"/>
+${t ? tag(158, 22, -6, '£40 each', 163, 86) : ''}`);
+
+  /* Hollowmere Estate: a grand house with a wet roof, a wedding, and a goat on the lawn. */
+  const estate = t => svg(`${shadow()}
+<path d="M4 124c40-14 190-14 232 0v10c0 3-3 4-6 4H10c-3 0-6-1-6-4z" fill="#8fd3a8" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+<g stroke="${INK}" stroke-linejoin="round"><path d="M46 44h14v-16H46zM150 44h14v-16h-14z" fill="${R}" stroke-width="3.6"/><path d="M22 58h166l-14-18H36z" fill="#5d6b7c" stroke-width="4.2"/><rect x="28" y="58" width="154" height="66" fill="#f3e3c0" stroke-width="4.6"/><path d="M74 58 105 32l31 26z" fill="${W}" stroke-width="4.2"/><circle cx="105" cy="49" r="4.5" fill="${B}" stroke-width="2.6"/><path d="M80 60h50v8H80z" fill="${W}" stroke-width="3"/><path d="M83 68h8v56h-8zM119 68h8v56h-8z" fill="${W}" stroke-width="3.2"/><path d="M96 124V92c0-12 18-12 18 0v32z" fill="${B}" stroke-width="3.6"/><path d="M36 68h12v16H36zM58 68h12v16H58zM140 68h12v16h-12zM162 68h12v16h-12zM36 96h12v16H36zM58 96h12v16H58zM140 96h12v16h-12zM162 96h12v16h-12z" fill="#9fd0ff" stroke-width="2.8"/></g>
+<path d="M97 124c-10 6-26 8-34 13h84c-8-5-24-7-34-13z" fill="#f3e3c0" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+<g fill="none" stroke="${INK}" stroke-width="2"><path d="M28 60c24 10 38 10 52 2M130 62c14 8 28 8 52-2"/></g><g stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"><path d="M38 64l4 8 5-6zM132 63l5 8 4-6z" fill="${R}"/><path d="M52 66l4 8 5-8zM148 67l5 8 4-8z" fill="${Y}"/><path d="M164 66l5 7 4-9z" fill="${B}"/></g>
+<g stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><path d="M192 118v16M200 120v14M214 120v14M222 118v16" stroke-width="4.5"/><path d="M188 104c2-8 10-10 18-9 10 0 16 2 18 8 1 8-2 16-6 18h-22c-6-2-9-10-8-17z" fill="${W}" stroke-width="4"/><path d="M190 106c-8 2-12-2-13-8-1-8 5-14 12-14 6 0 10 5 9 12z" fill="${W}" stroke-width="4"/><path d="M186 85c-1-8-6-11-11-11M192 85c1-8-2-12-6-14" fill="none" stroke-width="3.6"/><path d="M196 88l8-3-2 8z" fill="${W}" stroke-width="2.8"/><path d="M181 104l-1 9 5-7z" fill="${W}" stroke-width="2.6"/><path d="M224 100l7-6" stroke-width="4"/><path d="M185 93h.1" stroke-width="4.5"/></g>
+${t ? tag(103, 4, 5, 'Weddings, goats', 105, 32) : ''}`);
+
   return { bike, van, game, bread, coffee, beer, sauce, pizza, pool, socks, fryer, pop, cards, hotel, wrench, coach, girder, crate, phone, bricks, tent, pens, yoghurt, boot, caravan, flapjack, carwash, gift, salon, printer, takeaway, nursery, coldstore, robot, football, florist, musicshop, cafe, garden, crisps, charity, furniture,
-    signs, doughnut, dress, window, shortbread, grill, vets };
+    signs, doughnut, dress, window, shortbread, grill, vets,
+    pub, fabric, catbox, tiles, translate, pottery, estate };
 })();
 if (typeof module !== 'undefined') module.exports = ART;
