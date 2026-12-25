@@ -25,6 +25,9 @@ const caseAt = n => WEEKS[Math.floor(n / 7)].days[n % 7];
 const dayOf = i => caseAt(nth(i));
 let CUR = -1;          /* the day index being played */
 let AT = 0;            /* the place of its case in the list, kept with its result and half-made plan */
+/* The tutorial (src/tutorial/game.js) plays one extra case on these same screens. While it does, GUIDE is its script and
+   CUR is -1, which is no day at all: nothing gets saved, and the Fund is a pretend £100,000. */
+let GUIDE = null;
 let DY = caseAt(AT);
 let FC = DY.E.forecast();
 const goodDiag = () => DY.K.diag.find(d => d.pts === 20).id;
@@ -74,15 +77,30 @@ const ic = (n, s = 20) => `<svg class="ic" width="${s}" height="${s}" viewBox="0
 /* ---------- state ---------- */
 const blankPitch = () => ({ mode: 'pick', text: '', summary: '', tip: '', tries: 0, locked: false, busy: false, msg: '' });
 const S = { pitch: blankPitch(), step: 'brief', slide: 0, diag: null, picks: [], stake: 10000, r: null, simT: 0, month: 0, simDone: false, cbSeen: 0, titleWas: null };
-const fundFor = () => Shell.fund(CUR);   /* the Fund before this day's own result */
+const fundFor = () => (GUIDE ? FUND.start : Shell.fund(CUR));   /* the Fund before this day's own result */
 const stakeMax = () => Math.max(0, Math.min(FUND.stakeMax, Math.floor(fundFor() / FUND.stakeStep) * FUND.stakeStep));
-const head = (t, s) => `<div class="vhead"><h1 tabindex="-1">${t}</h1>${s ? `<p class="sub">${s}</p>` : ''}</div>`;
+/* the guide's bubble; tell() fills it in, and again whenever something the guide would remark on changes */
+const coach = () => (GUIDE ? `<div class="coach" id="coach"><span class="coach-i" aria-hidden="true">${GUIDE.face}</span><p></p></div>` : '');
+function tell(quiet) {
+  const c = GUIDE && document.getElementById('coach');
+  if (!c) return;
+  const [t, mood] = GUIDE.line(S);
+  if (c.dataset.t === t) return;
+  c.dataset.t = t;
+  c.lastElementChild.innerHTML = txt(t);
+  c.className = 'coach ' + (mood || '');
+  void c.offsetWidth;
+  c.classList.add('pop');
+  if (!quiet) Shell.say(t);
+}
+const head = (t, s) => `<div class="vhead"><h1 tabindex="-1">${t}</h1>${coach() || (s ? `<p class="sub">${s}</p>` : '')}</div>`;
 const backBtn = to => `<button type="button" class="btn alt back" data-act="go" data-to="${to}">${ic('left')}<span class="bt">Back</span></button>`;
 function doneState() { const last = lastM(S.r); Object.assign(S, { simDone: true, month: last, simT: last, cbSeen: seenBy(last) }); }
 function freshState() { Object.assign(S, { pitch: blankPitch(), step: 'brief', slide: 0, diag: null, picks: [], stake: Math.min(10000, stakeMax()), r: null, simT: 0, month: 0, simDone: false, cbSeen: 0 }); }
 const result = () => Store.peek(CUR, 'case');
 const saveDraft = () => { if (CUR < 0 || result()) return; if (S.step === 'brief' && !S.diag && !S.picks.length && !S.slide) { Store.put(CUR, 'cdraft', null); return; } const P = S.pitch; Store.put(CUR, 'cdraft', { p: AT, step: S.step === 'sim' || S.step === 'result' ? 'stake' : S.step, slide: S.slide, diag: S.diag, picks: S.picks.slice(), stake: S.stake, pitch: P.mode === 'pitch' || P.text ? { mode: P.mode, text: P.text, summary: P.summary, tip: P.tip, tries: P.tries, locked: P.locked } : null }); };
 function record() {
+  if (GUIDE) return;
   const r = S.r, rec = { p: AT, picks: r.picks.slice(), stake: r.stake, diag: r.diag, score: r.score, fund: r.fund, survived: r.survived, breach: r.breach, at: Date.now() };
   if (S.pitch.locked) rec.pitch = { text: S.pitch.text, summary: S.pitch.summary, tip: S.pitch.tip };
   if (!Shell.live(CUR)) rec.prac = true;
@@ -91,7 +109,7 @@ function record() {
 }
 function load(i) {
   stopSim();
-  CUR = i; AT = nth(i); DY = caseAt(AT); FC = DY.E.forecast(); bestCache = null;
+  CUR = i; AT = nth(i); DY = GUIDE ? GUIDE.day : caseAt(AT); FC = DY.E.forecast(); bestCache = null;
   freshState();
   const R = result(), dr = Store.peek(i, 'cdraft');
   const ok = v => Array.isArray(v.picks) && v.picks.every(id => DY.E.byId[id]);
@@ -261,7 +279,7 @@ function chartSVG(W, H, c, uid) {
   for (const l of c.labels || []) if (!l.head) valueLabel(F, l);
   if (!mini) {
     /* one pill per stretch of limit, shortest stretch first; a later stretch drops to the bare amount when its words won't fit */
-    const h = 22, g = tw / 2 + 5;
+    const low = ph < 100, h = low ? 18 : 22, g = tw / 2 + (low ? 3 : 5);   /* slimmer on short charts, so it still fits under the limit instead of on the line */
     segs.map((sg, k) => [sg, k]).sort((a, b) => (a[0].x2 - a[0].x1) - (b[0].x2 - b[0].x1)).forEach(([sg, k]) => {
       const ly = Y(sg.v), words = (k ? (small ? 'Now ' : 'Limit now ') : small ? 'Limit ' : 'Overdraft limit ') + kgbp(sg.v);
       const opts = (k ? [words, kgbp(sg.v)] : [words]).map(t => {
@@ -315,7 +333,7 @@ function chartSVG(W, H, c, uid) {
     } else o += `<circle cx="${q(p[0])}" cy="${q(p[1])}" r="${mini ? 3.5 : 5.5}" fill="${bad ? 'var(--red)' : 'var(--card)'}" stroke="var(--ink)" stroke-width="${mini ? 2 : 3}"/>`;
   }
   if (c.headDot && pts.length && (hd[3] % 1 || hd[3] < stop || !c.cross)) o += `<circle cx="${q(hd[0])}" cy="${q(hd[1])}" r="8" fill="var(--y)" stroke="var(--ink)" stroke-width="3"/>`;
-  for (const pl of pills) o += `<rect x="${q(pl.b[0])}" y="${q(pl.b[1])}" width="${q(pl.w)}" height="${pl.h}" rx="7" fill="var(--card)" stroke="var(--red)" stroke-width="1.8"/><text x="${q(pl.b[0] + pl.w / 2)}" y="${q(pl.b[1] + 15.5)}" text-anchor="middle" font-size="${FS}" font-weight="700" fill="var(--red)">${pl.t}</text>`;
+  for (const pl of pills) o += `<rect x="${q(pl.b[0])}" y="${q(pl.b[1])}" width="${q(pl.w)}" height="${pl.h}" rx="7" fill="var(--card)" stroke="var(--red)" stroke-width="1.8"/><text x="${q(pl.b[0] + pl.w / 2)}" y="${q(pl.b[1] + pl.h / 2 + 4.5)}" text-anchor="middle" font-size="${FS}" font-weight="700" fill="var(--red)">${pl.t}</text>`;
   if (admin) o += `<text x="${q(admin.b[0])}" y="${q(admin.b[3])}" font-size="${FS}" font-weight="500" fill="var(--red)">${admin.t}</text>`;
   for (const mk of marks) if (mk.lb) o += `<text x="${q(mk.lb[0])}" y="${q(mk.lb[3])}" font-size="${FS}" font-weight="700" fill="var(--blue)" opacity="${mk.dim ? .6 : 1}">${esc(mk.label)}</text>`;
   return o + vals.join('');
@@ -361,11 +379,15 @@ function helpSheet(from, first) {
   Shell.sheet(`<div class="sh-case"><h2 id="sheet-t">How a case works</h2>
   <ol class="rules">${HOW(DY).map(h => `<li><span class="ico">${ic(h[0], 20)}</span><span><b>${h[1]}.</b> ${h[2]}</span></li>`).join('')}</ol>
   <p class="small">Score out of 100: cash 30, profit 30, people 20, judgement 20.</p>
-  <button class="btn" type="button" data-act="close" data-first>${first ? 'Read the brief' : 'Got it'}</button></div>`, { from, name: 'casehelp', onClose: () => Store.see('case') });
+  <button class="btn" type="button" data-act="close" data-first>${first ? 'Read the brief' : 'Got it'}</button>
+  <button class="btn alt" type="button" data-act="tut">Play the tutorial <span class="tut-t">2 min</span></button></div>`, { from, name: 'casehelp', onClose: () => Store.see('case') });
 }
 
 /* ---------- the brief: a board of cards on wide screens, swipeable cards on phones ---------- */
-const slideNames = () => ['The company', 'The forecast', DY.W.feature.h, 'The numbers', 'The rule'];
+/* the tutorial's brief is four cards, and on wide screens its guide walks round the board one card at a time */
+const slideNames = () => ['The company', 'The forecast', DY.W.feature.h, ...(GUIDE ? ['The note'] : ['The numbers', 'The rule'])];
+const lastSlide = () => slideNames().length - 1;
+const LIT = ['.b-head', '.b-chart', '.b-order', '.b-note'];
 function briefParts() {
   const W = DY.W;
   return {
@@ -379,28 +401,36 @@ function briefParts() {
 }
 function vBrief() {
   const B = briefParts();
+  const walk = `<div class="actions"><button type="button" class="btn alt back" data-act="bback">${ic('left')}<span class="bt">Back</span></button><button type="button" class="btn" data-act="bnext" id="bnext">${bnextLabel()} ${ic('right')}</button></div>`;
   if (WIDE.matches) {
+    if (GUIDE) return `<div class="walk">${coach()}${walk}</div><div class="brief board"><div class="colA">${B.co}${B.ft}</div><div class="colB">${B.fc}${B.nt}</div></div>`;
     return `<div class="brief board"><div class="colA">${B.co}${B.ft}${B.nm}</div><div class="colB">${B.fc}${B.nt}${B.rl}</div></div>
     <div class="actions">${backBtn('home')}<button type="button" class="btn" data-act="go" data-to="diag">Next: diagnose ${ic('right')}</button></div>`;
   }
-  const names = slideNames(), parts = [B.co, B.fc, B.ft, B.nm, B.nt + B.rl];
+  const names = slideNames(), parts = [B.co, B.fc, B.ft, ...(GUIDE ? [B.nt] : [B.nm, B.nt + B.rl])];
   return `<div class="brief deck">
-  <div class="bnav"><div class="bdots" role="tablist" aria-label="The brief, card by card">${names.map((n, k) => `<button type="button" role="tab" class="bdot" data-act="slide" data-n="${k}" aria-selected="${k === S.slide}" aria-controls="sl${k}" aria-label="Card ${k + 1} of 5: ${esc(n)}"><i></i></button>`).join('')}</div><span class="bnow" id="bnow" aria-hidden="true">${k1(S.slide)}</span></div>
+  <div class="bnav"><div class="bdots" role="tablist" aria-label="The brief, card by card">${names.map((n, k) => `<button type="button" role="tab" class="bdot" data-act="slide" data-n="${k}" aria-selected="${k === S.slide}" aria-controls="sl${k}" aria-label="Card ${k + 1} of ${names.length}: ${esc(n)}"><i></i></button>`).join('')}</div><span class="bnow" id="bnow" aria-hidden="true">${k1(S.slide)}</span></div>
+  ${coach()}
   <div class="slides" id="slides">${parts.map((p, k) => `<section class="slide s${k}" id="sl${k}" role="tabpanel" aria-label="${esc(names[k])}"><div class="slide-in">${p}</div></section>`).join('')}</div>
   </div>
-  <div class="actions"><button type="button" class="btn alt back" data-act="bback">${ic('left')}<span class="bt">Back</span></button><button type="button" class="btn" data-act="bnext" id="bnext">${bnextLabel()} ${ic('right')}</button></div>`;
+  ${walk}`;
 }
-const k1 = n => `${n + 1} of 5`;
-const bnextLabel = () => (S.slide < 4 ? `Next: ${slideNames()[S.slide + 1].replace(/^The /, 'the ')}` : 'Next: diagnose');
+const k1 = n => `${n + 1} of ${slideNames().length}`;
+const bnextLabel = () => (S.slide < lastSlide() ? `Next: ${slideNames()[S.slide + 1].replace(/^The /, 'the ')}` : 'Next: diagnose');
 function syncSlides() {
   if (!app) return;
   app.querySelectorAll('.bdot').forEach((b, k) => b.setAttribute('aria-selected', k === S.slide));
   const n = document.getElementById('bnow'); if (n) n.textContent = k1(S.slide);
   const b = document.getElementById('bnext'); if (b) b.innerHTML = `${bnextLabel()} ${ic('right')}`;
+  if (GUIDE) LIT.forEach((c, k) => {
+    const el = app.querySelector('.board ' + c), on = k === S.slide;
+    if (el && el.classList.contains('lit') !== on) { el.classList.toggle('lit', on); if (on) el.scrollIntoView({ block: 'nearest', behavior: RM.matches ? 'auto' : 'smooth' }); }
+  });
+  tell();
 }
 function goSlide(n, instant) {
   const el = document.getElementById('slides');
-  S.slide = Math.max(0, Math.min(4, n));
+  S.slide = Math.max(0, Math.min(lastSlide(), n));
   if (el) el.scrollTo({ left: S.slide * el.clientWidth, behavior: instant || RM.matches ? 'auto' : 'smooth' });
   syncSlides(); saveDraft();
   const sl = document.getElementById('sl' + S.slide); if (sl) sl.scrollTop = 0;
@@ -411,13 +441,13 @@ function onSlidesScroll(e) {
   cancelAnimationFrame(slideQ);
   slideQ = requestAnimationFrame(() => {
     const el = e.target, n = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
-    if (n !== S.slide && n >= 0 && n <= 4) { S.slide = n; syncSlides(); saveDraft(); }
+    if (n !== S.slide && n >= 0 && n <= lastSlide()) { S.slide = n; syncSlides(); saveDraft(); }
   });
 }
 
 /* ---------- Pitch: type the diagnosis, a free AI model says which one it matches ---------- */
 const PITCH_MAX = 500, PITCH_TRIES = 2;
-const pitchOn = () => !!PITCH_URL;
+const pitchOn = () => !!PITCH_URL && !GUIDE;
 async function askPitchOnce(body, ms) {
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
   try {
@@ -452,6 +482,8 @@ function pitchSwitch() {
   const P = S.pitch, lock = P.locked || P.busy;
   return `<div class="seg" role="group" aria-label="How to answer">${[['pick', 'Pick'], ['pitch', 'Pitch']].map(([m, t]) => `<button type="button" data-act="pmode" data-m="${m}" aria-pressed="${P.mode === m}" ${lock && P.mode !== m ? 'disabled' : ''}>${t}</button>`).join('')}</div>`;
 }
+/* the tutorial waits for the right diagnosis; a real case takes any, and tells you at the end */
+const diagOK = () => !!S.diag && (!GUIDE || S.diag === goodDiag());
 function vDiag() {
   const { K, W } = DY, P = S.pitch, pitch = pitchOn() && P.mode === 'pitch';
   const sub = pitch ? 'Say it in your own words. It’s worth 20 points, and you’ll find out at the end.' : 'Diagnose before you treat. It’s worth 20 points, and you’ll find out at the end.';
@@ -461,7 +493,7 @@ function vDiag() {
     ${pitch ? `<div class="pitchbox">${pitchPanel()}</div>` : `<div class="opts" role="group" aria-label="Pick one diagnosis">${K.diag.map(d => { const x = W.diag[d.id]; return `<button type="button" class="opt" data-act="diag" data-id="${d.id}" aria-pressed="${S.diag === d.id}"><span class="opt-top"><b>${txt(x[0])}</b><span class="radio" aria-hidden="true"></span></span></button>`; }).join('')}</div>`}
     ${WIDE.matches ? `<aside>${glance()}</aside>` : ''}
   </div>
-  <div class="actions">${backBtn('brief')}<button type="button" class="btn" data-act="go" data-to="moves" id="next" ${S.diag ? '' : 'disabled'}>Next: pick moves ${ic('right')}</button></div>`;
+  <div class="actions">${backBtn('brief')}<button type="button" class="btn" data-act="go" data-to="moves" id="next" ${diagOK() ? '' : 'disabled'}>Next: pick moves ${ic('right')}</button></div>`;
 }
 async function doPitch() {
   const P = S.pitch, text = P.text.trim();
@@ -487,7 +519,7 @@ async function doPitch() {
 
 function vMoves() {
   const { E, W } = DY;
-  return `${head(`Pick up to ${NUM[E.maxPicks]} moves`, 'Some fix the problem, some just move it, and some make it worse.')}
+  return `${head(E.maxPicks === 1 ? 'Pick one move' : `Pick up to ${NUM[E.maxPicks]} moves`, 'Some fix the problem, some just move it, and some make it worse.')}
   <div class="movegrid">${WIDE.matches ? `<aside>${glance()}</aside>` : ''}<div class="moves">${E.MOVES.map((mv, i) => {
     const t = W.moves[mv.id];
     return `<div class="move" id="mv-${mv.id}">
@@ -502,7 +534,7 @@ function vMoves() {
 }
 const clashWhy = (a, b) => DY.W.clash[a + '|' + b] || DY.W.clash[b + '|' + a] || 'they clash';
 function syncMoves() {
-  const E = DY.E, full = S.picks.length >= E.maxPicks;
+  const E = DY.E, full = E.maxPicks > 1 && S.picks.length >= E.maxPicks;   /* with one pick, tapping another move swaps it */
   for (const mv of E.MOVES) {
     const card = document.getElementById('mv-' + mv.id);
     if (!card) continue;
@@ -517,7 +549,8 @@ function syncMoves() {
   const c = document.getElementById('count');
   if (c) c.innerHTML = `${S.picks.length} of ${E.maxPicks} picked<small>${S.picks.length ? andList(S.picks.map(letter)) : 'Or none at all'}</small>`;
   const n = document.getElementById('next');
-  if (n) n.innerHTML = (S.picks.length ? 'Next: stake ' : 'No moves: next ') + ic('right');
+  if (n) { n.innerHTML = (S.picks.length || GUIDE ? 'Next: stake ' : 'No moves: next ') + ic('right'); n.disabled = !!GUIDE && !S.picks.length; }
+  tell();
 }
 
 /* ---------- stake ---------- */
@@ -671,6 +704,7 @@ function finishSim(quiet) {
     if (acts) acts.innerHTML = `<button type="button" class="btn" data-act="go" data-to="result" id="seescore">See your score ${ic('right')}</button>`;
     if (!quiet) { say((r.survived ? 'Survived. ' : 'Administration. ') + t); const b = document.getElementById('seescore'); if (b) b.focus({ preventScroll: true }); }
   }
+  tell(!quiet);   /* the result has just been spoken, so the guide only shows its line */
 }
 
 /* ---------- result ---------- */
@@ -731,37 +765,37 @@ const planStatus = x => (x.survived ? 'survived' : 'under in month ' + x.breach)
 function vResult() {
   const r = S.r, W = DY.W, ok = r.survived, best = bestRun(), R = result(), prac = !!(R && R.prac);
   const top = DY.E.ranked(r.stake, goodDiag())[0], bestPicks = r.picks.join() === best.picks.join();
-  const line = !ok ? `5 points for each month ${esc(W.name)} lasted. Best possible today: ${top.score}.`
+  const line = GUIDE ? '' : !ok ? `5 points for each month ${esc(W.name)} lasted. Best possible today: ${top.score}.`
     : r.capped ? `Only your stake kept it alive, so the score stops at ${FUND.rescueCap}.`
     : r.score >= top.score ? 'That’s the best possible score today.'
       : bestPicks && r.parts.judge < 20 ? `You picked the best plan, but the diagnosis cost you ${20 - r.parts.judge} points.`
         : `Best possible today: ${top.score}.`;
   const parts = [['Cash', 'cash', 30], ['Profit', 'profit', 30], ['People', 'people', 20], ['Judgement', 'judge', 20]];
-  const fundShort = prac ? `Practice, so your Fund didn’t change. On the day this would have been ${r.fund ? sgn(r.fund) : 'no change'}.` : !r.stake ? 'You didn’t stake anything this time.' : !ok ? `Your ${gbp(r.stake)} stake is gone.`
+  const fundShort = GUIDE ? 'Only practice: your real Fund hasn’t changed.' : prac ? `Practice, so your Fund didn’t change. On the day this would have been ${r.fund ? sgn(r.fund) : 'no change'}.` : !r.stake ? 'You didn’t stake anything this time.' : !ok ? `Your ${gbp(r.stake)} stake is gone.`
     : r.score > 50 ? `Your ${gbp(r.stake)} stake earned ${r.score - 50}%.` : r.score < 50 ? `Your ${gbp(r.stake)} stake lost ${50 - r.score}%.` : `Your ${gbp(r.stake)} stake broke even.`;
   const mstate = m => (ok || m < r.breach ? 'ok' : m === r.breach ? 'bad' : 'na');
   const mAria = ok ? `${W.name} survived all six months` : `${W.name} survived ${r.breach - 1} ${r.breach - 1 === 1 ? 'month' : 'months'} and went under in month ${r.breach}`;
   const nx = Shell.next('case');
-  return `<h1 class="sr" tabindex="-1">Your result: ${r.score} out of 100</h1>
+  return `<h1 class="sr" tabindex="-1">Your result: ${r.score} out of 100</h1>${coach()}
   <section class="card r-main" aria-label="Your result">
     <div class="r-left">
       <span class="stamp in ${ok ? '' : 'bad'}">${ok ? ic('check', 20) + 'Survived' : 'Administration, month ' + r.breach}</span>
       <div class="scoreline"><div class="score" id="score" aria-hidden="true">${RM.matches ? r.score : 0}</div><div class="outof">out of 100</div></div>
-      <p class="r-line">${line}</p>
+      ${line ? `<p class="r-line">${line}</p>` : ''}
       <ol class="mtiles" aria-label="${esc(mAria)}">${[1, 2, 3, 4, 5, 6].map(m => `<li class="${mstate(m)}">${mstate(m) === 'ok' ? ic('check', 14) : mstate(m) === 'bad' ? ic('x', 14) : ''}M${m}</li>`).join('')}</ol>
     </div>
     <div class="r-right">
       ${ok ? `<ul class="pgrid">${parts.map(([l, k, max]) => `<li><div class="ph"><b>${l}</b><span>${r.parts[k]}<small> / ${max}</small></span></div><div class="track" aria-hidden="true"><i data-w="${r.parts[k] / max * 100}" class="${r.parts[k] === max ? 'full' : r.parts[k] ? '' : 'none'}"></i></div></li>`).join('')}</ul>`
     : '<p class="failnote">Cash, profit, people and judgement only count if the company survives.</p>'}
-      <div class="r-fund"><span class="k">${prac ? 'Practice' : 'Your Fund'}</span><div class="fl"><span class="big">${gbp(Shell.fund())}</span>${r.fund && !prac ? `<span class="delta ${r.fund > 0 ? 'up' : 'down'}">${sgn(r.fund)}</span>` : ''}</div><p>${fundShort}</p></div>
+      <div class="r-fund"><span class="k">${GUIDE ? 'Practice Fund' : prac ? 'Practice' : 'Your Fund'}</span><div class="fl"><span class="big">${gbp(GUIDE ? FUND.start + r.fund : Shell.fund())}</span>${r.fund && !prac ? `<span class="delta ${r.fund > 0 ? 'up' : 'down'}">${sgn(r.fund)}</span>` : ''}</div><p>${fundShort}</p></div>
     </div>
   </section>
-  <div class="r-bar">
+  ${GUIDE ? GUIDE.end(r) : `<div class="r-bar">
     <div class="r-acts"><button type="button" class="btn alt" data-act="copy" id="copybtn">${ic('share')}Share result</button><button type="button" class="btn" data-act="next" data-from="case">${Shell.nextLabel(nx)} ${ic('right')}</button></div>
     ${Shell.switchRow('review')}
   </div>
   ${canReplay() ? `<p class="small r-test"><button type="button" class="linkbtn" data-act="askreplay" aria-haspopup="dialog">${ic('replay', 16)}Replay this case</button><span>${prac ? 'Practice games can be replayed.' : 'A replay replaces this result.'}</span></p>` : ''}
-  <div id="review">${Store.set.review ? reviewHTML() : ''}</div>`;
+  <div id="review">${Store.set.review ? reviewHTML() : ''}</div>`}`;
 }
 function histHTML(list, r, best) {
   const bins = Array.from({ length: 10 }, () => []), me = x => x.picks.join() === r.picks.join();
@@ -840,10 +874,11 @@ function headCfg() {
   const idx = STEPS.findIndex(s => s[0] === S.step), locked = !!S.r && (S.step === 'sim' || S.step === 'result');
   const tools = [];
   if (['diag', 'moves', 'stake'].includes(S.step)) tools.push(['casebrief', 'brief', 'The brief at a glance', 'aria-haspopup="dialog"']);
-  if (S.step !== 'result') tools.push(['casehelp', 'help', 'How a case works', 'aria-haspopup="dialog"']);
+  if (GUIDE) { /* the guide does the explaining */ }
+  else if (S.step !== 'result') tools.push(['casehelp', 'help', 'How a case works', 'aria-haspopup="dialog"']);
   else if (canReplay()) tools.push(['askreplay', 'replay', 'Replay this case', 'aria-haspopup="dialog"']);
   return {
-    title: 'The Daily Case', tools,
+    title: GUIDE ? 'Tutorial' : 'The Daily Case', tools, skip: GUIDE && S.step !== 'result' ? 'Skip the tutorial' : '',
     steps: STEPS.map(([id, label], i) => [id, label, i < idx ? 'done' : i === idx ? 'now' : '', i < idx && !locked && i < 4]),
     prog: (idx + 1) / STEPS.length
   };
@@ -856,13 +891,15 @@ function render(focus = true) {
   if (S.step === 'result' && !(S.r && S.simDone)) S.step = S.r ? 'result' : 'brief';
   if (S.step === 'sim' && !S.r) S.step = 'stake';
   if ((S.step === 'moves' || S.step === 'stake') && !S.diag) S.step = 'diag';
-  document.body.classList.toggle('rv', S.step === 'result' && !!Store.set.review);
+  document.body.classList.toggle('rv', S.step === 'result' && !!Store.set.review && !GUIDE);
   document.body.dataset.step = S.step;
   document.body.classList.toggle('fit', !!FIT[S.step] && !(S.step === 'brief' && WIDE.matches));
   app.innerHTML = `<div class="cs cs-${S.step}">${VIEW[S.step]()}</div>`;
   Shell.head(headCfg());
   mountCharts();
   if (S.step === 'brief' && !WIDE.matches && S.slide) goSlide(S.slide, true);
+  else if (GUIDE && S.step === 'brief') syncSlides();
+  else tell();
   if (S.step === 'moves') syncMoves();
   if (S.step === 'sim') { if (S.simDone) finishSim(true); else playSim(); }
   if (S.step === 'result') animateResult();
@@ -871,7 +908,7 @@ function render(focus = true) {
 function go(to) {
   if (to === 'home') { Shell.home(); return; }
   if (S.step === 'sim' && !S.simDone && to !== 'sim') finishSim(true);
-  if (to === 'brief' && S.step !== 'brief') S.slide = 4;
+  if (to === 'brief' && S.step !== 'brief') S.slide = lastSlide();
   S.step = to;
   saveDraft();
   render();
@@ -894,6 +931,7 @@ function pick(id, card) {
   const E = DY.E, i = S.picks.indexOf(id);
   if (i >= 0) S.picks.splice(i, 1);
   else {
+    if (E.maxPicks === 1) S.picks = [];
     const clash = S.picks.find(p => E.conflict(p, id));
     if (clash) { Shell.toast(`<b>${letter(id)} can’t go with ${letter(clash)}:</b> ${esc(clashWhy(id, clash))}.`); U.shake(card); return; }
     if (S.picks.length >= E.maxPicks) { Shell.toast(`${cap(NUM[E.maxPicks])} moves at most. Tap a picked move to drop it.`); U.shake(card); return; }
@@ -933,8 +971,8 @@ function act(a, t, e) {
   else if (a === 'diag') {
     S.diag = t.dataset.id;
     app.querySelectorAll('.opt').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === S.diag));
-    const n = document.getElementById('next'); if (n) n.disabled = false;
-    saveDraft();
+    const n = document.getElementById('next'); if (n) n.disabled = !diagOK();
+    saveDraft(); tell();
   } else if (a === 'mvi') {
     /* on small screens a move shows only its title; its words open in a sheet */
     const id = t.dataset.id, w = DY.W.moves[id], i = DY.E.MOVES.findIndex(m => m.id === id);
@@ -956,8 +994,9 @@ function act(a, t, e) {
   else if (a === 'copy') Shell.copyText(shareText(), t, 'Your case result');
   else if (a === 'askreplay') askReplay(t);
   else if (a === 'replay') { Shell.closeSheet(); replay(CUR); S.slide = 0; go('brief'); Shell.syncFund(); }
+  else if (a === 'redo' && GUIDE) { Object.assign(S, { picks: [], r: null, simT: 0, month: 0, simDone: false, cbSeen: 0 }); go('moves'); }
   else if (a === 'slide') goSlide(+t.dataset.n);
-  else if (a === 'bnext') { if (S.slide < 4) goSlide(S.slide + 1); else go('diag'); }
+  else if (a === 'bnext') { if (S.slide < lastSlide()) goSlide(S.slide + 1); else go('diag'); }
   else if (a === 'bback') { if (S.slide > 0) goSlide(S.slide - 1); else Shell.home(); }
   else if (a === 'casebrief') glanceSheet(t);
   else if (a === 'casehelp') helpSheet(t);
@@ -965,7 +1004,7 @@ function act(a, t, e) {
 }
 function key(e) {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (S.step === 'brief' && !WIDE.matches && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+  if (S.step === 'brief' && (GUIDE || !WIDE.matches) && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
     const f = document.activeElement;
     if (f && f.matches && f.matches('input,textarea')) return;
     e.preventDefault(); goSlide(S.slide + (e.key === 'ArrowRight' ? 1 : -1));
@@ -983,9 +1022,9 @@ const onChange = e => { if (e.target.id === 'stake') saveDraft(); };
 const onWide = () => { if (app && ['brief', 'diag', 'moves'].includes(S.step)) render(false); };
 
 /* ---------- for the app ---------- */
-function mount(el, i) {
-  app = el;
-  if (i !== CUR) load(i);
+function mount(el, i, guide) {
+  app = el; GUIDE = guide || null;
+  if (GUIDE || i !== CUR) load(i);
   else if (!result() && S.r) { freshState(); load(i); }
   app.addEventListener('input', onInput);
   app.addEventListener('change', onChange);
@@ -993,7 +1032,7 @@ function mount(el, i) {
   WIDE.addEventListener('change', onWide);
   render(false);
   const h = app.querySelector('h1'); if (h) h.focus({ preventScroll: true });
-  if (!Store.seen('case') && S.step === 'brief') helpSheet(null, true);
+  if (!GUIDE && !Store.seen('case') && S.step === 'brief') helpSheet(null, true);
 }
 function unmount() {
   if (S.step === 'sim' && !S.simDone && S.r) finishSim(true);
@@ -1004,9 +1043,10 @@ function unmount() {
   WIDE.removeEventListener('change', onWide);
   document.body.classList.remove('fit', 'rv');
   delete document.body.dataset.step;
-  app = null;
+  app = null; GUIDE = null;
 }
 function onSetting(k) {
+  if (GUIDE) return;
   if (k === 'review' && S.step === 'result') setReview(Shell.sheetOpen ? false : true);
   if (k === 'test' && S.step === 'result') render(false);
 }
