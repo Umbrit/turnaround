@@ -67,6 +67,8 @@ jobs:
         include:
           - part: day and pictures
             run: node test/art.js && node test/day.js
+          - part: first-time tutorial
+            run: node test/tutorial.js
           - part: small phones
             run: node test/fit.js 360x640,375x667,390x664
           - part: big phones
@@ -75,8 +77,10 @@ jobs:
             run: node test/fit.js 768x1024,1280x800
           - part: every day of the more games
             run: node test/fit-days.js
-          - part: every day of Shockwave, Breakpoint and Cash Gap
-            run: node test/fit-days.js 360x640,390x844 shockwave,breakpoint,cash-gap 0-6
+          - part: every day of Shockwave and Cash Gap
+            run: node test/fit-days.js 360x640,390x844 shockwave,cash-gap 0-6
+          - part: every day of Breakpoint
+            run: node test/fit-days.js 360x640,390x844 breakpoint 0-41
           - part: every day of Jargon
             run: node test/fit-days.js 360x640,390x844 jargon 0-55
           - part: all weeks of cases, rotation and Today screens

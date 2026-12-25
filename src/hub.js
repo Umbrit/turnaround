@@ -99,15 +99,20 @@ const Hub = (() => {
   addEventListener('resize', refit);
   if (document.fonts) { document.fonts.ready.then(refit); document.fonts.addEventListener('loadingdone', refit); }
 
+  /* the first visit: what the game is, and the offer of a tutorial (src/tutorial). Closing it any other way counts as a no */
   function welcome() {
-    Shell.sheet(`<h2 id="sheet-t">Welcome to Turnaround</h2>
-    <ol class="rules">
-    <li><span class="ico">${ic('brief', 20)}</span><span><b>Daily Case.</b> Save a made-up business. About 5 minutes.</span></li>
-    <li><span class="ico">${ic('note', 20)}</span><span><b>Extras.</b> Four quick games, about a minute each.</span></li>
-    <li><span class="ico">${ic('star', 20)}</span><span><b>${EXCL.noun()} exclusive.</b> One game a month, and only then.</span></li>
-    <li><span class="ico">${ic('coins', 20)}</span><span><b>Fund.</b> Starts at £100,000. Stake it on your cases.</span></li>
-    </ol>
-    <button class="btn" type="button" data-act="close" data-first>Let’s go</button>`, { name: 'welcome', onClose: () => Store.see('welcome') });
+    Shell.sheet(`<div class="wel"><h2 id="sheet-t">Welcome to Turnaround</h2>
+    <div class="wel-art">${Tutorial.picture}</div>
+    <p>Every day, a made-up company is running out of money. You get six months to turn it around.</p>
+    <button class="btn" type="button" data-act="tut" data-first>Show me how to play <span class="tut-t">2 min</span></button>
+    <button class="btn alt" type="button" data-act="close">Skip the tutorial</button></div>`, { name: 'welcome', onClose: () => { if (Shell.view !== 'tut') Store.see('welcome'); } });
+  }
+  /* shows the welcome to someone new; never to anyone who has already played, even if they have not seen it */
+  function greet() {
+    if (Store.seen('welcome') || Shell.view !== 'today') return false;
+    if (Object.keys(Store.D.days).length) { Store.see('welcome'); return false; }
+    welcome();
+    return true;
   }
 
   function act(a, t) {
@@ -129,5 +134,5 @@ const Hub = (() => {
       if (nb) { e.preventDefault(); nb.focus(); }
     }
   }
-  return { render, act, key, welcome };
+  return { render, act, key, greet };
 })();
