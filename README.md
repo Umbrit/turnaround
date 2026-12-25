@@ -32,8 +32,8 @@ Every company and person in Turnaround is made up.
 ## The game
 
 One page that holds the whole daily game: a Today screen, The Daily Case (six weeks of 7 cases that take turns), the four launch
-extras (Jargon, Shockwave, Breakpoint, Cash Gap) and four more daily games with 28 days each (The Mix, Pecking
-Order, Staffroom, Shortcut).
+extras (Jargon, Shockwave, Breakpoint, Cash Gap) and four more daily games with 56 days each (The Mix, Pecking
+Order, Staffroom, Shortcut), one of them open each month.
 `node build.js` inlines everything into `dist/index.html`; `scripts/build-web.js` then wraps that page into the website and the Android app.
 
 ## Layout
@@ -49,11 +49,11 @@ Order, Staffroom, Shortcut).
 | `src/order.js` | `ORDER(n, seed)`: a fixed shuffle from a text seed, so an option's position never gives the answer away. |
 | `src/case/` | The Daily Case: `engine.js` (the six-month sim and scoring), `cases.js` to `cases6.js` (numbers for weeks 1 to 6), `words.js` to `words6.js` (all their text), `art.js` (pictures), `game.js` (screens, and which week a day plays). |
 | `src/tutorial/` | The first-time tutorial: `case.js` (one small case and everything the guide says) and `game.js`, which plays it on the Daily Case's own screens. It has no day and saves nothing. Opens at `#tutorial`, from Settings and from a case's help. |
-| `src/jargon/` | Jargon: 287-term glossary and 28 daily puzzles (`words.js`), matching and reveals (`engine.js`), screens (`game.js`). |
+| `src/jargon/` | Jargon: 305-term glossary and 112 daily puzzles (`words.js`), matching and reveals (`engine.js`), screens (`game.js`). |
 | `src/shock/` | Shockwave: `data.js` (7 days) and `game.js`. |
 | `src/brk/` | Breakpoint: `data.js` (42 cost cards) and `game.js` (the card, the chart, the working). |
 | `src/gap/` | Cash Gap: `calc.js` (the forecast maths, solver and hints), `data.js` (7 forecasts), `game.js`. |
-| `src/mix/`, `src/rank/`, `src/staff/`, `src/path/` | The four more games, each `data.js` (28 days) + `game.js`: The Mix (launches), Pecking Order (sets of five firms), Staffroom (three people a day), Shortcut (projects). |
+| `src/mix/`, `src/rank/`, `src/staff/`, `src/path/` | The four more games, each `data.js` (56 days) + `game.js`: The Mix (launches), Pecking Order (sets of five firms), Staffroom (three people a day), Shortcut (projects). |
 | `src/css/` | `base.css` (tokens, buttons, sheets), `hub.css`, `extras.css`, then one file per game. Each game's CSS is scoped to its view (`.v-gap ...`) by the build. |
 
 Each content file ends with `if (typeof module !== 'undefined') module.exports = ...` so the Node tests can load it; the build strips that line.
@@ -62,14 +62,14 @@ Each content file ends with `if (typeof module !== 'undefined') module.exports =
 
 - `node test/solve.js [id|w1|w2]`, `node test/check.js`, `node test/art.js`: both case weeks (each best line scores 100 and is the only one that does, doing nothing fails, curveballs bite, stakes rescue but cap at 50; text style and glossary links; pictures).
 - `node test/jargon-validate.js`: the Jargon word bank.
-- `node test/extras-validate.js`: content of the extras and the four more games: 28 days each at the weekday levels, text lengths, unique firm and people names (Daily Case companies included), every Cash Gap blank solvable, numbers narrow enough for a 360px phone; in The Mix one fit, one close and one miss per P, with the fit spread across positions; in Pecking Order every figure exact at the precision shown, no ties or near-ties, at most one firm starting in its right place and the top firm starting somewhere new each day; in Staffroom four ideas per first question (always with the answer), words that never name it and the best move spread across positions; in Shortcut one critical path that isn't a straight row, no second path within two days of it, every lesson's day counts right, and no arrow running through a task box.
+- `node test/extras-validate.js`: content of the extras and the four more games: 56 days each at the weekday levels, text lengths, unique firm and people names (Daily Case companies included), every Cash Gap blank solvable, numbers narrow enough for a 360px phone; in The Mix one fit, one close and one miss per P, with the fit spread across positions; in Pecking Order every figure exact at the precision shown, no ties or near-ties, at most one firm starting in its right place and the top firm starting somewhere new each day; in Staffroom four ideas per first question (always with the answer), no idea name shared by two kinds, words that never name it and the best move spread across positions; in Shortcut one critical path that isn't a straight row, no second path close behind it, every time in a lesson right and in the project's own unit, and no arrow running through a task box.
 - `node test/tutorial-validate.js`: the tutorial's numbers and words: every move ends the way the guide says it does, and every £ amount in the text is one the game uses.
 - `node test/tutorial.js [sizes]`: the tutorial in headless Chrome: every screen at 7 sizes, every choice and ending, eight ways out of it, friend links, and that nothing is saved and nobody who already plays is asked.
 - `node test/day.js [WxH]`: a whole day in headless Chrome: welcome, all five games won, Fund +£10,000, streak 1, day share text, reload, test mode.
 - `node test/fit.js [sizes] [games]`: every screen of every game (all nine) at 7 sizes; nothing may spill, and only the case's move list (and its desktop brief board) may scroll. `DARK=1` adds dark mode. The short scripts in `test/play/` play each quick game (a miss or two, then a win, or a loss where that screen is taller); Shortcut's also checks every task name fits its box.
 - `node test/weeks.js [sizes] [days] [parts]`: both weeks of cases. The rotation and the test build's Next week and Today pill; the Today screen for all 14 days at every size (nothing may scroll on phones); every case played to 100 at every size, each screen checked for fit, Fund +£10,000; and every possible plan of every case, with its result and detailed review checked for broken text and the one-screen result for each kind of ending. `JOBS=n` plays n at once, `DARK=1` adds dark mode.
 - `node test/saves.js`: saved games keep the puzzle they were played with when a list gets longer, in every game.
-- `node test/fit-days.js [sizes] [games] [days]`: all 28 days of the four more games, played through at 360x640 and 390x844, then again as practice and (The Mix) as a loss: every day's own words must fit every screen. CI runs it for every day of the extras too.
+- `node test/fit-days.js [sizes] [games] [days]`: all 56 days of the four more games, played through at 360x640 and 390x844, then again as practice and (The Mix) as a loss: every day's own words must fit every screen. CI runs it for every day of the extras too.
 
 UI tests need Playwright (`/opt/node22/lib/node_modules/playwright`) and Chrome.
 
@@ -120,20 +120,28 @@ owner. Prices and costs are those of a small British firm in 2026.
 
 ## The four more games (under More games)
 
-28 days each, a new one every day from `i % 28`, at the weekday levels (gentle Monday, hardest Saturday). Each has a
-stats sheet (the chart button in the app bar: played, win rate, streak, best streak and a chart of results), a
-streak beside its result, share text (squares, score, level) and a Practice tag on earlier days, which never count.
+56 days each, at the weekday levels (gentle Monday, hardest Saturday). Each has a stats sheet (the chart button in the app
+bar: played, win rate, streak, best streak and a chart of results), a streak beside its result, share text (squares, score,
+level) and a Practice tag on earlier days, which never count.
 
-- **The Mix**: a launch and its target customer; pick one option for each of the 4 Ps. Two tries: after the first,
-  each P says fit, close or miss, and fits lock in. Every P has one fit, one close and one miss, so the second try is a
-  real choice between the two left. Options show in a fixed shuffle per launch. Solved in two keeps the streak.
-- **Pecking Order**: five firms and a few lines of their accounts; put them in order by one measure (margins, liquidity
-  ratios, ROCE, gearing, payback, break-even, inventory turnover, elasticity and more). Tap two firms to swap; three tries; right places
-  lock in. Solved in three keeps the streak.
-- **Staffroom**: three people say what's on their mind; name the idea behind it (a motivation theory, leadership style,
-  way to pay, one of Maslow's needs, a way to design a job, a kind of training, a contract or a word for how a firm is
-  organised), then pick the best next move. One go each, with the reason straight after. Ideas always show in their
-  kind's teaching order; moves in a fixed shuffle. 4 or more of 6 keeps the streak.
-- **Shortcut**: a project as a network of tasks; tap the critical path. Three tries; critical tasks you pick lock in;
-  at the end every other task shows its spare days (float). Arrows are drawn at the diagram's real size, and one that
-  skips a column runs along its own row. Solved in three keeps the streak.
+One of the four is open at a time, for a calendar month. `EXCL.turn` in `src/excl.js` picks the puzzle: each weekday takes the
+next one in line for it, counting only days the game was open, so when its month comes round again it carries on with new
+ones and nothing repeats for about 50 open days. Add new days at the end of a list, whole weeks at a time: a saved game
+remembers its place in the list (`Store.deck`).
+
+- **The Mix**: a launch and its target customer; pick one option for each of the 4 Ps. Three tries, and each says only how
+  many of the four fit, not which, so the player has to reason about the customer. Every P has one fit, one close and one
+  miss. Options show in a fixed shuffle per launch. Solved in three keeps the streak. On a 360px phone an option has room
+  for three short lines, about 30 characters.
+- **Pecking Order**: five firms and a few lines of their accounts; put them in order by one of 55 measures (margins,
+  liquidity ratios, ROCE, gearing, payback, break-even, net present value, labour turnover, elasticity and more). Tap two
+  firms to swap; three tries; right places lock in. Solved in three keeps the streak.
+- **Staffroom**: three people say what's on their mind; name the idea behind it, from one of 18 kinds (theories, leadership,
+  pay, Maslow's needs, job design, training, contracts, structure, hiring, managing people, leaving, flexible work, rights,
+  communication, unions, staff figures, culture and change), then pick the best next move. One go each, with the reason
+  straight after. Ideas always show in their kind's teaching order; moves in a fixed shuffle. 4 or more of 6 keeps the
+  streak. Law and figures are the UK's as of December 2026, so check them when a law changes.
+- **Shortcut**: a project as a network of tasks, timed in days or in its own `unit` (minute, hour, week or month); tap the
+  critical path. Three tries; critical tasks you pick lock in; at the end every other task shows its spare time (float).
+  Arrows are drawn at the diagram's real size, and one that skips a column runs along its own row. Solved in three keeps
+  the streak.

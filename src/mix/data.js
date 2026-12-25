@@ -870,7 +870,7 @@ const MIX = [
   { lvl: 2, name: 'Gourd Times', what: 'Pumpkin picking days on a farm',
     target: 'Local families with children under 10, after a fun day out at half-term that won’t cost too much.',
     ps: [
-      ['product', [['Pick a pumpkin, ride on a tractor', 'fit', 'A real outing with plenty to do, not just a pumpkin to buy.'],
+      ['product', [['Pick a pumpkin, ride a tractor', 'fit', 'A real outing with plenty to do, not just a pumpkin to buy.'],
                    ['A horror maze for over-18s', 'miss', 'Under-10s couldn’t go in, and wouldn’t want to.'],
                    ['Ready-picked pumpkins on a stall', 'part', 'The same pumpkins, but the picking is what families come for.']]],
       ['price', [['£18 each, all included', 'part', 'No surprises, but £72 for a family of four is a lot for an afternoon.'],

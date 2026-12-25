@@ -75,14 +75,16 @@ jobs:
             run: node test/fit.js 390x844,412x915
           - part: tablet and desktop
             run: node test/fit.js 768x1024,1280x800
-          - part: every day of the more games
-            run: node test/fit-days.js
+          - part: every day of The Mix and Pecking Order
+            run: node test/fit-days.js 360x640,390x844 the-mix,pecking-order
+          - part: every day of Staffroom and Shortcut
+            run: node test/fit-days.js 360x640,390x844 staffroom,shortcut
           - part: every day of Shockwave and Cash Gap
             run: node test/fit-days.js 360x640,390x844 shockwave,cash-gap 0-6
           - part: every day of Breakpoint
             run: node test/fit-days.js 360x640,390x844 breakpoint 0-41
           - part: every day of Jargon
-            run: node test/fit-days.js 360x640,390x844 jargon 0-55
+            run: node test/fit-days.js 360x640,390x844 jargon 0-111
           - part: all weeks of cases, rotation and Today screens
             run: node test/weeks.js "" "" rotate,today
           - part: every plan of the cases, weeks 1 and 2
