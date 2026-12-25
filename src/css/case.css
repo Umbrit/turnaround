@@ -326,10 +326,11 @@ body.fit .cs>.actions{position:static;margin-bottom:0;flex:none}
 .cbsum p:last-child{margin:0}
 .saved{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--y-pale);border:2px solid var(--line);font-size:15px}
 .saved p{font-size:15px}
-/* phones: the six months fit one screen; the month card shrinks and scrolls on its own if it must */
+/* phones: the six months fit one screen; the month card shrinks and scrolls on its own if it must, and when even that
+   isn't enough (the curveball's summary with animations off, on a short phone) the two cards scroll together */
 @media(max-width:899px){
  body.fit .cs-sim .vhead{margin-bottom:12px}
- body.fit .simgrid{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:12px;position:relative}
+ body.fit .simgrid{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:12px;position:relative;overflow:hidden auto;margin:0 -10px;padding:0 10px 5px}
  body.fit #simcard{flex:1 0 auto;display:flex;flex-direction:column;position:static;padding:12px 12px 10px}
  body.fit .simfig{flex:1 1 auto;height:auto;min-height:150px}
  body.fit .mcard{flex:0 1 auto;min-height:64px;overflow-y:auto;padding:12px 14px}

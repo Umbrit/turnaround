@@ -629,8 +629,24 @@ ${t ? tag(158, 22, -6, '£40 each', 163, 86) : ''}`);
 <g stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><path d="M192 118v16M200 120v14M214 120v14M222 118v16" stroke-width="4.5"/><path d="M188 104c2-8 10-10 18-9 10 0 16 2 18 8 1 8-2 16-6 18h-22c-6-2-9-10-8-17z" fill="${W}" stroke-width="4"/><path d="M190 106c-8 2-12-2-13-8-1-8 5-14 12-14 6 0 10 5 9 12z" fill="${W}" stroke-width="4"/><path d="M186 85c-1-8-6-11-11-11M192 85c1-8-2-12-6-14" fill="none" stroke-width="3.6"/><path d="M196 88l8-3-2 8z" fill="${W}" stroke-width="2.8"/><path d="M181 104l-1 9 5-7z" fill="${W}" stroke-width="2.6"/><path d="M224 100l7-6" stroke-width="4"/><path d="M185 93h.1" stroke-width="4.5"/></g>
 ${t ? tag(103, 4, 5, 'Weddings, goats', 105, 32) : ''}`);
 
+  /* Drawstring Hoodies (the tutorial): a leavers' hoodie, and a pile of folded ones waiting to be printed. */
+  const hoodie = t => {
+    const fold = (y, c) => `<rect x="166" y="${y}" width="58" height="17" rx="7" fill="${c}" stroke="${INK}" stroke-width="3.5"/><path d="M180 ${y + 8.5}h30" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>`;
+    return svg(`${shadow(122, 104)}
+<path d="M72 46 34 98l19 15 19-24v44h72V89l19 24 19-15-38-52z" fill="${B}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M41 89 60 104M175 89 156 104M72 122h72" stroke="${INK}" stroke-width="3"/>
+<path d="M78 50C68 8 148 8 138 50c-8 14-52 14-60 0z" fill="${B}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M90 47c-4-24 40-24 36 0-6 9-30 9-36 0z" fill="${INK}"/>
+<path d="M98 56v17M118 56v17" stroke="${INK}" stroke-width="6.5" stroke-linecap="round"/><path d="M98 56v17M118 56v17" stroke="${W}" stroke-width="3" stroke-linecap="round"/>
+<text x="108" y="93" text-anchor="middle" font-size="14" font-weight="800" fill="${Y}" style="stroke:none">LEAVERS</text>
+<path d="M90 101h36l7 17H83z" fill="${W}" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
+${fold(116, W)}${fold(99, Y)}${fold(82, R)}
+${t ? tag(160, 28, 8, '£20 each', 137, 40) : ''}`);
+  };
+
   return { bike, van, game, bread, coffee, beer, sauce, pizza, pool, socks, fryer, pop, cards, hotel, wrench, coach, girder, crate, phone, bricks, tent, pens, yoghurt, boot, caravan, flapjack, carwash, gift, salon, printer, takeaway, nursery, coldstore, robot, football, florist, musicshop, cafe, garden, crisps, charity, furniture,
     signs, doughnut, dress, window, shortbread, grill, vets,
-    pub, fabric, catbox, tiles, translate, pottery, estate };
+    pub, fabric, catbox, tiles, translate, pottery, estate,
+    hoodie };
 })();
 if (typeof module !== 'undefined') module.exports = ART;

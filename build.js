@@ -57,7 +57,7 @@ function scopeCSS(css, pre) {
   return walk(strip(css)) + strip(tail).trim();
 }
 const VIEWS = [['case', 'case.css'], ['jargon', 'jargon.css'], ['shock', 'shock.css'], ['brk', 'brk.css'], ['gap', 'gap.css'],
-  ['mix', 'mix.css'], ['rank', 'rank.css'], ['staff', 'staff.css'], ['path', 'path.css']];
+  ['mix', 'mix.css'], ['rank', 'rank.css'], ['staff', 'staff.css'], ['path', 'path.css'], ['tut', 'tutorial.css']];
 const css = [
   darkTokens(R('css/base.css')),
   R('css/hub.css'),
@@ -77,7 +77,7 @@ const js = [
   mod('CASEMOD', ['case/engine.js', ...CASE_WEEKS.map(n => `case/cases${n}.js`), ...CASE_WEEKS.map(n => `case/words${n}.js`), 'case/art.js'],
     ['ENGINE', 'ART', `WEEKS: [${CASE_WEEKS.map(n => `[CASES${n}, WORDS${n}]`).join(', ')}]`]),
   mod('JGMOD', ['jargon/words.js', 'jargon/engine.js'], ['ENGINE', 'GLOSSARY', 'DAILY']),
-  ...['order.js', 'excl.js', 'shock/data.js', 'brk/data.js', 'gap/calc.js', 'gap/data.js', 'mix/data.js', 'rank/data.js', 'staff/data.js', 'path/data.js'].filter(has).map(lib),
+  ...['order.js', 'excl.js', 'shock/data.js', 'brk/data.js', 'gap/calc.js', 'gap/data.js', 'mix/data.js', 'rank/data.js', 'staff/data.js', 'path/data.js', 'tutorial/case.js'].filter(has).map(lib),
   `const PITCH_URL = ${JSON.stringify(PITCH_URL)};`,
   R('core.js'),
   has('friends.js') ? R('friends.js') : '',
@@ -85,12 +85,14 @@ const js = [
   has('badges.js') ? R('badges.js') : '',
   has('extras.js') ? R('extras.js') : '',
   R('case/game.js'),
+  R('tutorial/game.js'),
   ...['jargon/game.js', 'shock/game.js', 'brk/game.js', 'gap/game.js', 'mix/game.js', 'rank/game.js', 'staff/game.js', 'path/game.js'].filter(has).map(R),
   `/* games not built yet show a placeholder */
 const Stub = (id, name, icon) => ({ id, name, icon: U.ic(icon, 22), status: () => ({ state: 'new', done: false, line: 'Coming soon', say: 'coming soon' }),
   mount(el) { Shell.head({ title: name }); el.innerHTML = '<div class="cs" style="padding:24px"><h1 tabindex="-1">' + name + '</h1><p>Coming soon.</p></div>'; }, unmount() {} });
 Shell.boot({
   case: CaseGame,
+  tut: Tutorial,
   jargon: typeof JargonGame !== 'undefined' ? JargonGame : Stub('jargon', 'Jargon', 'note'),
   shock: typeof ShockGame !== 'undefined' ? ShockGame : Stub('shock', 'Shockwave', 'bolt'),
   brk: typeof BreakGame !== 'undefined' ? BreakGame : Stub('brk', 'Breakpoint', 'cross'),
