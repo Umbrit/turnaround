@@ -17,7 +17,7 @@ const SHOCK = [
     lesson: 'Higher interest rates hurt borrowers and firms whose customers buy on credit. Savers and budget brands can gain.'
   },
   {
-    lvl: 2, topic: 'Exchange rates',
+    lvl: 2, topic: 'The pound',
     h: 'Pound falls 15% against the dollar and the euro',
     dek: 'Each pound now buys fewer dollars and euros than it did six months ago.',
     firms: [
@@ -69,7 +69,7 @@ const SHOCK = [
     lesson: 'A higher minimum wage hits labour-intensive firms with low-paid staff hardest. Firms that rely on machines barely notice, and some gain.'
   },
   {
-    lvl: 5, topic: 'Exchange rates',
+    lvl: 5, topic: 'The pound',
     h: 'Pound jumps 12% against the dollar',
     dek: 'Each pound now buys more dollars. Plenty of UK firms buy or sell in the US.',
     firms: [
@@ -134,7 +134,7 @@ const SHOCK = [
     lesson: 'Long supply chains save money until something goes wrong. Firms that buy close to home, or ship small and valuable goods, are less exposed.'
   },
   {
-    lvl: 3, topic: 'Changing tastes',
+    lvl: 3, topic: 'Lifestyles',
     h: 'One in four young adults now never drinks alcohol',
     dek: 'Ten years ago it was one in seven. More of them want a night out that isn’t at a bar.',
     firms: [
@@ -238,7 +238,7 @@ const SHOCK = [
     lesson: 'When a firm goes under, the firms it owes money suffer too. Giving trade credit is a kind of lending, and you may not get it back. Rivals pick up the customers.'
   },
   {
-    lvl: 4, topic: 'Public spending',
+    lvl: 4, topic: 'Public money',
     h: 'High-speed rail line axed to pay for road repairs',
     dek: 'The £30 billion line to the north won’t be built. The money will mend roads instead.',
     firms: [

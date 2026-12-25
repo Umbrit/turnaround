@@ -39,7 +39,7 @@ const swAt = { up: [0, 0, 0, 0, 0], down: [0, 0, 0, 0, 0], none: [0, 0, 0, 0, 0]
 SHOCK.forEach((d, i) => {
   const w = `Shockwave ${i + 1} (${d.topic})`;
   if (d.lvl !== LV[i % 7]) err(`${w}: level ${d.lvl}, expected ${LV[i % 7]}`);
-  plainText(`${w} topic`, d.topic, 15); /* one line on the Today screen's tile */
+  plainText(`${w} topic`, d.topic, 14); /* one line on the Today screen's tile, down to a 360px phone */
   if (swHeads.has(d.h)) err(`${w}: the same headline twice`);
   swHeads.add(d.h);
   plainText(`${w} headline`, d.h, 56);
