@@ -126,7 +126,7 @@ async function fit() {
   for (const [w, h] of sizes) {
     const p = await page({ w, h, hash: 'rematch' });
     const r = await p.evaluate(() => {
-      const bad = [], steps = [0, 0, 0, 0, 0];
+      const bad = [], tall = [], steps = [0, 0, 0, 0, 0];
       const look = (key, was, v) => {
         const m = document.getElementById('remain'), box = document.querySelector('.xg-re'), out = [];
         steps[[...box.classList].filter(c => /^f\d$/.test(c)).length]++;
@@ -148,12 +148,21 @@ async function fit() {
         /* the first wrong answer and, where there are plenty, a last one: the longest and shortest lines beneath the reason */
         for (const w of [...new Set([was[0], was[was.length - 1]])]) {
           const q = Rematch._show(key, w); look(key, w, null);
-          for (const o of q.opts) { Rematch._show(key, w); [...document.querySelectorAll('[data-act=reans]')].find(b => q.opts[+b.dataset.n].v === o.v).click(); look(key, w, o.text); }
+          for (const o of q.opts) {
+            Rematch._show(key, w); [...document.querySelectorAll('[data-act=reans]')].find(b => q.opts[+b.dataset.n].v === o.v).click(); look(key, w, o.text);
+            if (w !== was[0]) continue;
+            /* the reason again, from its row in the results */
+            document.getElementById('renext').click(); document.querySelector('.re-row').click();
+            const s = document.querySelector('#sheet .in');
+            if (s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth) tall.push(`${key} answered ${o.text}: ${s.scrollHeight - s.clientHeight} too tall`);
+            Shell.closeSheet();
+          }
         }
       });
-      return { bad, steps };
+      return { bad, tall, steps };
     });
     list(r.bad, `${w}x${h}: every question fits, before and after each answer (${r.steps.join(', ')} at each size of text)`);
+    list(r.tall, `${w}x${h}: so does every reason opened from the results`);
     ok(!p.errors.length, `${w}x${h}: no errors ${p.errors.slice(0, 3).join(' | ')}`);
     await p.ctx.close();
   }

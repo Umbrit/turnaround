@@ -83,7 +83,14 @@ body.fit .xg-bar{position:static}
 /* Rematch's sheets sit outside its view, so their parts are here: a sum in lines, and a case's key facts in rows */
 .re-sheet .re-ln{display:block}
 .re-sheet .re-why{font-size:16px;line-height:1.5}
-.re-sheet .re-more{color:var(--mute);font-size:15px}
+.re-sheet .re-more{color:var(--mute);font-size:15px;margin-top:12px}
+.re-sheet.s1 p,.re-sheet.s1 .re-why{font-size:14.5px;line-height:1.38}
+.re-sheet.s1 p{margin-bottom:8px}
+.re-sheet.s1 .re-why p:last-child{margin-bottom:0}
+.re-sheet.s1 .sw-ans{padding:5px 10px}
+.re-sheet.s1 .re-more{font-size:14px;margin-top:8px}
+.re-sheet.s2 .re-more{display:none}
+.re-sheet.s3 p,.re-sheet.s3 .re-why{font-size:13.5px;line-height:1.34}
 .re-sheet .re-facts{margin:0 0 14px}
 .re-sheet .re-facts div{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:7px 0;border-top:1.5px solid var(--rule);font-size:15.5px;line-height:1.35}
 .re-sheet .re-facts dt{color:var(--mute)}

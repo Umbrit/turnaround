@@ -81,11 +81,13 @@ function option(x, k, a) {
   const cls = `${Q.kind === 'firms' ? 'pk-r' : 'st-o'}${ok ? ' right' : bad ? ' wrong' : a ? ' dim' : ''}`;
   return `<button type="button" class="${cls}" data-act="reans" data-n="${k}"${a ? ' disabled' : ''} aria-label="${esc(U.plain(x.say || x.text))}${ok ? ' (the answer)' : bad ? ' (your answer)' : ''}">${mark}${a && x.done ? x.done : x.html}</button>`;
 }
+/* an answer inside a sentence: words get quote marks, numbers and paths don't */
+const quote = t => (/^[\d(]|→/.test(t) ? esc(t) : `“${esc(t)}”`);
 /* what they said last time, once it can't give anything away */
 function lastTime(a, was) {
   if (Q.lastLine) return Q.lastLine;
   const said = was == null ? null : Q.last(was);
-  return !said ? '' : !a[1] && a[0] === was ? `That’s what you ${Q.verb || 'said'} last time too.` : `Last time you ${Q.verb || 'said'} ${/^[\d(]|→/.test(said) ? esc(said) : `“${esc(said)}”`}.`;
+  return !said ? '' : !a[1] && a[0] === was ? `That’s what you ${Q.verb || 'said'} last time too.` : `Last time you ${Q.verb || 'said'} ${quote(said)}.`;
 }
 function question() {
   const [, was, day] = R.q[at], a = mine(), n = R.q.length, lastTold = a ? lastTime(a, was) : '';
@@ -185,10 +187,13 @@ function whySheet(k, from) {
   const [key, was, day] = R.q[k], q = REASK.ask(key, was, W), [v, ok] = R.a[k], said = (q.opts.find(x => x.v === v) || {}).text;
   Shell.sheet(`<div class="xg-sheet re-sheet"><h2 id="sheet-t">${esc(q.title)}</h2><p class="small">${esc(gameName(q.id))}, ${esc(U.longDate(U.dateOf(day)))}</p>
     <p>${esc(U.plain(q.brief))}</p>
-    <p class="sw-ans ${ok ? 'ok' : 'bad'}">${ic(ok ? 'check' : 'x', 20)}<span>${ok || !said ? '' : `You ${q.verb || 'said'} ${esc(said)}. It’s `}<b>${esc(q.answer)}</b></span></p>
+    <p class="sw-ans ${ok ? 'ok' : 'bad'}">${ic(ok ? 'check' : 'x', 20)}<span>${ok || !said ? `<b>${esc(q.answer)}</b>` : `You ${q.verb || 'said'} ${quote(said)}. It’s <b>${esc(q.answer.replace(/\.$/, ''))}</b>.`}</span></p>
     <div class="re-why"><p>${reason(q, ok || !said ? q.right : v)}</p></div>
     ${q.more ? `<p class="re-more">${esc(q.more)}</p>` : ''}
     <button class="btn" type="button" data-act="close" data-first>Got it</button></div>`, { from, name: 'rewhy' });
+  /* a long one steps down on a small phone too: smaller text, then without the lesson, then the smallest text */
+  const box = document.querySelector('#sheet .in');
+  for (const s of ['s1', 's2', 's3']) { if (box.scrollHeight <= box.clientHeight + 1) break; box.querySelector('.re-sheet').classList.add(s); }
 }
 const shareText = () => U.plain([`Turnaround: ${G.name} · ${U.shortDate(U.dateOf(Shell.today()))}`, `${XG.sqText(marks())} ${right()}/${R.q.length}`, right() ? `${right()} ${right() === 1 ? 'mistake' : 'mistakes'} put right` : 'They’ll be back'].join('\n'));
 function act(a, t) {
