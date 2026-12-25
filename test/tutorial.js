@@ -1,7 +1,7 @@
 // The tutorial: a new player is offered it once, it plays start to finish at every size, the guide answers every choice,
 // every way out leads back to Today, and nothing in it is saved. usage: node test/tutorial.js [WxH,...]
 const { open, close, seen, overflow } = require('./ui.js');
-const { K, W: words, SAY } = require('../src/tutorial/case.js');
+const { SAY } = require('../src/tutorial/case.js');
 const sizes = (process.argv[2] || '360x640,375x667,390x664,390x844,412x915,768x1024,1280x800').split(',');
 const NOW = Date.UTC(2026, 11, 25, 12), TODAY = 18; /* a Friday, so Monday's gentler case is four days back */
 const fails = [];
@@ -11,7 +11,7 @@ const part = async (name, f) => {
   await f((c, m, x) => { if (!c) fails.push(`${name}: ${m}`); out.push((c ? '  ok  ' : '  FAIL ') + m + (c || x === undefined ? '' : ' ' + JSON.stringify(x))); });
   console.log(`\n${name}\n${out.join('\n')}`);
 };
-const norm = t => t.replace(/[⁠ ]/g, m => (m === ' ' ? ' ' : '')).trim();
+const norm = t => t.replace(/\u2060/g, '').replace(/\u00a0/g, ' ').trim(); /* the game's own joiners and fixed spaces */
 const said = async p => norm(await p.$eval('#coach p', e => e.innerText));
 const mood = p => p.$eval('#coach', e => (e.classList.contains('yes') ? 'yes' : e.classList.contains('no') ? 'no' : ''));
 const view = p => p.evaluate(() => Shell.view);
@@ -99,7 +99,7 @@ async function guide(ok) {
   /* and on to the real thing */
   await p.click('[data-act=tutmon]'); await p.waitForTimeout(150);
   ok(await view(p) === 'case' && await p.evaluate(() => Shell.sel) === TODAY - 4 && !(await sheet(p)) && await p.$('#coach') === null, 'Monday’s case opens, without the guide or the rules it has just taught');
-  ok(/Plumbline/.test(await p.textContent('#view')) && await p.$$eval('.bdot', e => e.length) === 5, 'it is the real case, with all five of its cards');
+  ok((await p.textContent('#view')).includes(await p.evaluate(i => CaseGame.company(i), TODAY - 4)) && await p.$$eval('.bdot', e => e.length) === 5, 'it is the real case, with all five of its cards');
   await p.click('#bnext'); await p.waitForTimeout(400);
   ok(await p.evaluate(i => !!Store.peek(i, 'cdraft'), TODAY - 4), 'and it saves as you play');
   ok(!p.errors.length, 'no errors', p.errors);

@@ -95,7 +95,7 @@ const TUT = (() => {
     diag: {
       ask: 'So what makes the line dip? Pick the real problem.',
       costs: 'Not this one. A hoodie costs about £13 to make and sells for £20, so each one makes money. Try again.',
-      demand: 'Not this one. It has just won its biggest order ever. Look at the months again, and have another go.',
+      demand: 'Not this one. It has just won its biggest order ever. Look at the months again.',
       timing: 'Spot on! The bills land in months 1 and 2, but the schools don’t pay until month 3.'
     },
     moves: {

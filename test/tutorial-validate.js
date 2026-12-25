@@ -4,10 +4,10 @@ const fs = require('fs'), path = require('path');
 const ENGINE = require('../src/case/engine.js');
 const ART = require('../src/case/art.js');
 const { K, W: words, SAY } = require('../src/tutorial/case.js');
-const MINUS = '−⁠';
+const MINUS = '\u2212\u2060'; /* the game keeps its minus signs on the same line as the amount */
 const gbp = v => (Math.round(v) < 0 ? MINUS : '') + '£' + Math.abs(Math.round(v)).toLocaleString('en-GB');
 let bad = 0;
-const ok = (cond, msg) => { if (!cond) bad++; console.log((cond ? '  ok  ' : '  FAIL ') + msg); };
+const ok = (cond, msg, x) => { if (!cond) bad++; console.log((cond ? '  ok  ' : '  FAIL ') + msg + (cond || x === undefined ? '' : ' ' + JSON.stringify(x))); };
 const E = ENGINE.make(K), W = words({ gbp }), right = K.diag.find(d => d.pts === 20).id;
 
 /* ---------- the plans ---------- */
@@ -27,7 +27,7 @@ for (const id of ['loan', 'later']) ok(end(id) === 'under in month 2 with 5, res
 ok(Object.keys(SAY.end).sort().join() === 'bad,best,cancel,saved', 'the guide has a line for each of those endings, and no others');
 const cash = {};
 for (const id of ['', 'loan', 'later', 'deposit', 'cancel']) for (const l of E.lines(id ? [id] : [], 0, true)) (cash[id] = cash[id] || {})[l.key] = [l.m, l.amt];
-const row = ([m, , v], key) => { const [cm, cv] = cash[''][key]; return m === 'Month ' + cm && v.replace(/^\+/, '') === gbp(cv).replace('⁠', ''); };
+const row = ([m, , v], key) => { const [cm, cv] = cash[''][key]; return m === 'Month ' + cm && v.replace(/^\+/, '') === gbp(cv).replace('\u2060', ''); };
 ok(['blanks', 'print', 'schools'].every((key, k) => row(W.feature.rows[k], key)), 'the big order’s three rows are the payments the game makes');
 ok(cash.loan.loanin[0] === 3 && cash.later.blanksLate[0] === 2 && cash.deposit.half1[0] === 1, 'the loan lands in month 3, the late bill in month 2 and the deposit in month 1');
 
@@ -43,7 +43,7 @@ collect(W, 'W'); collect(SAY, 'SAY');
 for (const p of E.plans()) for (const past of [false, true]) texts.push([`curveball after ${p.join() || 'nothing'}`, W.cb[0].line(id => p.includes(id), past)]);
 const odd = [];
 for (const [at, t] of texts) for (const m of t.matchAll(/£(\d+(?:,\d{3})*)(k?)/g)) { const v = +m[1].replace(/,/g, '') * (m[2] ? 1000 : 1); if (!Object.values(AMOUNTS).includes(v)) odd.push(`${at}: ${m[0]}`); }
-ok(!odd.length, `every £ amount in the text is one of the game’s${odd.length ? ': ' + odd.join('; ') : ''}`);
+ok(!odd.length, 'every £ amount in the text is one of the game’s', odd);
 
 /* ---------- the words ---------- */
 const style = [];
@@ -54,14 +54,21 @@ for (const [at, t] of texts) {
   if (/(^|[\s(])-\d|-£/.test(t)) style.push(`${at}: hyphen used as a minus sign`);
   if (at.startsWith('SAY') && t.length > 120) style.push(`${at}: ${t.length} characters is too long for the bubble`);
 }
-ok(!style.length, `clean text${style.length ? ': ' + style.join('; ') : ''}`);
+ok(!style.length, 'clean text', style);
 for (const d of K.diag) ok(W.diag[d.id].length === 5 && W.judge[d.id] && SAY.diag[d.id] && W.diag[d.id][0].length >= 24, `diagnosis ${d.id} has its words, and an answer from the guide`);
 for (const m of K.moves) ok(['t', 'short', 'd', 'w'].every(f => W.moves[m.id][f]) && SAY.moves[m.id] && (!m.people || W.moves[m.id].who), `move ${m.id} has its words, and an answer from the guide`);
 const longest = Math.max(...K.diag.map(d => W.diag[d.id][0].length));
 ok(W.diag[right][0].length < longest, 'the right diagnosis is not the longest answer');
 ok(!!ART[W.art], 'it has a picture');
-const dir = path.join(__dirname, '../src/case'), others = fs.readdirSync(dir).filter(f => /^words\d*\.js$/.test(f)).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n');
-ok([`company: '${W.company}'`, `name: '${W.name}'`, `art: '${W.art}'`].every(t => !others.includes(t)), 'no daily case uses its name or picture');
+/* the daily cases: their glossary explains the underlined words, and none of them shares a name or a picture with it */
+const dir = path.join(__dirname, '../src/case'), days = [], TERMS = {};
+for (const f of fs.readdirSync(dir).filter(f => /^words\d*\.js$/.test(f))) {
+  const w = require(path.join(dir, f))({ gbp }, require(path.join(dir, f.replace('words', 'cases'))));
+  days.push(...Object.values(w.days)); Object.assign(TERMS, w.terms);
+}
+ok(days.length >= 42 && !days.some(d => d.company === W.company || d.name === W.name || d.art === W.art), `none of the ${days.length} daily cases has its name or picture`);
+const links = [...W.words, ...K.moves.map(m => W.moves[m.id].term).filter(Boolean).map(t => t[0]), ...texts.flatMap(([, t]) => [...t.matchAll(/\{\{([a-z0-9]+)\|/g)].map(m => m[1]))];
+ok(links.length > 5 && links.every(k => TERMS[k]), 'every underlined word has its meaning in the glossary', links.filter(k => !TERMS[k]));
 
 console.log(bad ? `${bad} problem(s) in the tutorial` : 'The tutorial’s numbers and words check out');
 process.exit(bad ? 1 : 0);

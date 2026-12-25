@@ -14,10 +14,8 @@
 
 /* the brief: under the dots on phones, over the board on wide screens, where the card being talked about is ringed */
 .deck .coach{flex:none;margin:6px auto 4px;padding:0 max(14px,4vw);width:100%}
-.deck .coach p{min-height:87px}
 .walk{position:sticky;top:calc(var(--toph) + var(--bw));z-index:10;display:flex;align-items:center;justify-content:space-between;gap:24px;margin:-14px 0 16px;padding:14px 0 6px;background:var(--bg)}
 .walk .coach{flex:1 1 auto}
-.walk .coach p{min-height:65px}
 .walk .actions{flex:none;margin:0;flex-wrap:nowrap}
 .board .lit{outline:4px solid var(--blue);outline-offset:5px;border-radius:var(--r);scroll-margin:120px 0 20px}
 .board .b-head.lit{outline-offset:9px}
@@ -28,8 +26,9 @@
 
 /* the guide says what these say */
 .stakerule,.planline,.cs-moves .count{display:none}
-/* room for three lines from the start, so the choices don't jump as the guide answers each one */
-@media(max-width:859px){.cs-diag .coach p,.cs-moves .coach p{min-height:83px}}
+/* the bubble has room for its longest line from the start, so nothing jumps as the guide talks: two rows of text, or three on a phone */
+.cs-brief .coach p,.cs-diag .coach p,.cs-moves .coach p{min-height:66px}
+@media(max-width:599px){.cs-brief .coach p,.cs-diag .coach p,.cs-moves .coach p{min-height:87px}}
 .vhead .coach{margin-top:8px}
 .cs-result{padding-top:16px}
 .cs-result>.coach{margin-bottom:14px}
@@ -43,7 +42,7 @@
 @media(max-height:700px) and (max-width:859px){
  .coach p{font-size:15px;line-height:1.3;padding:7px 11px;min-height:46px}
  .deck .coach{margin:2px auto 0}
- .deck .coach p{min-height:75px}
+ .cs-brief .coach p,.cs-diag .coach p,.cs-moves .coach p{min-height:58px}
  .cs-result>.coach{margin-bottom:12px}
  .tut-end{margin-top:14px}
  .tut-end p{font-size:14.5px;line-height:1.4;margin-bottom:10px}
@@ -52,6 +51,7 @@
  .cs-sim h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
  .cs-sim .coach{margin-top:0}
 }
+@media(max-height:700px) and (max-width:599px){.cs-brief .coach p,.cs-diag .coach p,.cs-moves .coach p{min-height:77px}}
 
 /* @unscoped: the Skip button in the app bar, and the sheets that offer the tutorial */
 .skip{min-height:38px;padding:0 15px;margin-left:4px;border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}
