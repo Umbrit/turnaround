@@ -477,6 +477,86 @@ ${t ? tag(170, 56, 8, 'Gifts falling', 176, 70) : ''}`);
 <path d="M40 40q8-18 22-12-2 16-22 12z" fill="#7cc46a" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
 ${t ? tag(22, 104, -8, 'Tax on timber', 48, 92) : ''}`);
 
-  return { bike, van, game, bread, coffee, beer, sauce, pizza, pool, socks, fryer, pop, cards, hotel, wrench, coach, girder, crate, phone, bricks, tent, pens, yoghurt, boot, caravan, flapjack, carwash, gift, salon, printer, takeaway, nursery, coldstore, robot, football, florist, musicshop, cafe, garden, crisps, charity, furniture };
+  /* Sparrowgate Signs: a painted sign with a sparrow on an iron bracket, and a bill nobody has paid. */
+  const signs = t => svg(`${shadow()}
+<path d="M30 18v112" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="M30 34h116" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M34 62c22 0 28-10 28-26" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><circle cx="148" cy="34" r="6" fill="${Y}" stroke="${INK}" stroke-width="3.5"/>
+<path d="M76 36v18M132 36v18" stroke="${INK}" stroke-width="4"/>
+<rect x="56" y="52" width="96" height="68" rx="8" fill="${B}" stroke="${INK}" stroke-width="4.5"/><rect x="63" y="59" width="82" height="54" rx="4" fill="none" stroke="${W}" stroke-width="2"/>
+<path d="M76 84c3-12 15-18 26-14 3-6 12-8 17-2l9 1-8 6c1 11-8 19-20 19-5 0-9-1-12-3l-17 4 9-11z" fill="${W}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M87 85c6-5 13-6 19-3-3 6-11 8-19 3z" fill="${Y}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/><circle cx="112" cy="71" r="2.1" fill="${INK}"/>
+<text x="104" y="109" text-anchor="middle" font-size="11.5" font-weight="900" letter-spacing="2" fill="${W}">SIGNS</text>
+<g transform="translate(194 98) rotate(7)"><path d="M-23-33h46v62l-7.7-5-7.6 5-7.7-5-7.7 5-7.6-5-7.7 5z" fill="${W}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M-14-22h20M-14-13h28M-14-4h28" stroke="${INK}" stroke-width="2.6" stroke-linecap="round" opacity=".55"/><g transform="translate(1 11) rotate(-15)"><rect x="-23" y="-9" width="46" height="18" rx="3" fill="${W}" stroke="${R}" stroke-width="3.2"/><text x="0" y="4.8" text-anchor="middle" font-size="13" font-weight="900" fill="${R}">LATE</text></g></g>
+${t ? tag(118, 12, 5, 'Owed £110,000', 148, 32) : ''}`);
+
+  /* Ringlet Doughnuts: two iced ring doughnuts, one in front of the other. */
+  const doughnut = t => {
+    const ring = (cx, cy, rx, ry, ice, drip) => `<ellipse cx="${cx}" cy="${cy + 9}" rx="${rx}" ry="${ry}" fill="#e79a3c" stroke="${INK}" stroke-width="4.5"/>
+<path d="M${cx - rx + 3} ${cy + 2}a${rx - 3} ${ry - 3} 0 0 1 ${2 * rx - 6} 0c0 7-6 6-9 11s-10 6-14 2-11 7-17 5-8-3-13-1-11 3-15-2-11 2-16-3-13-2-16-12z" fill="${ice}" stroke="${INK}" stroke-width="4" stroke-linejoin="round" transform="${drip || ''}"/>
+<ellipse cx="${cx}" cy="${cy}" rx="${rx * .34}" ry="${ry * .3}" fill="#ffe27a" stroke="${INK}" stroke-width="4"/><path d="M${cx - rx * .3} ${cy - 2}a${rx * .32} ${ry * .28} 0 0 1 ${rx * .6} 0" fill="none" stroke="#e79a3c" stroke-width="4"/>`;
+    const dots = pts => pts.map(([x, y, a, c]) => `<path d="M-4 0h8" transform="translate(${x} ${y}) rotate(${a})" stroke="${INK}" stroke-width="6.4" stroke-linecap="round"/><path d="M-4 0h8" transform="translate(${x} ${y}) rotate(${a})" stroke="${c}" stroke-width="3.4" stroke-linecap="round"/>`).join('');
+    return svg(`${shadow(120, 106)}
+${ring(160, 62, 52, 38, B)}
+${dots([[128, 46, 30, Y], [146, 34, -20, W], [168, 33, 40, Y], [188, 44, -35, W], [198, 60, 70, Y]])}
+${ring(88, 88, 58, 42, '#ff8fa8')}
+${dots([[46, 82, 60, W], [58, 64, -30, Y], [78, 54, 15, B], [102, 57, -40, W], [120, 66, 35, Y], [132, 80, -60, B], [70, 106, 20, Y], [104, 107, -15, W]])}
+${t ? tag(143, 116, -3, '£3.20 each', 158, 104) : ''}`);
+  };
+
+  /* Marigold Lane: a flowery dress on a hanger, and the parcel it came back in. */
+  const dress = t => {
+    const fl = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})">${[0, 72, 144, 216, 288].map(a => `<circle cx="0" cy="-4.6" r="3.6" fill="${W}" transform="rotate(${a})"/>`).join('')}<circle r="2.8" fill="${R}"/></g>`;
+    return svg(`${shadow()}
+<path d="M86 26c0-9 13-9 12-1-1 5-8 5-8 12" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M90 36 60 50h60z" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M68 46c6 9 38 9 44 0l12 8-10 18 2 12c14 14 22 32 24 46-28 8-72 8-100 0 2-14 10-32 24-46l2-12-10-18z" fill="#ff9f1c" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M64 84c16 5 36 5 52 0" fill="none" stroke="${INK}" stroke-width="7"/><path d="M65 84c16 5 34 5 50 0" fill="none" stroke="${B}" stroke-width="3"/>
+${fl(82, 66, .9)}${fl(102, 70, .8)}${fl(66, 108)}${fl(88, 100, .9)}${fl(110, 110)}${fl(84, 122, .9)}${fl(56, 124, .8)}${fl(124, 124, .8)}
+<g transform="translate(184 100)"><path d="M-34-14h68v44h-68z" fill="#c9a77c" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M-34-14-24-28h48l10 14z" fill="#dcc09a" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M-6-28h12v24H-6z" fill="${Y}" stroke="${INK}" stroke-width="3"/><path d="M-10 6H8a8.5 8.5 0 0 1 0 17h-14" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-8-3v18l-13-9z" fill="${INK}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/></g>
+${t ? tag(122, 26, 7, '42% sent back', 178, 72) : ''}`);
+  };
+
+  /* Clearpane Windows: a new window, and an order form with a line through the signature. */
+  const window = t => svg(`${shadow()}
+<rect x="26" y="20" width="104" height="104" rx="6" fill="${W}" stroke="${INK}" stroke-width="5"/>
+<path d="M36 30h38v38H36zM82 30h38v38H82zM36 76h38v38H36zM82 76h38v38H82z" fill="#cfe6ff" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+<path d="M42 56 60 36M46 64 68 40M88 104l22-24M94 110l20-22" stroke="${W}" stroke-width="5" stroke-linecap="round"/>
+<path d="M78 66v14" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><rect x="18" y="122" width="120" height="10" rx="3" fill="${Y}" stroke="${INK}" stroke-width="4"/>
+<g transform="translate(182 88) rotate(6)"><rect x="-31" y="-42" width="62" height="82" rx="5" fill="${B}" stroke="${INK}" stroke-width="4.5"/><rect x="-24" y="-33" width="48" height="66" fill="${W}" stroke="${INK}" stroke-width="3"/><rect x="-12" y="-48" width="24" height="12" rx="4" fill="${Y}" stroke="${INK}" stroke-width="3.5"/><path d="M-17-20h34M-17-11h34M-17-2h22" stroke="${INK}" stroke-width="2.6" stroke-linecap="round" opacity=".5"/><path d="M-17 20c6-14 10-12 8-3 5-8 8-7 7 0 5-6 8-4 12-1" fill="none" stroke="${B}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M-19 28h38" stroke="${INK}" stroke-width="2.2"/><path d="M-22 9 21 26M21 8-21 27" stroke="${R}" stroke-width="5.5" stroke-linecap="round"/></g>
+${t ? tag(121, 10, 6, '1 in 3 cancel', 184, 42) : ''}`);
+
+  /* Glenbrora Shortbread: a tartan tin of shortbread fingers, stamped with the new American tax. */
+  const shortbread = t => {
+    const finger = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-10" y="-26" width="20" height="50" rx="4" fill="#f7d58a" stroke="${INK}" stroke-width="3.8"/><path d="M-4-17v0M4-17v0M-4-8v0M4-8v0M-4 1v0M4 1v0M-4 10v0M4 10v0" stroke="#a9742a" stroke-width="3" stroke-linecap="round"/></g>`;
+    return svg(`${shadow()}
+${finger(62, 52, -12)}${finger(88, 46, -3)}${finger(114, 48, 7)}${finger(138, 55, 15)}
+<path d="M36 66h128v58a8 8 0 0 1-8 8H44a8 8 0 0 1-8-8z" fill="${R}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
+<path d="M56 68v62M100 68v62M144 68v62" stroke="${INK}" stroke-width="9" opacity=".85"/><path d="M38 86h124M38 114h124" stroke="${INK}" stroke-width="8" opacity=".85"/><path d="M66 68v62M110 68v62M154 68v62M46 68v62" stroke="${Y}" stroke-width="2.4"/><path d="M38 78h124M38 106h124" stroke="${W}" stroke-width="2.2"/>
+<rect x="30" y="60" width="140" height="13" rx="4" fill="${Y}" stroke="${INK}" stroke-width="4.5"/>
+<rect x="70" y="86" width="60" height="28" rx="4" fill="${W}" stroke="${INK}" stroke-width="3.5"/><path d="M100 107c-7-1-10-5-10-9 2-1 4 0 5 2-1-5 1-8 5-10 4 2 6 5 5 10 1-2 3-3 5-2 0 4-3 8-10 9z" fill="${B}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+<g transform="translate(199 98) rotate(-9)"><circle r="27" fill="${W}" stroke="${B}" stroke-width="4.5"/><circle r="21" fill="none" stroke="${B}" stroke-width="1.8"/><text x="0" y="1" text-anchor="middle" font-size="12.5" font-weight="900" fill="${R}">+20%</text><text x=".5" y="12" text-anchor="middle" font-size="9" font-weight="900" letter-spacing="1" fill="${B}">TAX</text></g>
+${t ? tag(158, 30, 8, '£6 a tin', 156, 62) : ''}`);
+  };
+
+  /* Saltwood Grill: a steak and a fish on a hot grill, and the tax bill at the side of the plate. */
+  const grill = t => svg(`${shadow()}
+<path d="M44 132 58 96M156 132 142 96" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>
+<path d="M58 80c-6-10 4-16 2-26 10 5 12 14 9 20 6-5 8-14 5-22 12 7 15 18 10 27M118 80c-6-10 4-16 2-26 10 5 12 14 9 20 6-5 8-14 5-22 12 7 15 18 10 27" fill="${R}" stroke="${INK}" stroke-width="3" stroke-linejoin="round" transform="translate(0 6)"/>
+<path d="M24 80h152c-2 26-26 36-76 36S26 106 24 80z" fill="${B}" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/><path d="M52 94h22M92 98h22" stroke="${W}" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+<path d="M18 78h164" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
+<path d="M34 70c-4-16 8-26 24-26 10 0 14 6 22 6 12 0 16 10 12 18-3 7-10 8-20 8H44c-6 0-9-2-10-6z" fill="#b5482f" stroke="${INK}" stroke-width="4.2" stroke-linejoin="round"/><path d="M46 60l14-10M58 68l18-13M72 70l12-9" stroke="${INK}" stroke-width="3.6" stroke-linecap="round" opacity=".75"/>
+<path d="M104 62c10-17 38-19 54-3l14-10c2 8 2 18 0 26l-14-9c-16 14-44 12-54-4z" fill="#9fd0ff" stroke="${INK}" stroke-width="4.2" stroke-linejoin="round"/><circle cx="115" cy="60" r="2.6" fill="${INK}"/><path d="M126 52c4 6 4 13 0 19M138 54v14M148 57v9" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
+<g transform="translate(206 104) rotate(9)"><path d="M-19-28h38v54l-6.3-4.5-6.4 4.5-6.3-4.5-6.3 4.5-6.4-4.5-6.3 4.5z" fill="${W}" stroke="${INK}" stroke-width="3.8" stroke-linejoin="round"/><text x="0" y="-12" text-anchor="middle" font-size="13" font-weight="900" fill="${R}">VAT</text><path d="M-11-4h22M-11 4h22M-11 12h13" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" opacity=".55"/></g>
+${t ? tag(105, 12, 6, '£37,500 due now', 204, 76) : ''}`);
+
+  /* Pawsworth Vets: a dog in a cone and a cat, with the practice's cross between them. */
+  const vets = t => svg(`${shadow()}
+<g stroke="${INK}" stroke-linejoin="round"><path d="M44 130c-4-26 4-44 26-46l26 2c14 8 18 24 16 44z" fill="#c98a4b" stroke-width="4.5"/><path d="M68 130c-2-14 2-24 12-26s18 8 18 26z" fill="${W}" stroke-width="3"/>
+<path d="M36 34 124 30 104 92 60 94z" fill="#eaf4ff" stroke-width="4.5" fill-opacity=".92"/>
+<path d="M62 52c0-14 8-20 20-20s20 6 20 20c0 6 2 10 2 14 0 10-10 17-22 17s-22-7-22-17c0-4 2-8 2-14z" fill="#c98a4b" stroke-width="4"/>
+<path d="M64 46c-8-4-14 0-15 9-1 8 2 14 7 15 4-6 8-14 8-24zM100 46c8-4 14 0 15 9 1 8-2 14-7 15-4-6-8-14-8-24z" fill="#7a4a22" stroke-width="3.6"/><ellipse cx="82" cy="70" rx="11" ry="9" fill="${W}" stroke-width="3"/><path d="M77 65h10l-5 6z" fill="${INK}" stroke-width="2"/><path d="M82 71v4" stroke-width="2.4" fill="none"/></g><circle cx="74" cy="54" r="3" fill="${INK}"/><circle cx="90" cy="54" r="3" fill="${INK}"/>
+<g stroke="${INK}" stroke-linejoin="round"><path d="M196 122c20 2 24-16 16-28" fill="none" stroke-width="13" stroke-linecap="round"/><path d="M196 122c20 2 24-16 16-28" fill="none" stroke="#8d97a5" stroke-width="5.5" stroke-linecap="round"/><path d="M150 130c-4-22 2-36 20-38 20 0 30 16 28 38z" fill="#8d97a5" stroke-width="4.5"/><path d="M148 58l2-18 13 9c5-2 13-2 18 0l13-9 2 18c4 16-6 32-24 32s-28-16-24-32z" fill="#8d97a5" stroke-width="4.5"/><path d="M168 72h8l-4 5z" fill="${R}" stroke-width="2"/><path d="M152 72l-12-3M152 78l-12 2M192 72l12-3M192 78l12 2" stroke-width="2.2" stroke-linecap="round"/></g><circle cx="162" cy="64" r="3.2" fill="${INK}"/><circle cx="182" cy="64" r="3.2" fill="${INK}"/>
+<g transform="translate(130 114)"><circle r="17" fill="${W}" stroke="${INK}" stroke-width="4"/><path d="M-4-10h8v6h6v8h-6v6h-8v-6h-6v-8h6z" fill="${B}"/></g>
+${t ? tag(136, 12, 6, 'Two of each', 122, 32) : ''}`);
+
+  return { bike, van, game, bread, coffee, beer, sauce, pizza, pool, socks, fryer, pop, cards, hotel, wrench, coach, girder, crate, phone, bricks, tent, pens, yoghurt, boot, caravan, flapjack, carwash, gift, salon, printer, takeaway, nursery, coldstore, robot, football, florist, musicshop, cafe, garden, crisps, charity, furniture,
+    signs, doughnut, dress, window, shortbread, grill, vets };
 })();
 if (typeof module !== 'undefined') module.exports = ART;

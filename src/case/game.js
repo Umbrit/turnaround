@@ -1,8 +1,8 @@
-/* Turnaround: The Daily Case inside the app. Weeks of seven cases (Monday to Sunday) take turns: week 1, 2 to 6, then week 1 again, and so on.
+/* Turnaround: The Daily Case inside the app. Weeks of seven cases (Monday to Sunday) take turns: week 1, week 2 and so on (see weeks.js), then week 1 again.
    Day 0 is Monday 7 December 2026.
    Steps: brief (swipeable cards on phones), diagnose, moves, stake, six months, result. Results and half-made plans are saved by day. */
 const CaseGame = (() => {
-const { ENGINE, CASES, CASES2, CASES3, CASES4, CASES5, CASES6, WORDS, WORDS2, WORDS3, WORDS4, WORDS5, WORDS6, ART } = CASEMOD;
+const { ENGINE, ART } = CASEMOD;
 const FUND = ENGINE.FUND;
 let app = null;
 const RM = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -15,7 +15,7 @@ const andList = a => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' 
 const LET = 'ABCDEFGHIJKL';
 
 /* ---------- the weeks ---------- */
-const WEEKS = [[CASES, WORDS], [CASES2, WORDS2], [CASES3, WORDS3], [CASES4, WORDS4], [CASES5, WORDS5], [CASES6, WORDS6]].map(([cases, words], w) => {
+const WEEKS = CASEMOD.WEEKS.map(([cases, words], w) => {
   const wd = words({ gbp }, cases);
   return { w, terms: wd.terms, days: cases.map((K, d) => ({ w, d, id: K.id, K, E: ENGINE.make(K), W: wd.days[K.id] })) };
 });
@@ -692,7 +692,8 @@ function notes(r) {
     if (W.extraNote) profit += txt(W.extraNote(r, has));
   } else {
     const p = r.profit, B = E.BEST_PROFIT, made = p >= 0 ? `Your plan made ${gbp(p)}` : `Your plan lost ${gbp(-p)}`;
-    profit = p >= B ? `${made} over the six months, ${p > B ? 'more than' : 'the same as'} the best plan’s ${gbp(B)}. Full marks.` : `${made} over the six months, against ${gbp(B)} for the best plan.`;
+    const best = B >= 0 ? gbp(B) : `a loss of ${gbp(-B)}`;
+    profit = p >= B ? `${made} over the six months, ${p === B ? 'the same as the best plan' : `better than the best plan’s ${B >= 0 ? best : `loss of ${gbp(-B)}`}`}. Full marks.` : `${made} over the six months, against ${best} for the best plan.`;
     if (W.profitTail) profit += txt(W.profitTail(r, E));
   }
   const hits = r.picks.filter(people).map(id => `${txt(W.moves[id].who || 'some stakeholders')} (${MINUS}${people(id)})`);

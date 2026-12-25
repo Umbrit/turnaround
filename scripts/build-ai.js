@@ -16,8 +16,8 @@ const uniq = a => [...new Set(a)];
 
 function facts() {
   const gbp = v => v;
-  const weeks = [['cases.js', 'words.js'], ['cases2.js', 'words2.js'], ['cases3.js', 'words3.js'], ['cases4.js', 'words4.js'], ['cases5.js', 'words5.js'], ['cases6.js', 'words6.js']].map(([c, w]) => {
-    const C = req('case/' + c), W = req('case/' + w)({ gbp }, C);
+  const weeks = req('case/weeks.js').map(n => {
+    const C = req(`case/cases${n}.js`), W = req(`case/words${n}.js`)({ gbp }, C);
     return C.map(K => W.days[K.id]);
   });
   const ENGINE = req('case/engine.js');
