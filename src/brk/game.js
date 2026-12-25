@@ -12,7 +12,7 @@ const G = {
   ]
 };
 let app = null, DAY = 0, P = BRK[0], ro = null;
-const pz = i => BRK[((i % BRK.length) + BRK.length) % BRK.length];
+const nth = Store.deck('brk', BRK.length), pz = i => BRK[nth(i)];
 const total = v => (Array.isArray(v) ? Math.round(v.reduce((a, x) => a + x[1], 0) * 100) / 100 : v);
 /* what the question asks about: the card's figures with any change it names (a new price, dearer parts, higher rent) */
 const r2 = v => Math.round(v * 100) / 100;
@@ -200,5 +200,5 @@ function status(i) {
   const what = kindOf(p);
   return { state: 'new', done: false, line: what, say: `${what.toLowerCase()}, not played` };
 }
-return { id: 'brk', name: 'Breakpoint', icon: U.ic('cross', 22), mount, unmount, act, key, onSetting, status, _data: BRK, _answer: answer };
+return { id: 'brk', name: 'Breakpoint', icon: U.ic('cross', 22), mount, unmount, act, key, onSetting, status, _data: BRK, _puzzle: pz, _answer: answer };
 })();

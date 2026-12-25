@@ -91,9 +91,35 @@ const Store = (() => {
       if (c && typeof c.anim === 'boolean') D.set.anim = c.anim;
     }
   } catch (e) { ok = false; }
+
+  /* Which puzzle each saved game was played with. A day's puzzle is a place in that game's list, going round again at the end,
+     so a list that grows would hand an old day a new puzzle and mark the old answers against it. Every saved game therefore
+     keeps its puzzle's place (p). Games saved before that get it from the length each list had then (WAS: never change it).
+     New puzzles always go at the END of a list, so a place never changes. */
+  const WAS = { case: 42, jargon: 56, shock: 7, brk: 7, gap: 7, mix: 28, rank: 28, staff: 28, path: 28 };
+  const DECK = {};                                    /* by game: how long its list is now, and how a fresh day picks from it */
+  const gameOf = k => (k === 'cdraft' ? 'case' : k);  /* a half-made plan is for that day's case */
+  const mod = (a, n) => ((a % n) + n) % n;
+  for (const [i, d] of Object.entries(D.days)) for (const [k, r] of Object.entries(d || {})) {
+    const was = WAS[gameOf(k)];
+    if (was && r && typeof r === 'object' && !Number.isInteger(r.p)) r.p = i % was;
+  }
+  /* the place in the list of the puzzle for day i: the saved game's own, or what a fresh day picks */
+  const nth = (k, i) => {
+    const { n, pick } = DECK[k], r = peek(i, k) || (k === 'case' ? peek(i, 'cdraft') : null);
+    return r && r.p >= 0 && r.p < n ? r.p : pick(i);
+  };
+  /* Each game says how long its list is (n) and gets back its way to find a day's place in it. A fresh day takes its turn
+     (i % n), unless the game gives an order (an array of places, played round and round) or its own rule (a function of i). */
+  const deck = (k, n, by) => {
+    DECK[k] = { n, pick: Array.isArray(by) ? i => by[mod(i, by.length)] : by || (i => mod(i, n)) };
+    return i => nth(k, i);
+  };
+
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); ok = true; } catch (e) { ok = false; } };
   const peek = (i, k) => (D.days[i] && D.days[i][k]) || null;
   const put = (i, k, rec) => {
+    if (rec != null && DECK[gameOf(k)] && !Number.isInteger(rec.p)) rec.p = nth(gameOf(k), i);
     const d = D.days[i] || (D.days[i] = {});
     if (rec == null) delete d[k]; else d[k] = rec;
     if (!Object.keys(d).length) delete D.days[i];
@@ -104,7 +130,7 @@ const Store = (() => {
     get D() { return D; },
     get set() { return D.set; },
     get ok() { return ok; },
-    save, peek, put,
+    save, peek, put, deck, nth,
     seen: k => !!D.seen[k],
     see: k => { if (!D.seen[k]) { D.seen[k] = true; save(); } },
     /* every game record for one game, by day: { 3: rec, 4: rec } */
