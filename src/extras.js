@@ -94,7 +94,7 @@ const XG = (() => {
    that opens a small keypad over the game and closes again with a second tap. It floats, so it never makes the page scroll. */
 const CALC = (() => {
   const { ic } = U;
-  let root = null, open = false, expr = '', shown = '0', fresh = false, keyFn = null;
+  let root = null, open = false, expr = '', shown = '0', fresh = false, keyFn = null, hang = false;
   const OPS = { '+': '+', '−': '−', '×': '×', '÷': '÷' };
   const KEYS = [['C', 'clr', 'fn'], ['⌫', 'del', 'fn'], ['%', '%', 'fn'], ['÷', '÷', 'op'],
     ['7'], ['8'], ['9'], ['×', '×', 'op'], ['4'], ['5'], ['6'], ['−', '−', 'op'], ['1'], ['2'], ['3'], ['+', '+', 'op'], ['0'], ['.'], ['=', '=', 'eq']];
@@ -155,12 +155,20 @@ const CALC = (() => {
     tab.setAttribute('aria-expanded', open);
     tab.setAttribute('aria-label', open ? 'Close the calculator' : 'Open the calculator');
     root.querySelector('.cl-pad').hidden = !open;
+    place();
   }
-  function mount(top = 50) {
-    if (root) return;
+  /* the pad is centred on its tab, or hangs down from it (as far as the screen allows) to leave what's above in view */
+  function place() {
+    const pad = root.querySelector('.cl-pad');
+    if (hang && open) { pad.style.transform = 'none'; pad.style.top = Math.min(0, innerHeight - 10 - pad.offsetHeight - root.offsetTop) + 'px'; }
+  }
+  function mount(top = 50, down = false) {
+    const at = `calc(${top}% - 26px)`;
+    hang = down;
+    if (root) { root.style.top = at; place(); return; }
     root = document.createElement('div');
     root.className = 'calc';
-    root.style.top = `calc(${top}% - 26px)`;
+    root.style.top = at;
     root.innerHTML = `<button type="button" class="cl-tab" aria-expanded="false" aria-controls="cl-pad" aria-label="Open the calculator">${ic('calc', 24)}</button>
     <div class="cl-pad" id="cl-pad" role="group" aria-label="Calculator" hidden>
       <div class="cl-scr" aria-live="polite"><span class="cl-ex"> </span><b class="cl-out">0</b></div>

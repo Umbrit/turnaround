@@ -72,7 +72,7 @@ const U = (() => {
 const Store = (() => {
   const KEY = 'turnaround.app.v1';
   const SET0 = { review: false, anim: true, hard: false, test: false };
-  const fresh = () => ({ v: 1, set: { ...SET0 }, seen: {}, pretend: null, days: {}, badges: {}, friends: [], name: '' });
+  const fresh = () => ({ v: 1, set: { ...SET0 }, seen: {}, pretend: null, days: {}, badges: {}, friends: [], name: '', rematch: {} });
   let D = fresh(), ok = true;
   try {
     const raw = localStorage.getItem(KEY);
@@ -149,7 +149,7 @@ const Shell = (() => {
   const TITLES = [[0, 'Sole trader'], [115000, 'Partner'], [140000, 'Director'], [175000, 'Managing director'], [250000, 'Chair of a PLC']];
   const ORDER = ['case', 'jargon', 'shock', 'brk', 'gap'];
   const MORE = ['mix', 'rank', 'staff', 'path']; /* the newer games: optional and not needed for a finished day, each with its own stats and streak */
-  const HASH = { today: '', case: 'case', jargon: 'jargon', shock: 'shockwave', brk: 'breakpoint', gap: 'cash-gap', mix: 'the-mix', rank: 'pecking-order', staff: 'staffroom', path: 'shortcut' };
+  const HASH = { today: '', case: 'case', jargon: 'jargon', shock: 'shockwave', brk: 'breakpoint', gap: 'cash-gap', mix: 'the-mix', rank: 'pecking-order', staff: 'staffroom', path: 'shortcut', rematch: 'rematch' };
   const VIEW_OF = Object.fromEntries(Object.entries(HASH).map(([k, v]) => [v, k]));
   const G = {}; /* the games, by id */
   /* what the website and app layer (web/platform.js) adds: a block in settings, its own buttons, where saves live */
@@ -619,6 +619,13 @@ const Shell = (() => {
     if (t % 7 === 6 && S.sel === t && Store.D.seen.recap !== t && recapData(t).n) {
       Store.D.seen.recap = t; Store.save();
       toast('Your week is ready. <button type="button" class="btn alt" data-act="recap" style="margin-left:8px;padding:4px 12px;min-height:0">See recap</button>', 7000);
+      return;
+    }
+    /* once a week: the new Rematch is ready */
+    const w = Math.floor(t / 7), re = S.sel === t && Store.D.seen.rematchWeek !== w && G.rematch ? G.rematch.status() : null;
+    if (re && re.state === 'new') {
+      Store.D.seen.rematchWeek = w; Store.save();
+      toast(`${re.n === 1 ? 'A question' : `${re.n} questions`} you got wrong ${re.n === 1 ? 'is' : 'are'} back for a Rematch. <button type="button" class="btn alt" data-act="open" data-g="rematch" style="margin-left:8px;padding:4px 12px;min-height:0">Play</button>`, 7000);
       return;
     }
     if (n < 1 || S.sel !== t || counted(t) || Store.D.seen.nudge === t) return;

@@ -29,8 +29,9 @@ const Hub = (() => {
       <span class="xt-ic">${g.icon}</span><span class="xt-t"><b>${esc(g.name)}</b><span>${esc(line)}</span></span>${s.done ? `<span class="xt-ok" aria-hidden="true">${ic('check', 16)}</span>` : ''}</button></li>`;
   }
 
-  /* the exclusive slot: this period's featured game, with the days left and how many of its days you've played */
-  function exclusive(i) {
+  /* the exclusive slot: this period's featured game, with the days left and how many of its days you've played.
+     half: it shares its row with Rematch, so it keeps to a name and one line */
+  function exclusive(i, half) {
     const P = EXCL.period(i), id = P.id, g = Shell.G[id];
     if (!g) return '';
     const s = g.status(i), lock = Shell.locked(i);
@@ -38,16 +39,25 @@ const Hub = (() => {
     const left = P.left === 1 ? 'Last day' : `${P.left} days left`;
     const teaser = nxt ? `<span class="xx-next" aria-label="Next, ${esc(nxt.name)} in ${esc(U.MONTHS[when.getMonth()])}">${esc(U.MONTHS[when.getMonth()].slice(0, 3))}: ${esc(nxt.name)}</span>` : '';
     const kind = EXCL.noun();
-    const line = s.done || s.state === 'play' ? s.line : (g.blurb || s.line);
+    const line = s.done || s.state === 'play' ? s.line : half ? left : (g.blurb || s.line);
     return `<section class="excl" aria-label="${kind} exclusive">
-      <div class="excl-h"><span class="xx-b" aria-hidden="true">${ic('star', 13)}${kind} exclusive</span>${teaser}</div>
+      <div class="excl-h"><span class="xx-b" aria-hidden="true">${ic('star', 13)}${kind} exclusive</span>${half ? '' : teaser}</div>
       <button type="button" class="xt xx ${s.done ? (s.good ? 'done' : 'done meh') : s.state === 'play' ? 'part' : ''}" data-act="open" data-g="${id}" ${lock ? 'disabled' : ''} aria-label="${kind} exclusive: ${esc(g.name)}. ${esc(s.say || s.line)}. ${esc(left)}.">
         <span class="xt-ic">${g.icon}</span><span class="xt-t"><b>${esc(g.name)}</b><span>${esc(line)}</span></span>
-        <span class="xx-r" aria-hidden="true"><b>${esc(left)}</b></span>${s.done ? `<span class="xt-ok" aria-hidden="true">${ic('check', 16)}</span>` : ''}</button></section>`;
+        ${half ? '' : `<span class="xx-r" aria-hidden="true"><b>${esc(left)}</b></span>`}${s.done ? `<span class="xt-ok" aria-hidden="true">${ic('check', 16)}</span>` : ''}</button></section>`;
+  }
+
+  /* the week's Rematch, beside the exclusive: only on today's screen, and only when there's something to put right */
+  function rematch(i) {
+    const g = Shell.G.rematch, s = g && i === Shell.today() ? g.status() : null;
+    return !s ? '' : `<section class="excl wk" aria-label="Weekly practice">
+      <div class="excl-h"><span class="xx-b" aria-hidden="true">${ic('replay', 13)}Weekly practice</span></div>
+      <button type="button" class="xt xx ${s.done ? 'done' : s.state === 'play' ? 'part' : ''}" data-act="open" data-g="rematch" aria-label="Weekly practice: ${esc(g.name)}. ${esc(s.say)}.">
+        <span class="xt-ic">${g.icon}</span><span class="xt-t"><b>${esc(g.name)}</b><span>${esc(s.line)}</span></span>${s.done ? `<span class="xt-ok" aria-hidden="true">${ic('check', 16)}</span>` : ''}</button></section>`;
   }
 
   function render(el) {
-    const i = Shell.sel, d = U.dateOf(i), t = Shell.today(), real = Shell.real;
+    const i = Shell.sel, re = rematch(i), d = U.dateOf(i), t = Shell.today(), real = Shell.real;
     const all = Shell.ORDER.every(id => Shell.G[id].status(i).done);
     const str = Shell.streak(), past = i < t;
     const sub = [`No. ${i + 1}`, CaseGame.level(i)], testing = t !== real;
@@ -67,7 +77,7 @@ const Hub = (() => {
       <section class="extras" aria-labelledby="xh">
         <div class="ex-h"><h2 id="xh">Extras</h2></div>
         <ul class="xgrid">${EXTRAS.map(id => tile(id, i)).join('')}</ul>
-        ${exclusive(i)}
+        ${re ? `<div class="hub-duo">${exclusive(i, true)}${re}</div>` : exclusive(i)}
         ${past && !Shell.test() && !all ? '<p class="small cdline">Catch-up games are practice: they don’t change your Fund, streak or stats.</p>' : ''}
       </section>
     </div>

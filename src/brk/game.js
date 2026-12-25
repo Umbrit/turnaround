@@ -45,6 +45,8 @@ function costCard() {
     <ul class="bk-rows">${priceRow}${parts(P.vc, `Variable cost per ${P.unit[0]}`, P.vcNote)}${parts(P.fc, `Fixed costs per ${P.per}`, P.fcNote)}</ul>
   </section>`;
 }
+/* the cost card and the question for any puzzle in the list (Rematch asks about old ones) */
+const withP = (p, f) => { const keep = P; P = p; try { return f(); } finally { P = keep; } };
 /* ---------- the chart ---------- */
 const M = { l: 54, r: 42, t: 16, b: 30 };
 /* a tick step of 1, 2, 2.5 or 5 times a power of ten, so the four gridlines read well */
@@ -200,5 +202,5 @@ function status(i) {
   const what = kindOf(p);
   return { state: 'new', done: false, line: what, say: `${what.toLowerCase()}, not played` };
 }
-return { id: 'brk', name: 'Breakpoint', icon: U.ic('cross', 22), mount, unmount, act, key, onSetting, status, _data: BRK, _puzzle: pz, _answer: answer };
+return { id: 'brk', name: 'Breakpoint', icon: U.ic('cross', 22), mount, unmount, act, key, onSetting, status, _data: BRK, _puzzle: pz, _answer: answer, _card: p => withP(p, costCard), _ask: p => withP(p, question) };
 })();

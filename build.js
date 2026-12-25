@@ -57,14 +57,17 @@ function scopeCSS(css, pre) {
   return walk(strip(css)) + strip(tail).trim();
 }
 const VIEWS = [['case', 'case.css'], ['jargon', 'jargon.css'], ['shock', 'shock.css'], ['brk', 'brk.css'], ['gap', 'gap.css'],
-  ['mix', 'mix.css'], ['rank', 'rank.css'], ['staff', 'staff.css'], ['path', 'path.css']];
+  ['mix', 'mix.css'], ['rank', 'rank.css'], ['staff', 'staff.css'], ['path', 'path.css'], ['rematch', 'rematch.css']];
+/* Rematch asks old questions on the same cards, so these games' styles reach its view too */
+const SHARED = ['shock', 'brk', 'gap', 'mix', 'rank', 'staff', 'path'];
+const scope = id => (SHARED.includes(id) ? `:is(.v-${id},.v-rematch)` : '.v-' + id);
 const css = [
   darkTokens(R('css/base.css')),
   R('css/hub.css'),
   has('css/extras.css') ? R('css/extras.css') : '',
   has('css/badges.css') ? R('css/badges.css') : '',
   has('css/friends.css') ? R('css/friends.css') : '',
-  ...VIEWS.filter(([, f]) => has('css/' + f)).map(([id, f]) => `/* ${id} */\n` + scopeCSS(R('css/' + f), '.v-' + id))
+  ...VIEWS.filter(([, f]) => has('css/' + f)).map(([id, f]) => `/* ${id} */\n` + scopeCSS(R('css/' + f), scope(id)))
 ].join('\n');
 
 /* ---------- JS ---------- */
@@ -82,7 +85,7 @@ const js = [
   has('badges.js') ? R('badges.js') : '',
   has('extras.js') ? R('extras.js') : '',
   R('case/game.js'),
-  ...['jargon/game.js', 'shock/game.js', 'brk/game.js', 'gap/game.js', 'mix/game.js', 'rank/game.js', 'staff/game.js', 'path/game.js'].filter(has).map(R),
+  ...['jargon/game.js', 'shock/game.js', 'brk/game.js', 'gap/game.js', 'mix/game.js', 'rank/game.js', 'staff/game.js', 'path/game.js', 'rematch/ask.js', 'rematch/game.js'].filter(has).map(R),
   `/* games not built yet show a placeholder */
 const Stub = (id, name, icon) => ({ id, name, icon: U.ic(icon, 22), status: () => ({ state: 'new', done: false, line: 'Coming soon', say: 'coming soon' }),
   mount(el) { Shell.head({ title: name }); el.innerHTML = '<div class="cs" style="padding:24px"><h1 tabindex="-1">' + name + '</h1><p>Coming soon.</p></div>'; }, unmount() {} });
@@ -96,7 +99,9 @@ Shell.boot({
   ...(typeof MixGame !== 'undefined' ? { mix: MixGame } : {}),
   ...(typeof RankGame !== 'undefined' ? { rank: RankGame } : {}),
   ...(typeof StaffGame !== 'undefined' ? { staff: StaffGame } : {}),
-  ...(typeof PathGame !== 'undefined' ? { path: PathGame } : {})
+  ...(typeof PathGame !== 'undefined' ? { path: PathGame } : {}),
+  /* the weekly round of questions the player got wrong */
+  ...(typeof Rematch !== 'undefined' ? { rematch: Rematch } : {})
 });`
 ].filter(Boolean).join('\n\n');
 
