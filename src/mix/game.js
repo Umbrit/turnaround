@@ -21,7 +21,7 @@ const P_NAME = { product: 'Product', price: 'Price', place: 'Place', promotion: 
 const V = { fit: 'y', part: 'o', miss: 'w' };
 const VWORD = { fit: 'Fit', part: 'Close', miss: 'Miss' };
 let app = null, DAY = 0, P = MIX[0];
-const pz = i => MIX[((i % MIX.length) + MIX.length) % MIX.length];
+const nth = Store.deck('mix', MIX.length), pz = i => MIX[nth(i)];
 const rec = () => Store.peek(DAY, 'mix') || { t: [], cur: [-1, -1, -1, -1], st: 'play' };
 const verdict = (j, k) => P.ps[j][1][k][1];
 const fitOf = j => P.ps[j][1].findIndex(o => o[1] === 'fit');
@@ -140,5 +140,5 @@ function status(i) {
   if (r && r.t && r.t.length) { const left = TRIES - r.t.length; return { state: 'play', done: false, line: `${left} ${left === 1 ? 'try' : 'tries'} left`, say: `${left} tries left` }; }
   return { state: 'new', done: false, line: 'Marketing mix', say: 'marketing mix, not played' };
 }
-return { id: 'mix', name: 'The Mix', icon: U.ic('mix', 22), blurb: 'Set the 4 Ps for a new product launch.', mount, unmount, act, key, onSetting, status, _data: MIX };
+return { id: 'mix', name: 'The Mix', icon: U.ic('mix', 22), blurb: 'Set the 4 Ps for a new product launch.', mount, unmount, act, key, onSetting, status, _data: MIX, _puzzle: pz };
 })();

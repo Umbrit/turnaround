@@ -126,8 +126,9 @@ const ENGINE = (() => {
   }
   const revealCap = n => Math.min(MAX_REVEAL, Math.max(1, Math.floor(n * 0.4)));
 
-  const puzzle = i => {
-    const d = DAILY[((i % DAILY.length) + DAILY.length) % DAILY.length];
+  /* day i's puzzle: its number and date come from the day, its term from place k in the list (a saved game keeps its own k) */
+  const puzzle = (i, k = i) => {
+    const d = DAILY[((k % DAILY.length) + DAILY.length) % DAILY.length];
     const e = lookup(d.t), sl = slots(e.term);
     const near = new Map(d.near.map(([t, note]) => [lookup(t).id, note]));
     return { i, no: i + 1, date: dateOf(i), d, e, id: e.id, sl, order: revealOrder(sl), cap: revealCap(sl.letters), near };

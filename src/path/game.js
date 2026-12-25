@@ -17,7 +17,7 @@ const G = {
   streakRule: 'Your streak counts days in a row solved.'
 };
 let app = null, DAY = 0, P = PATH[0], ro = null, C = null;
-const pz = i => PATH[((i % PATH.length) + PATH.length) % PATH.length];
+const nth = Store.deck('path', PATH.length), pz = i => PATH[nth(i)];
 const rec = () => Store.peek(DAY, 'path') || { sel: [], t: [], lock: [], st: 'play' };
 /* the critical path method: earliest and latest starts, float, and every start-to-finish chain */
 function cpm(p) {
@@ -182,5 +182,5 @@ function status(i) {
   if (r && r.t && r.t.length) { const left = TRIES - r.t.length; return { state: 'play', done: false, line: `${left} ${left === 1 ? 'try' : 'tries'} left`, say: `${left} tries left` }; }
   return { state: 'new', done: false, line: 'Critical path', say: 'critical path, not played' };
 }
-return { id: 'path', name: 'Shortcut', icon: U.ic('path', 22), blurb: 'Find the critical path through a project’s tasks.', mount, unmount, act, key, onSetting, status, _data: PATH, _cpm: cpm };
+return { id: 'path', name: 'Shortcut', icon: U.ic('path', 22), blurb: 'Find the critical path through a project’s tasks.', mount, unmount, act, key, onSetting, status, _data: PATH, _puzzle: pz, _cpm: cpm };
 })();

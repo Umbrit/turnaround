@@ -20,11 +20,12 @@ const WEEKS = [[CASES, WORDS], [CASES2, WORDS2], [CASES3, WORDS3], [CASES4, WORD
   return { w, terms: wd.terms, days: cases.map((K, d) => ({ w, d, id: K.id, K, E: ENGINE.make(K), W: wd.days[K.id] })) };
 });
 const SHARED = Object.assign({}, ...WEEKS.map(x => x.terms));   /* glossary words any day can use */
-const mod = (a, n) => ((a % n) + n) % n;
-const weekOf = i => WEEKS[mod(Math.floor(i / 7), WEEKS.length)];
-const dayOf = i => weekOf(i).days[mod(i, 7)];
+const nth = Store.deck('case', WEEKS.length * 7);               /* the place of day i's case in the list: week × 7 + day */
+const caseAt = n => WEEKS[Math.floor(n / 7)].days[n % 7];
+const dayOf = i => caseAt(nth(i));
 let CUR = -1;          /* the day index being played */
-let DY = WEEKS[0].days[0];
+let AT = 0;            /* the place of its case in the list, kept with its result and half-made plan */
+let DY = caseAt(AT);
 let FC = DY.E.forecast();
 const goodDiag = () => DY.K.diag.find(d => d.pts === 20).id;
 const TERMS = () => Object.assign({}, SHARED, DY.W.terms || {});
@@ -80,9 +81,9 @@ const backBtn = to => `<button type="button" class="btn alt back" data-act="go" 
 function doneState() { const last = lastM(S.r); Object.assign(S, { simDone: true, month: last, simT: last, cbSeen: seenBy(last) }); }
 function freshState() { Object.assign(S, { pitch: blankPitch(), step: 'brief', slide: 0, diag: null, picks: [], stake: Math.min(10000, stakeMax()), r: null, simT: 0, month: 0, simDone: false, cbSeen: 0 }); }
 const result = () => Store.peek(CUR, 'case');
-const saveDraft = () => { if (CUR < 0 || result()) return; if (S.step === 'brief' && !S.diag && !S.picks.length && !S.slide) { Store.put(CUR, 'cdraft', null); return; } const P = S.pitch; Store.put(CUR, 'cdraft', { step: S.step === 'sim' || S.step === 'result' ? 'stake' : S.step, slide: S.slide, diag: S.diag, picks: S.picks.slice(), stake: S.stake, pitch: P.mode === 'pitch' || P.text ? { mode: P.mode, text: P.text, summary: P.summary, tip: P.tip, tries: P.tries, locked: P.locked } : null }); };
+const saveDraft = () => { if (CUR < 0 || result()) return; if (S.step === 'brief' && !S.diag && !S.picks.length && !S.slide) { Store.put(CUR, 'cdraft', null); return; } const P = S.pitch; Store.put(CUR, 'cdraft', { p: AT, step: S.step === 'sim' || S.step === 'result' ? 'stake' : S.step, slide: S.slide, diag: S.diag, picks: S.picks.slice(), stake: S.stake, pitch: P.mode === 'pitch' || P.text ? { mode: P.mode, text: P.text, summary: P.summary, tip: P.tip, tries: P.tries, locked: P.locked } : null }); };
 function record() {
-  const r = S.r, rec = { picks: r.picks.slice(), stake: r.stake, diag: r.diag, score: r.score, fund: r.fund, survived: r.survived, breach: r.breach, at: Date.now() };
+  const r = S.r, rec = { p: AT, picks: r.picks.slice(), stake: r.stake, diag: r.diag, score: r.score, fund: r.fund, survived: r.survived, breach: r.breach, at: Date.now() };
   if (S.pitch.locked) rec.pitch = { text: S.pitch.text, summary: S.pitch.summary, tip: S.pitch.tip };
   if (!Shell.live(CUR)) rec.prac = true;
   Store.put(CUR, 'case', rec);
@@ -90,7 +91,7 @@ function record() {
 }
 function load(i) {
   stopSim();
-  CUR = i; DY = dayOf(i); FC = DY.E.forecast(); bestCache = null;
+  CUR = i; AT = nth(i); DY = caseAt(AT); FC = DY.E.forecast(); bestCache = null;
   freshState();
   const R = result(), dr = Store.peek(i, 'cdraft');
   const ok = v => Array.isArray(v.picks) && v.picks.every(id => DY.E.byId[id]);
@@ -1031,8 +1032,8 @@ return {
   id: 'case', name: 'The Daily Case', mount, unmount, act, key, onSetting, status, card, replay,
   level: i => dayOf(i).W.level, company: i => dayOf(i).W.company,
   reset: () => { CUR = -1; },
-  /* for tests: the seven days of the week that day i is in, and day i itself */
-  get _days() { return weekOf(Shell.sel).days; },
+  /* for tests: the seven days of the week that the day on screen is in, and day i itself */
+  get _days() { return WEEKS[Math.floor(nth(Shell.sel) / 7)].days; },
   _day: i => dayOf(i), _weeks: WEEKS
 };
 })();

@@ -33,7 +33,7 @@ const PLAY = {
   },
   async jargon(p, snap) {
     await snap('jargon-start');
-    const ans = await p.evaluate(() => JGMOD.ENGINE.puzzle(Shell.sel).e.term);
+    const ans = await p.evaluate(() => JargonGame._puzzle(Shell.sel).e.term);
     for (const c of 'profit') await p.keyboard.press(c);
     await snap('jargon-typing');
     await p.keyboard.press('Escape');
