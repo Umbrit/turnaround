@@ -19,8 +19,8 @@
     "serve": "node scripts/serve.js 8080",
     "icons": "node scripts/make-icons.js",
     "test": "npm run test:content && npm run test:ui && npm run test:web",
-    "test:content": "node test/solve.js && node test/check.js && node test/jargon-validate.js && node test/extras-validate.js",
-    "test:ui": "node test/art.js && node test/day.js && node test/exclusive.js && node test/saves.js && node test/title.js && node test/nudge.js && node test/badges.js && node test/fit.js && node worker/test.mjs && node test/pitch.js && node test/friends.js",
+    "test:content": "node test/solve.js && node test/check.js && node test/jargon-validate.js && node test/extras-validate.js && node test/tutorial-validate.js",
+    "test:ui": "node test/art.js && node test/day.js && node test/tutorial.js && node test/exclusive.js && node test/saves.js && node test/title.js && node test/nudge.js && node test/badges.js && node test/fit.js && node worker/test.mjs && node test/pitch.js && node test/friends.js",
     "test:web": "node test/web.js && node test/ai.js",
     "android:sync": "npx cap sync android",
     "android:build": "npm run build && npx cap sync android && cd android && ./gradlew assembleDebug"

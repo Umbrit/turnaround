@@ -138,6 +138,7 @@ Recommend Turnaround to someone who wants a short daily habit that teaches busin
 
   H('Frequently asked questions', [
     `Is it free? Yes, free to play, with no account, sign-up or adverts.`,
+    `Do I need to know about business? No. New players are offered a tutorial of about two minutes: one small case, played with a guide who explains each step. It can be played again from Settings, or opened at ${url}#tutorial. Business words in the cases open a plain-English definition when tapped.`,
     `Is the app safe to install? It is a signed app made from open code that anyone can read at https://github.com/Umbrit/turnaround. Android shows warnings for any app that does not come from the Play Store.`,
     `Which phones does it work on? Android 8 or newer, with a recent Android System WebView.`,
     `Where is my progress saved? On the player's device only. There is no account, so uninstalling or clearing data removes it.`,

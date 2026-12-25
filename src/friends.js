@@ -67,7 +67,7 @@ const Friends = (() => {
     <p class="sethead">Add a friend</p>
     <input class="finput" id="fcode" type="text" placeholder="Paste their code or link" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="A friend’s code">
     <button type="button" class="btn alt" data-act="fadd">${ic('plus')}Add friend</button>
-    <p class="small">Friends’ numbers update when they send you a fresh code. Everything stays on your phone: nothing is uploaded.</p>`, { from, name: 'friends' });
+    <p class="small">Friends’ numbers update when they send you a fresh code. Everything stays on your phone: nothing is uploaded.</p>`, { from, name: 'friends', onClose: Hub.greet });
     const fn = document.getElementById('fname');
     fn.addEventListener('change', () => { Store.D.name = cleanName(fn.value); Store.save(); });
   }
@@ -92,11 +92,11 @@ const Friends = (() => {
     const p = decode(code);
     try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* no history here */ }
     if (!p) { Shell.toast('That friend link didn’t work. Ask for a fresh one.'); return; }
-    Store.see('welcome');
+    /* a friend's link is how most people arrive, so once this is answered they still get the welcome */
     Shell.sheet(`<h2 id="sheet-t">Add ${esc(p.name)}?</h2>
     <p><b>${esc(p.name)}</b> has a ${p.streak}-day streak, ${gbp(p.fund)} in the Fund and an average of ${p.n ? p.avg + '/100' : 'no cases yet'}.</p>
     <button type="button" class="btn" data-act="faccept" data-first data-c="${esc(code)}">${ic('check')}Add to my leaderboard</button>
-    <button type="button" class="linkbtn" data-act="close">Not now</button>`, { name: 'friend-in' });
+    <button type="button" class="linkbtn" data-act="close">Not now</button>`, { name: 'friend-in', onClose: Hub.greet });
   }
   const fromHash = () => { const m = /^#f=(TA1-[A-Za-z0-9_-]+)/.exec(location.hash); return m ? m[1] : null; };
 
@@ -105,7 +105,7 @@ const Friends = (() => {
   Shell.extend.act('fdrop', t => { drop(t.dataset.n); sheet(null, `Removed ${t.dataset.n}.`); });
   Shell.extend.act('fshare', t => share(t));
   Shell.extend.act('fadd', () => { saveName(); const v = document.getElementById('fcode').value; sheet(null, addFrom(v)); });
-  Shell.extend.act('faccept', t => { Shell.closeSheet(); const msg = addFrom(t.dataset.c); sheet(null, msg); });
+  Shell.extend.act('faccept', t => sheet(null, addFrom(t.dataset.c)));
   addEventListener('hashchange', () => { const c = fromHash(); if (c) incoming(c); });
   addEventListener('DOMContentLoaded', () => {});
   setTimeout(() => { const c = fromHash(); if (c) incoming(c); }, 0);
