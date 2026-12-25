@@ -1,7 +1,7 @@
 /* Pecking Order: five made-up firms and two or three lines of their figures. Put them in order by the day's
    measure, highest first. Firms are listed in the order they start in; the right order comes from the numbers.
    fx says how the measure is worked out from the columns (see RANK.fx below); unit says how the answer is shown.
-   A column is [label, format]: g money, n a count, p a percentage change. 28 days, levels by weekday.
+   A column is [label, format]: g money, n a count, p a percentage change (+10%), r a rate (45%). 56 days, levels by weekday.
    Every firm here is made up. */
 const RANK = [
   /* ---------- week 1 ---------- */
@@ -94,7 +94,99 @@ const RANK = [
     lesson: 'Capital employed counts long-term loans as well as the owners’ money. On equity alone, Towerline looks best: £60k on £100k. But £200k of loans funds it too, so its return on the whole £300k is 20%.' },
   { lvl: 4, tag: 'Margin of safety', measure: 'Margin of safety', formula: '(sales − break-even sales) ÷ sales × 100', fx: 'mos', unit: '%', cols: [['Sales', 'n'], ['Break-even', 'n']],
     firms: [['Moonbeam Lanterns', 'Paper lanterns', 1200, 900], ['Hidden Gem Escapes', 'Escape room games', 800, 760], ['Fellside Water', 'Bottled water', 10000, 6000], ['Brushstroke Classes', 'Art classes', 400, 360], ['Crispy Duck Takeaway', 'Chinese takeaway', 5000, 2000]],
-    lesson: 'The margin of safety shows how far sales could fall before a firm makes a loss. Hidden Gem is just 40 bookings above break-even, so one quiet month means a loss. Crispy Duck could lose 60% of its sales and still break even.' }
+    lesson: 'The margin of safety shows how far sales could fall before a firm makes a loss. Hidden Gem is just 40 bookings above break-even, so one quiet month means a loss. Crispy Duck could lose 60% of its sales and still break even.' },
+
+  /* ---------- week 5 ---------- */
+  { lvl: 1, tag: 'Average spend', measure: 'Average spend per customer', formula: 'sales ÷ number of customers', fx: 'div', num: 0, den: 1, unit: 'g', cols: [['Sales', 'g'], ['Customers', 'n']],
+    firms: [['Happy Heel Shoes', 'A shoe shop', 4800, 80], ['Frosty Fingers', 'An ice cream kiosk', 900, 200], ['Nook News', 'A corner shop', 1800, 300], ['Fringe Benefits', 'A hair salon', 1400, 40], ['Bag & Barcode', 'A supermarket', 84000, 3000]],
+    lesson: 'The supermarket takes the most money, but shared between 3,000 people that’s £28 each. Shops push the figure up with meal deals and extras at the till, as selling more to a customer you have is cheaper than finding a new one.' },
+  { lvl: 2, tag: 'Commission', measure: 'Commission earned', formula: 'value of the deal × commission rate', fx: 'cut', unit: 'g', cols: [['Deal value', 'g'], ['Commission', 'r']],
+    firms: [['Faraway Travel', 'A travel agent', 3500, 10], ['Gilt Frame Gallery', 'An art gallery', 2000, 45], ['Front Door & Co', 'An estate agent', 300000, 1.5], ['Hammer & Lot', 'An auction house', 1200, 15], ['Talent Harbour', 'Fills a £32k job', 32000, 20]],
+    lesson: 'A small slice of a big deal can beat a big slice of a small one: 1.5% of a £300k house is £4,500, while the gallery’s 45% earns £900. Commission is only paid when something sells, so it rewards results but can’t be relied on.' },
+  { lvl: 3, tag: 'Conversion rate', measure: 'Conversion rate', formula: 'orders ÷ website visitors × 100', fx: 'pct', num: 1, den: 0, unit: '%', cols: [['Visitors', 'n'], ['Orders', 'n']],
+    firms: [['Kibble Club', 'Pet food online', 45000, 2700], ['Mini Modes', 'Children’s clothes', 60000, 1500], ['Paper Plane Cards', 'Greetings cards', 30000, 1200], ['Sprawl Sofas', 'Sofas online', 80000, 560], ['Boom & Treble', 'Headphones', 120000, 1680]],
+    lesson: 'Pet food is an easy repeat buy, so 6 in every 100 visitors order. A sofa is a big decision, and most people look several times first. Turning more visitors into buyers is often cheaper than paying for adverts to bring in more.' },
+  { lvl: 3, tag: 'Labour cost', measure: 'Labour cost percentage', formula: 'wages ÷ revenue × 100', fx: 'pct', num: 1, den: 0, unit: '%', cols: [['Revenue', 'g'], ['Wages', 'g']],
+    firms: [['Clip & Curl', 'A hairdresser', 180000, 86400], ['Marketgate Foods', 'A small supermarket', 2400000, 264000], ['Basil & Bay', 'A restaurant', 650000, 208000], ['Roundabout Fuels', 'A petrol station', 3500000, 140000], ['Buttercup Nursery', 'Childcare', 420000, 302400]],
+    lesson: 'Childcare is labour-intensive: the law limits how many children each adult can look after, so wages take 72p of every £1. When the minimum wage rises, the nursery and the hairdresser feel it far more than the petrol station.' },
+  { lvl: 4, tag: 'RevPAR', measure: 'Revenue per available room', formula: 'average room price × % of rooms filled', fx: 'cut', unit: 'g', cols: [['Room price', 'g'], ['Rooms filled', 'r']],
+    firms: [['Wisteria Hall', 'A country house hotel', 320, 45], ['Runway Rest', 'An airport hotel', 90, 90], ['Sandpiper House', 'A seaside guesthouse', 80, 35], ['Exchange Place', 'A city business hotel', 140, 75], ['Junction Nine Inn', 'A motorway hotel', 58, 85]],
+    lesson: 'Hotels call this RevPAR. It judges price and empty rooms together. Wisteria Hall is less than half full, yet still earns the most from each room it has. Runway Rest fills 90% by keeping prices down, and comes third.' },
+  { lvl: 5, tag: 'Income elasticity', measure: 'Income elasticity of demand', formula: '% change in sales ÷ % change in incomes (keep the sign)', fx: 'yed', unit: 'ratio', cols: [['Income change', 'p'], ['Sales change', 'p']],
+    firms: [['Thrifty Noodle', 'Value instant noodles', 5, -6], ['Candlelight Bistro', 'Restaurant meals', 5, 7], ['Crosstown Buses', 'Local bus trips', 4, -2], ['Daisychain Dairy', 'Fresh milk', 5, 1], ['Palm & Passport', 'Long-haul holidays', 4, 10]],
+    lesson: 'Above 1 is a luxury: sales grow faster than incomes. From 0 to 1 is a necessity. Below 0 is an inferior good, which people buy less of as they earn more. In a recession it flips: holidays slump and noodle sales rise.' },
+  { lvl: 4, tag: 'Total contribution', measure: 'Total contribution', formula: '(price − variable cost) × number sold', fx: 'tc', unit: 'g', cols: [['Price', 'g'], ['Variable cost', 'g'], ['Number sold', 'n']],
+    firms: [['Lightbulb Tutors', 'Maths lessons', 30, 18, 1500], ['Wick & Wax', 'Scented candles', 14, 5, 800], ['Inky Fingers', 'Sticker packs', 3, 0.8, 4000], ['Wok This Way', 'Noodle boxes', 9, 3.5, 2000], ['Hillbeater Bikes', 'Electric bikes', 1500, 1180, 45]],
+    lesson: 'Hillbeater makes £320 on each bike and Inky Fingers just £2.20 on a sticker pack, but what counts is that times the number sold. Total contribution pays the fixed costs first. Whatever is left after that is profit.' },
+
+  /* ---------- week 6 ---------- */
+  { lvl: 1, tag: 'Net cash flow', measure: 'Net cash flow', formula: 'cash in − cash out', fx: 'sub', unit: 'g', cols: [['Cash in', 'g'], ['Cash out', 'g']],
+    firms: [['Brickwell Builders', 'Waiting to be paid', 6000, 22000], ['Streakless Windows', 'A window cleaner', 3200, 1100], ['New Leaf Fitness', 'A gym in January', 26000, 19500], ['Sundae Drivers', 'Ice cream in winter', 1200, 2700], ['Spinning Top Toys', 'A toy shop in December', 48000, 31000]],
+    lesson: 'Net cash flow is the cash that came in minus the cash that went out. It isn’t profit: Brickwell’s job may pay well in the end, but until the customer settles the bill it must find £16,000 from savings or an overdraft.' },
+  { lvl: 2, tag: 'Return rate', measure: 'Return rate', formula: 'items sent back ÷ items sold × 100', fx: 'pct', num: 1, den: 0, unit: '%', cols: [['Items sold', 'n'], ['Sent back', 'n']],
+    firms: [['Allen Key & Co', 'Flat-pack furniture', 1200, 144], ['Earworm Audio', 'Radios and speakers', 1500, 120], ['Twirl & Tulle', 'Party dresses', 4000, 1600], ['Last Chapter Books', 'Books by post', 9000, 180], ['Sole Mates', 'Trainers', 2500, 700]],
+    lesson: 'Clothes come back most, because people order two sizes and keep one. Every return costs the shop postage, checking and often a cut-price resale. So many fashion sites now charge for returns, even if it puts some buyers off.' },
+  { lvl: 3, tag: 'Cost per customer', measure: 'Cost per new customer', formula: 'marketing spend ÷ new customers', fx: 'div', num: 0, den: 1, unit: 'g', cols: [['Marketing spend', 'g'], ['New customers', 'n']],
+    firms: [['Beanstalk Coffee', 'Coffee by post', 45000, 1000], ['Kettlebell Yard', 'A local gym', 3000, 120], ['Bubble Quest', 'A free phone game', 12000, 8000], ['Pylon & Pipe', 'Gas and electricity', 450000, 5000], ['Confetti Lens', 'Wedding photos', 1800, 12]],
+    lesson: 'A high figure can still pay off. Confetti Lens spends £150 to win a couple who might pay £1,500. Most of Bubble Quest’s players never pay at all, so even £1.50 each could be too much. Compare it with what each customer is worth.' },
+  { lvl: 3, tag: 'Churn rate', measure: 'Customer churn rate', formula: 'customers who left ÷ customers at the start × 100', fx: 'pct', num: 1, den: 0, unit: '%', cols: [['At the start', 'n'], ['Left in the year', 'n']],
+    firms: [['Whisk & Ladle', 'Meal kits by post', 20000, 15000], ['Hedgerow Fibre', 'Home broadband', 90000, 13500], ['Old Mill Bank', 'Current accounts', 250000, 5000], ['Binge Box', 'Films and series', 400000, 112000], ['Barbell Basement', 'A gym', 1500, 660]],
+    lesson: 'Churn is the share of customers who leave in a year. Many people try meal kits for the cheap first box, then quit, so the firm must keep finding new ones. Few people switch banks, even for a better deal, so churn there is tiny.' },
+  { lvl: 4, tag: 'Inventory days', measure: 'Inventory days', formula: 'average inventory ÷ cost of sales × 365', fx: 'days', num: 1, den: 0, unit: 'days', cols: [['Cost of sales', 'g'], ['Average inventory', 'g']],
+    firms: [['Catwalk Corner', 'A fashion shop', 292000, 48000], ['Barrow & Basket', 'A supermarket', 3650000, 250000], ['Ottoman & Oak', 'A furniture shop', 438000, 108000], ['Proving Drawer', 'A bakery', 73000, 400], ['Solitaire & Stone', 'A jeweller', 182500, 120000]],
+    lesson: 'This is how long stock sits before it’s sold. A ring can wait eight months, so a lot of cash is tied up in the window. A bakery’s flour is gone in days. Fewer days is usually better, but cut it too far and the shelves run empty.' },
+  { lvl: 5, tag: 'Expected value', measure: 'Expected value', formula: 'chance of success × gain − chance of failure × loss', fx: 'ev', unit: 'g', cols: [['Chance it works', 'r'], ['Gain if it does', 'g'], ['Loss if not', 'g']],
+    firms: [['Crackle Crisps', 'A new crisp flavour', 50, 80000, 50000], ['Moonlit Films', 'A low-budget film', 20, 500000, 150000], ['Nimblefox Apps', 'A new phone app', 10, 900000, 60000], ['Churro Cart', 'A stall at a festival', 80, 12000, 8000], ['Flat White & Co', 'A second café', 70, 40000, 30000]],
+    lesson: 'Expected value weighs each result by its chance. The app fails nine times in ten, yet it comes out on top because a hit is worth so much. It’s an average, not a promise: a small firm might not survive losing £60,000.' },
+  { lvl: 4, tag: 'Depreciation', measure: 'Depreciation a year', formula: '(cost − resale value) ÷ years used', fx: 'dep', unit: 'g', cols: [['Cost', 'g'], ['Resale value', 'g'], ['Years used', 'n']],
+    firms: [['Set Square Studio', 'Ten office laptops', 12000, 1200, 3], ['Crust & Ember', 'A pizza oven', 9000, 1500, 10], ['Dashaway Parcels', 'A delivery van', 28000, 10000, 4], ['Long Road Coaches', 'A 50-seat coach', 240000, 60000, 12], ['Haystack Farms', 'A combine harvester', 380000, 140000, 8]],
+    lesson: 'Depreciation spreads the cost of equipment over the years it’s used, so one year doesn’t take the whole hit. The laptops lose £3,600 a year, not far off the van, as they go out of date so fast. No cash leaves when it’s recorded.' },
+
+  /* ---------- week 7 ---------- */
+  { lvl: 1, tag: 'Added value', measure: 'Added value', formula: 'price − cost of materials', fx: 'sub', unit: 'g', cols: [['Price', 'g'], ['Materials', 'g']],
+    firms: [['Silk & Amber', 'A bottle of perfume', 60, 9], ['Mudlark Potatoes', 'A bag of washed spuds', 1.8, 1.2], ['Turned & True', 'A carved wooden bowl', 45, 6], ['Doorstep Deli', 'A fresh sandwich', 4.5, 1.3], ['Copper Urn Tearoom', 'A pot of tea', 2.6, 0.3]],
+    lesson: 'Added value is the price minus the cost of the materials. Skill, design, a strong brand and convenience all add it: a block of wood is worth more once it’s carved. It isn’t all profit, as wages and rent still have to be paid.' },
+  { lvl: 2, tag: 'Discount', measure: 'Percentage discount', formula: '(old price − sale price) ÷ old price × 100', fx: 'mos', unit: '%', cols: [['Was', 'g'], ['Now', 'g']],
+    firms: [['Dream Frames', 'A double bed', 650, 585], ['Boxed Set Books', 'Five novels in a box', 35, 21], ['Snowdrift Coats', 'A winter coat', 120, 48], ['Square Eyes TVs', 'A 55-inch TV', 800, 600], ['Sprint & Stride', 'Running shoes', 75, 60]],
+    lesson: 'The TV saves you the most money, £200, but that’s only 25% off. The coat is £72 cheaper, and that’s 60%. Shops advertise whichever sounds bigger. A deep cut often means they need to clear old stock and free up cash.' },
+  { lvl: 3, tag: 'Defect rate', measure: 'Defect rate', formula: 'faulty items ÷ items made × 100', fx: 'pct', num: 1, den: 0, unit: '%', cols: [['Made', 'n'], ['Faulty', 'n']],
+    firms: [['Clearwell Glass', 'Glass bottles', 40000, 200], ['Layer by Layer', '3D-printed cases', 2000, 100], ['Solder & Chip', 'Circuit boards', 8000, 96], ['Wonky Mug Pottery', 'Hand-made mugs', 500, 60], ['Cotton Row', 'T-shirts', 10000, 250]],
+    lesson: 'A machine does the same job the same way every time, so Clearwell wastes little. Hand-made mugs crack or wobble more often. Quality control finds faults at the end. Quality assurance tries to stop them at every stage.' },
+  { lvl: 3, tag: 'Cost overrun', measure: 'Cost overrun', formula: '(actual cost − budget) ÷ budget × 100', fx: 'growth', unit: '%', cols: [['Budget', 'g'], ['Actual cost', 'g']],
+    firms: [['Terrace & Turf', 'A football ground', 40000000, 52000000], ['Slate & Gutter', 'A school roof', 80000, 76000], ['Swings & Slides', 'A village playground', 50000, 51000], ['Partition Interiors', 'An office refit', 60000, 66000], ['Datapoint Systems', 'A new IT system', 250000, 400000]],
+    lesson: 'Spending more than the budget is an adverse variance. New and complicated jobs overrun most, as nobody has done them before. A roof is routine, so it’s easier to price. A sensible budget adds a contingency for surprises.' },
+  { lvl: 4, tag: 'Marketing return', measure: 'Return on marketing', formula: '(extra profit − campaign cost) ÷ campaign cost × 100', fx: 'growth', unit: '%', cols: [['Campaign cost', 'g'], ['Extra profit', 'g']],
+    firms: [['Stitch in Time', 'Emails to past buyers', 500, 2500], ['Mopsy Cleaners', 'Leaflets', 1200, 1380], ['Ringroad Motors', 'A billboard', 8000, 6000], ['Trailhead Tents', 'An influencer’s video', 3000, 6000], ['Grand Pier Resorts', 'A TV advert', 200000, 260000]],
+    lesson: 'The TV advert earned the most extra profit, but it cost £200,000. Emails cost next to nothing and reach people who already like the shop, so each £1 works hardest there. The billboard brought in less than it cost.' },
+  { lvl: 5, tag: 'Net present value', measure: 'Net present value', formula: '(cash later × discount factor) − cost now', fx: 'npv', unit: 'g', cols: [['Cost now', 'g'], ['Cash later', 'g'], ['Discount factor', 'n']],
+    firms: [['Joystick Attic', 'Video game, year 5', 50000, 75000, 0.62], ['Cave-Aged Cheeses', 'Cheddar, year 2', 30000, 40000, 0.83], ['Drumbeat Events', 'Festival, year 3', 80000, 120000, 0.75], ['Peat & Patience', 'Whisky casks, year 10', 60000, 200000, 0.39], ['Flip & Paint Homes', 'House to do up, year 1', 40000, 50000, 0.91]],
+    lesson: 'Money later is worth less than money now, as cash today could be earning interest. At 10% a year, £1 in ten years is worth 39p. Joystick Attic looks £25,000 up, but discounting turns that into a £3,500 loss, so it should say no.' },
+  { lvl: 4, tag: 'Pay ratio', measure: 'Boss-to-worker pay ratio', formula: 'boss’s pay ÷ typical worker’s pay', fx: 'div', num: 0, den: 1, unit: 'times', cols: [['Boss’s pay', 'g'], ['Typical pay', 'g']],
+    firms: [['Thursby’s Bakery', 'A family bakery', 52000, 26000], ['Everyday Superstores', 'A supermarket chain', 5200000, 26000], ['Ledger & Vault Bank', 'A high street bank', 3500000, 50000], ['Rivet Engineering', 'Makes jet engine parts', 1520000, 40000], ['Northmoor Hospitals', 'A group of hospitals', 210000, 35000]],
+    lesson: 'Big listed companies in the UK publish this every year. Supermarkets score high partly because most of their staff are paid by the hour in shops. Firms say top pay attracts talent. Critics say too wide a gap hurts morale.' },
+
+  /* ---------- week 8 ---------- */
+  { lvl: 1, tag: 'Hourly pay', measure: 'Hourly pay', formula: 'weekly pay ÷ hours worked', fx: 'div', num: 0, den: 1, unit: 'g', cols: [['Weekly pay', 'g'], ['Hours worked', 'n']],
+    firms: [['Fusebox Electrics', 'An electrician', 880, 40], ['Longhaul Freight', 'A lorry driver', 990, 55], ['Crossline Trains', 'A train driver', 1330, 35], ['Writ & Wigg Law', 'A solicitor', 1305, 45], ['Latte Lane', 'A part-time barista', 270, 20]],
+    lesson: 'The lorry driver takes home more than the electrician, but works 15 hours longer for it. Hourly pay shows what the time is worth. Jobs that need long training or rare skills tend to pay more, as fewer people can do them.' },
+  { lvl: 2, tag: 'Closing balance', measure: 'Closing balance', formula: 'opening balance + net cash flow', fx: 'sum', unit: 'g', cols: [['Opening balance', 'g'], ['Net cash flow', 'g']],
+    firms: [['Chalk & Talk', 'A home tutor', 800, 950], ['Bare Brick Café', 'Open for two months', 6000, -8500], ['Sparkler & Sons', 'Fireworks in January', 18000, -9000], ['Rosebud Florist', 'Flowers in February', 1200, 3400], ['Powder Snow Skis', 'A ski shop in June', 22000, -7500]],
+    lesson: 'This month’s closing balance is next month’s opening balance. Losing cash in a quiet month is fine with plenty saved, like the ski shop in June. The new café has no cushion, so it needs an overdraft to pay its bills.' },
+  { lvl: 3, tag: 'Interest', measure: 'Interest on a loan', formula: '(total repaid − borrowed) ÷ borrowed × 100', fx: 'growth', unit: '%', cols: [['Borrowed', 'g'], ['Total repaid', 'g']],
+    firms: [['Jetwash Jim', 'A short-term lender', 500, 900], ['Anvil & Forge', 'A five-year bank loan', 20000, 25000], ['Upstream Kayaks', 'A Start Up Loan', 10000, 12000], ['Nana’s Pierogi', 'A loan from family', 5000, 5000], ['Purl One Wools', 'A credit card', 2000, 2900]],
+    lesson: 'Short-term lenders charge most, as they lend quickly to people banks turn down. A loan from family can be free, but it may strain things at home if trade is bad. This counts the interest over the whole loan, not just one year.' },
+  { lvl: 3, tag: 'Sales per worker', measure: 'Revenue per employee', formula: 'revenue ÷ number of employees', fx: 'div', num: 0, den: 1, unit: 'g', cols: [['Revenue', 'g'], ['Employees', 'n']],
+    firms: [['Mop & Polish', 'Office cleaners', 1500000, 60], ['Cloudberry Code', 'Software for clinics', 4800000, 32], ['Gravy Boat Inns', 'Pub restaurants', 2600000, 50], ['Aisle Nine Stores', 'A supermarket', 18000000, 90], ['Showroom Seven', 'A car dealer', 36000000, 80]],
+    lesson: 'Showroom Seven sells costly cars with a small team, so each worker brings in £450,000. That isn’t profit: most of it goes on buying the cars. Cleaners sell their time, so the figure will always look low next to a shop’s.' },
+  { lvl: 4, tag: 'Price in pounds', measure: 'Price in pounds', formula: 'price abroad ÷ how much £1 buys', fx: 'div', num: 0, den: 1, unit: 'g', cols: [['Price abroad', 'n'], ['£1 buys', 'n']],
+    firms: [['Fjord & Fleece', 'Jumper, krone', 972, 12.96], ['Espresso Adriatico', 'Coffee machine, euros', 1190, 1.19], ['Sharp End Knives', 'Chef’s knife, yen', 18720, 208], ['Strum & Fret', 'Guitar, US dollars', 640, 1.28], ['Summit Watches', 'Watch, Swiss francs', 222, 1.11]],
+    lesson: 'A big number isn’t always a big price: 18,720 yen is only £90. If the pound falls from $1.28 to $1.15, the same guitar costs about £557, not £500. A weak pound makes imports dearer, and UK exports cheaper abroad.' },
+  { lvl: 5, tag: 'Interest cover', measure: 'Interest cover', formula: '(revenue − operating costs) ÷ interest', fx: 'cover', unit: 'times', cols: [['Revenue', 'g'], ['Operating costs', 'g'], ['Interest', 'g']],
+    firms: [['Isles & Oar Ferries', 'Island ferries', 3000000, 2950000, 100000], ['Estuary Bridge Co', 'A toll bridge', 8000000, 5000000, 1000000], ['Dray Horse Pubs', 'A chain of pubs', 2400000, 2220000, 150000], ['Inkwell Software', 'Software for banks', 900000, 660000, 12000], ['Gable End Homes', 'Builds houses', 5000000, 4250000, 125000]],
+    lesson: 'Below 1, like the ferry firm, profit doesn’t even cover the interest on its loans. Lenders like to see 2 or more. The pubs are close to the edge at 1.2: one wet summer or a rise in interest rates could leave them short.' },
+  { lvl: 4, tag: 'Target output', measure: 'Output for target profit', formula: '(fixed costs + target profit) ÷ contribution per unit', fx: 'tp', unit: 'n', cols: [['Fixed costs', 'g'], ['Target profit', 'g'], ['Contribution', 'g']],
+    firms: [['Squeegee Prints', 'Printed T-shirts', 20000, 16000, 4.5], ['Tiers of Joy', 'Wedding cakes', 9000, 21000, 250], ['Daily Grind Kiosk', 'Cups of coffee', 45000, 15000, 2.4], ['Beeswax & Twine', 'Candles', 12000, 18000, 7.5], ['Dual Control', 'Driving lessons', 6000, 24000, 20]],
+    lesson: 'First cover the fixed costs, then earn the profit on top. A coffee adds just £2.40, so the kiosk needs 25,000 cups, about 70 a day. A wedding cake adds £250, so 120 a year is enough, if one baker can make that many.' }
 ];
 /* how each measure is worked out from a firm's figures (v: the columns, in order) */
 RANK.fx = {
@@ -109,7 +201,18 @@ RANK.fx = {
   opm: (p, v) => ((v[1] - v[2]) / v[0]) * 100,
   roce: (p, v) => (v[0] / (v[1] + v[2])) * 100,
   mos: (p, v) => ((v[0] - v[1]) / v[0]) * 100,
-  ped: (p, v) => Math.abs(v[1] / v[0])
+  ped: (p, v) => Math.abs(v[1] / v[0]),
+  /* a percentage of the first figure: commission, revenue per room */
+  cut: (p, v) => (v[0] * v[1]) / 100,
+  sum: (p, v) => v[0] + v[1],
+  /* income elasticity keeps its sign: below 0 is an inferior good */
+  yed: (p, v) => v[1] / v[0],
+  tc: (p, v) => (v[0] - v[1]) * v[2],
+  dep: (p, v) => (v[0] - v[1]) / v[2],
+  ev: (p, v) => (v[0] * v[1] - (100 - v[0]) * v[2]) / 100,
+  npv: (p, v) => Math.round(v[1] * v[2] - v[0]),
+  cover: (p, v) => (v[0] - v[1]) / v[2],
+  tp: (p, v) => (v[0] + v[1]) / v[2]
 };
 RANK.value = (p, f) => RANK.fx[p.fx](p, f.slice(2));
 /* the right order: firm indexes, highest first */

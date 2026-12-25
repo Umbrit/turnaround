@@ -25,7 +25,7 @@ const right = p => RANK.right(p);
 const fresh = () => ({ o: P.firms.map((f, k) => k), t: [], lock: [0, 0, 0, 0, 0], st: 'play' });
 const rec = () => Store.peek(DAY, 'rank') || fresh();
 const M = U.MINUS;
-/* a figure in a column: money in short (£56k, £1.46m, £4.50), a count (3,600) or a change (+10%) */
+/* a figure in a column: money in short (£56k, £1.46m, £4.50), a count (3,600), a change (+10%) or a rate (45%) */
 const trim = (v, d) => String(+v.toFixed(d));
 function money(v) {
   const a = Math.abs(v), s = v < 0 ? M : '';
@@ -37,12 +37,12 @@ function money(v) {
 }
 const count = v => (v < 0 ? M : '') + Math.abs(v).toLocaleString('en-GB');
 const change = v => (v > 0 ? '+' : v < 0 ? M : '') + Math.abs(v) + '%';
-const cell = (v, fmt) => (fmt === 'n' ? count(v) : fmt === 'p' ? change(v) : money(v));
+const cell = (v, fmt) => (fmt === 'n' ? count(v) : fmt === 'p' ? change(v) : fmt === 'r' ? `${v}%` : money(v));
 /* the measure itself, as the answer shows it */
 function shown(v, p = P) {
   const u = p.unit;
   if (u === '%') return (v < 0 ? M : '') + trim(Math.abs(v), 1) + '%';
-  if (u === 'ratio') return (Math.round(v * 100) / 100).toFixed(2).replace(/0$/, '');
+  if (u === 'ratio') return (v < 0 ? M : '') + (Math.round(Math.abs(v) * 100) / 100).toFixed(2).replace(/0$/, '');
   if (u === 'times') return `${trim(v, 1)} times`;
   if (u === 'days') return `${Math.round(v)} days`;
   if (u === 'years') return `${trim(v, 1)} ${v === 1 ? 'year' : 'years'}`;
@@ -71,7 +71,10 @@ function working(f) {
     pct: () => `${v[n]} ÷ ${v[d]} × 100`, div: () => `${v[n]} ÷ ${v[d]}`, days: () => `${v[n]} ÷ ${v[d]} × 365`,
     growth: () => `(${v[1]} − ${v[0]}) ÷ ${v[0]} × 100`, sub: () => `${v[0]} − ${v[1]}`, mul: () => `${v[0]} × ${v[1]}`,
     acid: () => `(${v[0]} − ${v[1]}) ÷ ${v[2]}`, be: () => `${v[0]} ÷ (${v[1]} − ${v[2]})`, opm: () => `(${v[1]} − ${v[2]}) ÷ ${v[0]} × 100`,
-    roce: () => `${v[0]} ÷ (${v[1]} + ${v[2]}) × 100`, mos: () => `(${v[0]} − ${v[1]}) ÷ ${v[0]} × 100`, ped: () => `${v[1]} ÷ ${v[0]}`
+    roce: () => `${v[0]} ÷ (${v[1]} + ${v[2]}) × 100`, mos: () => `(${v[0]} − ${v[1]}) ÷ ${v[0]} × 100`, ped: () => `${v[1]} ÷ ${v[0]}`,
+    cut: () => `${v[0]} × ${v[1]}`, yed: () => `${v[1]} ÷ ${v[0]}`, tc: () => `(${v[0]} − ${v[1]}) × ${v[2]}`, dep: () => `(${v[0]} − ${v[1]}) ÷ ${v[2]}`,
+    sum: () => `${v[0]} ${f[3] < 0 ? '−' : '+'} ${U.plain(cell(Math.abs(f[3]), P.cols[1][1]))}`, ev: () => `${v[0]} × ${v[1]} − ${100 - f[2]}% × ${v[2]}`,
+    npv: () => `${v[1]} × ${v[2]} − ${v[0]}`, cover: () => `(${v[0]} − ${v[1]}) ÷ ${v[2]}`, tp: () => `(${v[0]} + ${v[1]}) ÷ ${v[2]}`
   }[P.fx]();
   return `${sum} = <b>${shown(value(P, f))}</b>`;
 }
