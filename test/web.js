@@ -319,6 +319,18 @@ async function appLive(browser, scenario) {
     await p.click('[data-act=live-apply]');
     await p.waitForTimeout(250);
     ok((await calls()).includes('LiveUpdate.apply'), 'tapping it switches to the new page');
+    /* coming back to the app switches too, but never in the middle of the tutorial */
+    const back = async view => {
+      await p.evaluate(v => (v === 'today' ? Shell.home() : Shell.open(v)), view);
+      await p.waitForTimeout(250);
+      const on = await p.evaluate(() => Shell.view), was = (await calls()).filter(c => c === 'LiveUpdate.apply').length;
+      await p.evaluate(() => window.Capacitor.fromNative({ callbackId: window.__native.listeners.appStateChange, pluginId: 'App', methodName: 'addListener', success: true, data: { isActive: true }, save: true }));
+      await p.waitForTimeout(250);
+      return [on, (await calls()).filter(c => c === 'LiveUpdate.apply').length - was];
+    };
+    const tut = await back('tut'), day = await back('today');
+    ok(tut[0] === 'tut' && tut[1] === 0, 'coming back to a half-played tutorial leaves it alone', tut);
+    ok(day[0] === 'today' && day[1] === 1, 'coming back to Today switches to the new page', day);
   } else {
     ok(!names.includes('LiveUpdate.stage'), 'a page that needs a newer app is not downloaded', names);
     ok(/needs a new app file/.test(toast), 'the player is told why', toast);

@@ -50,7 +50,8 @@ Order, Staffroom, Shortcut).
 | `src/case/` | The Daily Case: `engine.js` (the six-month sim and scoring), `cases.js` to `cases6.js` (numbers for weeks 1 to 6), `words.js` to `words6.js` (all their text), `art.js` (pictures), `game.js` (screens, and which week a day plays). |
 | `src/tutorial/` | The first-time tutorial: `case.js` (one small case and everything the guide says) and `game.js`, which plays it on the Daily Case's own screens. It has no day and saves nothing. Opens at `#tutorial`, from Settings and from a case's help. |
 | `src/jargon/` | Jargon: 287-term glossary and 28 daily puzzles (`words.js`), matching and reveals (`engine.js`), screens (`game.js`). |
-| `src/shock/`, `src/brk/` | Shockwave and Breakpoint: `data.js` (7 days each) and `game.js`. |
+| `src/shock/` | Shockwave: `data.js` (7 days) and `game.js`. |
+| `src/brk/` | Breakpoint: `data.js` (42 cost cards) and `game.js` (the card, the chart, the working). |
 | `src/gap/` | Cash Gap: `calc.js` (the forecast maths, solver and hints), `data.js` (28 forecasts, and the order the days play them in), `game.js`. |
 | `src/mix/`, `src/rank/`, `src/staff/`, `src/path/` | The four more games, each `data.js` (28 days) + `game.js`: The Mix (launches), Pecking Order (sets of five firms), Staffroom (three people a day), Shortcut (projects). |
 | `src/css/` | `base.css` (tokens, buttons, sheets), `hub.css`, `extras.css`, then one file per game. Each game's CSS is scoped to its view (`.v-gap ...`) by the build. |
@@ -68,7 +69,7 @@ Each content file ends with `if (typeof module !== 'undefined') module.exports =
 - `node test/fit.js [sizes] [games]`: every screen of every game (all nine) at 7 sizes; nothing may spill, and only the case's move list (and its desktop brief board) may scroll. `DARK=1` adds dark mode. The short scripts in `test/play/` play each quick game (a miss or two, then a win, or a loss where that screen is taller); Shortcut's also checks every task name fits its box.
 - `node test/weeks.js [sizes] [days] [parts]`: both weeks of cases. The rotation and the test build's Next week and Today pill; the Today screen for all 14 days at every size (nothing may scroll on phones); every case played to 100 at every size, each screen checked for fit, Fund +£10,000; and every possible plan of every case, with its result and detailed review checked for broken text and the one-screen result for each kind of ending. `JOBS=n` plays n at once, `DARK=1` adds dark mode.
 - `node test/saves.js`: saved games keep the puzzle they were played with when a list gets longer, in every game.
-- `node test/fit-days.js [sizes] [games] [days]`: all 28 days of the four more games, played through at 360x640 and 390x844, then again as practice and (The Mix) as a loss: every day's own words must fit every screen.
+- `node test/fit-days.js [sizes] [games] [days]`: all 28 days of the four more games, played through at 360x640 and 390x844, then again as practice and (The Mix) as a loss: every day's own words must fit every screen. CI runs it for every day of the extras too.
 
 UI tests need Playwright (`/opt/node22/lib/node_modules/playwright`) and Chrome.
 
@@ -103,6 +104,33 @@ Each case has 8 moves (pick up to 2) and one curveball, with a clue to it in the
 | Fri | Hard | Kestrel Coffee Roasters: exchange rates. Best: Lock in the rate + Raise prices | Gingerbeck Drinks: a sugar tax, which starts early. Best: Delay the lorry + New recipes | Quickmend Phone Repairs: head office costs more than the shops earn. Best: Smaller head office + Mail-in repairs |
 | Sat | Hardest | Stonecrop Brewery: long-term things paid for with the overdraft. Best: Five-year loan + Sell the canning line | Paperlark Cards: £120,000 owed by one customer, which goes into administration. Best: Cash with order + Credit insurance | Corbel & Stone Builders: fixed prices on dearer materials, and a customer holds back payment. Best: Price-rise clause + Buy materials ahead |
 | Sun | Big case | Hotfoot Sauce Co.: overtrading. Best: Lease the machine + Factoring + Fixed chilli price | Sablewood Hotel: empty rooms, housekeepers leaving and a customer that collapses. Best: Crew contract + Pay rise + Payment up front | Skylark Festival: one weekend of risk, cash arriving last. Best: Early-bird tickets + Insurance + Sponsors |
+
+## Breakpoint: six weeks of cost cards
+
+42 days in `src/brk/data.js`, each a small firm with a price, variable costs and fixed costs, and one question: where does
+it break even, after any change it names, or how much must it sell to hit a target? The week builds up: Monday and Tuesday
+give one figure for each cost, Wednesday splits them into parts, Thursday changes one thing, Friday sets a profit target,
+Saturday mixes parts, changes and a target, and Sunday weighs a saving against a new cost. Every day teaches its own idea
+(`lesson`), shown under the working.
+
+To add a day, put it at the end (whole weeks at a time) and run `node test/extras-validate.js`: every answer has to be a
+whole number on the slider, every figure the question needs has to be in bold, and a day that is already live keeps its
+place and its answer. No test can tell whether a day is believable, so work these out by hand before settling on figures:
+what the firm sells a day, its yearly sales, how many hours of wages the fixed costs pay for, and what is left for the
+owner. Prices and costs are those of a small British firm in 2026.
+
+## Cash Gap: four weeks of forecasts
+
+28 days in `src/gap/data.js`, each a small firm with one or two kinds of cash in, two or three kinds of cash out, and three
+blanks. Every firm runs short for its own reason (`topic`), and its `lesson` works out a way to close the gap: a deposit,
+rent paid monthly, an import loan, half a stage payment sooner. The blanks build up through the week, from one month's sums
+on Monday to three steps back on Saturday. `GAP.order` says which forecast a day plays.
+
+To add days, put them at the end (whole weeks at a time), add their places to `GAP.order`, and give each firm an entry in
+`test/gap-claims.js`, which works out from the table everything the words claim. `node test/extras-validate.js` then checks
+that every blank can be worked out, that no row gives its blank away and that every £ figure in the words comes from
+somewhere. No test can tell whether a firm is believable: look up when that trade really pays and gets paid (VAT, rent days,
+tax, trade credit, deposits), and check that its sales, wages and rent suit its size.
 
 ## The four more games (under More games)
 
