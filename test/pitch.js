@@ -101,12 +101,22 @@ const typeIn = async (p, t) => { await p.fill('#pitch-t', t); };
     ok(c4.length === 2, 'second miss falls back to Pick (2 calls only)');
     await p.close();
 
+    // one bad answer -> asked again, and the player never notices
+    p = await open({ w, h, save: seen(), hash: 'case', file: url });
+    const again = await p.evaluate(() => CaseGame._days[Shell.sel % 7].K.diag[0].id);
+    const c5 = await fake(p, n => (n === 1 ? { status: 503, body: { ok: false, error: 'unavailable' } } : { body: { ok: true, match: again, summary: 's', tip: 't' } }));
+    await toDiag(p); await p.click('[data-act=pmode][data-m=pitch]'); await typeIn(p, 'Cash timing is the issue here');
+    await p.click('#pitch-go'); await p.waitForSelector('.pitch-done', { timeout: 5000 });
+    ok(c5.length === 2, 'one empty AI answer is asked again');
+    await p.close();
+
     // 5. network down
     p = await open({ w, h, save: seen(), hash: 'case', file: url });
     await p.route(URL_, r => r.abort());
     await toDiag(p); await p.click('[data-act=pmode][data-m=pitch]'); await typeIn(p, 'Cash timing is the issue here');
     await p.click('#pitch-go'); await p.waitForSelector('.opt', { timeout: 5000 });
-    ok(true, 'offline: back to Pick');
+    await p.click('[data-act=pmode][data-m=pitch]');
+    ok(await p.$eval('#pitch-t', e => e.value) === 'Cash timing is the issue here', 'offline: back to Pick, and the words are kept');
     await p.close();
   }
   await close();

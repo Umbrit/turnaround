@@ -17,7 +17,7 @@ When the limit is hit, the game shows a message and falls back to Pick.
 4. Put the Worker's address (`https://turnaround-pitch.<you>.workers.dev`) in `package.json` as `turnaround.pitchUrl`
    and release. Until then Pitch stays hidden.
 
-Optional settings: `MODELS` (comma list of OpenRouter model ids, tried in order; default `openrouter/free`),
+Optional settings: `MODELS` (comma list of OpenRouter model ids, tried in order; default `openrouter/free` twice),
 `ALLOWED_ORIGINS` (comma list; default the website and the Android app).
 
 Test it: `node worker/test.mjs` (no network). `node test/pitch.js` plays the game against a pretend Worker.

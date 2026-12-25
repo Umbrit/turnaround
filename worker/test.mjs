@@ -27,4 +27,7 @@ ok(r.status === 400, 'too-long text refused');
 r = await handle(req(body), {}, async () => reply('{}'));
 ok(r.status === 503, 'no key = unavailable');
 ok(typeof check({ ...body, options: [{ id: 'a', label: 'b' }] }) === 'string', 'needs two options');
+calls = 0;
+r = await handle(req(body), env, async () => (++calls === 1 ? reply(null) : reply('{"match":"timing","summary":"s","tip":"t"}')));
+ok(calls === 2 && r.status === 200, 'an empty answer is asked again');
 process.exit(bad ? 1 : 0);
