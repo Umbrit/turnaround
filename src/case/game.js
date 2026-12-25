@@ -417,15 +417,22 @@ function onSlidesScroll(e) {
 /* ---------- Pitch: type the diagnosis, a free AI model says which one it matches ---------- */
 const PITCH_MAX = 500, PITCH_TRIES = 2;
 const pitchOn = () => !!PITCH_URL;
-async function askPitch(text) {
-  const { K, W } = DY, ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
+async function askPitchOnce(body, ms) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
   try {
-    const res = await fetch(PITCH_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl.signal,
-      body: JSON.stringify({ text, company: W.name, situation: W.glance.map(g => plain(g[0]) + ': ' + plain(g[1])).join('. '), options: K.diag.map(d => ({ id: d.id, label: plain(W.diag[d.id][0]) })) }) });
+    const res = await fetch(PITCH_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl.signal, body });
     const j = await res.json().catch(() => null);
     if (res.ok && j && j.ok) return j;
     return { ok: false, error: j && j.error === 'busy' ? 'busy' : 'unavailable' };
   } catch (e) { return { ok: false, error: 'unavailable' }; } finally { clearTimeout(t); }
+}
+/* Free models can take 15 seconds, and now and then one answers with nothing useful: ask once more before giving up */
+async function askPitch(text) {
+  const { K, W } = DY, end = Date.now() + 45000;
+  const body = JSON.stringify({ text, company: W.name, situation: W.glance.map(g => plain(g[0]) + ': ' + plain(g[1])).join('. '), options: K.diag.map(d => ({ id: d.id, label: plain(W.diag[d.id][0]) })) });
+  const first = await askPitchOnce(body, 30000);
+  if (first.ok || first.error === 'busy' || navigator.onLine === false) return first;
+  return askPitchOnce(body, Math.max(10000, end - Date.now()));
 }
 function pitchPanel() {
   const P = S.pitch, W = DY.W;
@@ -437,7 +444,7 @@ function pitchPanel() {
   const left = PITCH_TRIES - P.tries;
   return `<label class="pitch-l" for="pitch-t">In your own words: what’s really wrong?</label>
     <textarea id="pitch-t" class="pitch-t" rows="4" maxlength="${PITCH_MAX}" placeholder="One or two sentences. Use the numbers if you can." ${P.busy ? 'disabled' : ''}>${esc(P.text)}</textarea>
-    <p class="pitch-m" id="pitch-m" role="status">${P.msg ? esc(P.msg) : `A free AI reads it and picks the closest diagnosis. You get ${left} ${left === 1 ? 'try' : 'tries'}, and it won’t say if you’re right.`}</p>
+    <p class="pitch-m" id="pitch-m" role="status">${P.busy ? 'The free AI can take up to 30 seconds.' : P.msg ? esc(P.msg) : `A free AI reads it and picks the closest diagnosis. You get ${left} ${left === 1 ? 'try' : 'tries'}, and it won’t say if you’re right.`}</p>
     <button type="button" class="btn" data-act="pitchgo" id="pitch-go" ${P.busy || P.text.trim().length < 8 ? 'disabled' : ''}>${P.busy ? 'Reading your pitch…' : 'Lock in my pitch'}</button>`;
 }
 function pitchSwitch() {
@@ -465,7 +472,7 @@ async function doPitch() {
   if (!out.ok) {
     P.mode = 'pick'; P.msg = '';
     render(false);
-    Shell.toast(out.error === 'busy' ? 'The free AI is busy right now, so pick your answer instead. Try Pitch again later.' : 'Pitch couldn’t be reached, so pick your answer instead.');
+    Shell.toast(out.error === 'busy' ? 'The free AI is busy right now, so pick your answer instead. Your words are saved if you want to try Pitch again.' : 'The free AI didn’t answer, so pick your answer instead. Your words are saved if you want to try Pitch again.');
     saveDraft(); return;
   }
   P.tries++;
