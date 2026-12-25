@@ -51,26 +51,57 @@ SHOCK.forEach((d, i) => {
   });
 });
 
-/* ---------- Breakpoint ---------- */
-const total = v => (Array.isArray(v) ? Math.round(v.reduce((a, x) => a + x[1], 0) * 100) / 100 : v);
-if (BRK.length !== 7) err(`Breakpoint has ${BRK.length} days, expected 7`);
+/* ---------- Breakpoint: whole weeks of days ---------- */
+const r2 = v => Math.round(v * 100) / 100, total = v => (Array.isArray(v) ? r2(v.reduce((a, x) => a + x[1], 0)) : v);
+const gbp = v => '£' + Math.abs(v).toLocaleString('en-GB', { maximumFractionDigits: 2, minimumFractionDigits: Math.round(v) === v ? 0 : 2 });
+if (BRK.length < 28 || BRK.length % 7) err(`Breakpoint has ${BRK.length} days, expected whole weeks and at least 28`);
+/* saved games are marked against their day's answer, so a day keeps its place and its answer. New days go at the end. */
+const BRK_ANS = [600, 660, 360, 1640, 1400, 2500, 1500, 40, 420, 88, 400, 112, 340, 145, 60, 4200, 32, 480, 920, 440, 1300, 24, 30, 180, 210, 780, 560, 820, 44, 35, 450, 190, 900, 380, 1350, 20, 1300, 580, 140, 460, 85, 180];
+const brkAns = [];
 BRK.forEach((p, i) => {
-  const w = `Breakpoint ${i + 1} (${p.firm})`;
+  const w = `Breakpoint ${i + 1} (${p.firm})`, q = p.q;
   firmName(w, p.firm);
-  if (p.lvl !== LV[i]) err(`${w}: level ${p.lvl}, expected ${LV[i]}`);
-  const price = p.q.price != null ? p.q.price : p.price, vc = Math.round((total(p.vc) + (p.q.vcAdd || 0)) * 100) / 100, fc = total(p.fc) + (p.q.fcAdd || 0);
-  const c = Math.round((price - vc) * 100) / 100;
-  if (c <= 0) { err(`${w}: no contribution`); return; }
-  const need = fc + (p.q.profit || 0), a = need / c;
+  if (p.firm.length > 18) err(`${w}: name is ${p.firm.length} characters, limit 18`);
+  if (p.lvl !== LV[i % 7]) err(`${w}: level ${p.lvl}, expected ${LV[i % 7]}`);
+  plainText(`${w} what`, p.what, 40);
+  plainText(`${w} lesson`, p.lesson, 210);
+  /* the words around them read "a pizza" and "a month", so neither may need "an" */
+  if (p.unit.length !== 2 || p.unit.some(u => !/^[b-df-hj-np-tv-z][a-z]{1,9}$/.test(u))) err(`${w}: unit ${p.unit.join(', ')} has to be two short words that follow "a"`);
+  if (!['day', 'night', 'weekend', 'week', 'month', 'season', 'year', 'trip', 'race', 'run', 'match'].includes(p.per)) err(`${w}: period ${p.per}`);
+  /* a cost is one figure with a note, or two or three parts that fit one row on a phone */
+  [['vc', 'vcNote'], ['fc', 'fcNote']].forEach(([k, note]) => {
+    if (!Array.isArray(p[k])) { plainText(`${w} ${note}`, p[note], 48); return; }
+    if (p[note]) err(`${w}: ${note} never shows, as ${k} is in parts`);
+    if (p[k].length < 2 || p[k].length > 3) err(`${w}: ${k} is in ${p[k].length} parts, expected 2 or 3`);
+    p[k].forEach(([n]) => plainText(`${w} ${k} part`, n, 17));
+    const len = p[k].reduce((a, [n, v]) => a + n.length + gbp(v).length, 0);
+    if (len > 34) err(`${w}: the ${k} parts are ${len} characters, too long for one row on a phone (limit 34)`);
+  });
+  const price = q.price != null ? q.price : p.price, vc = r2(total(p.vc) + (q.vcAdd || 0)), fc = total(p.fc) + (q.fcAdd || 0);
+  const c = r2(price - vc), was = r2(p.price - total(p.vc));
+  if (c <= 0 || was <= 0) { err(`${w}: no contribution`); return; }
+  const need = fc + (q.profit || 0), a = need / c;
   /* the sums have to be worth a calculator: a contribution that isn't a whole number, and no round figures to divide */
   if (Math.abs(c - Math.round(c)) < 1e-9) err(`${w}: contribution ${c} is a whole number, too easy to do in your head`);
   if (i > 0 && need % 100 === 0) warn(`${w}: the figure to divide, ${need}, is a round hundred`);
-  if (p.q.ask && !/<b>/.test(p.q.ask)) err(`${w}: the question doesn't bold its figures`);
+  /* a question of its own has to give, in bold, every figure that isn't on the card */
+  if ((q.price != null || q.vcAdd || q.fcAdd) && !q.ask) err(`${w}: a change needs a question that explains it`);
+  if (q.ask) {
+    plainText(`${w} question`, q.ask.replace(/<\/?b>/g, ''), 125);
+    const bold = [...q.ask.matchAll(/<b>(.*?)<\/b>/g)].map(m => m[1]);
+    [q.price, q.vcAdd, q.fcAdd, q.profit].filter(v => v).forEach(v => { if (!bold.some(b => b.split(' ')[0] === gbp(v))) err(`${w}: the question doesn’t give ${gbp(v)} in bold`); });
+  }
   if (Math.abs(a - Math.round(a)) > 1e-9) err(`${w}: answer ${a} isn’t a whole number`);
   if (Math.round(a) % p.step) err(`${w}: answer ${a} isn’t on a step of ${p.step}`);
+  if (BRK_ANS[i] !== undefined && Math.round(a) !== BRK_ANS[i]) err(`${w}: answer is ${a}, but games already saved for this place were marked against ${BRK_ANS[i]}`);
   const f = a / p.max;
   if (f < 0.2 || f > 0.8) err(`${w}: answer sits at ${Math.round(f * 100)}% of the slider`);
-  if (p.sells && p.sells <= a) err(`${w}: sells ${p.sells}, below break-even`);
+  if (p.max % 4 || p.max % p.step) err(`${w}: a scale to ${p.max} doesn’t split into quarters and steps of ${p.step}`);
+  if (p.max / p.step < 40) err(`${w}: only ${p.max / p.step} places on the slider, so three guesses are too likely to hit`);
+  if (p.sells && (p.sells <= a || p.sells > p.max)) err(`${w}: sells ${p.sells}, which should be above break-even (${a}) and on the chart (${p.max})`);
+  const same = brkAns.lastIndexOf(Math.round(a));
+  if (same >= 0 && i - same < 14) err(`${w}: the same answer as ${BRK[same].firm}, ${i - same} days before`);
+  brkAns.push(Math.round(a));
 });
 
 /* ---------- Cash Gap ---------- */
