@@ -33,14 +33,14 @@ async function playCase(p) {
 }
 async function playJargon(p) {
   await shut(p);
-  const ans = await p.evaluate(() => JGMOD.ENGINE.puzzle(Shell.sel).e.term);
+  const ans = await p.evaluate(() => JargonGame._puzzle(Shell.sel).e.term);
   await p.keyboard.type(ans.toLowerCase()); await p.keyboard.press('Enter'); await p.waitForTimeout(1300);
   await fits(p, 'jargon result');
   return p.evaluate(() => JargonGame.status(Shell.sel));
 }
 async function playShock(p) {
   await shut(p);
-  const ans = await p.evaluate(() => ShockGame._data[Shell.sel % 7].firms.map(f => f[2]));
+  const ans = await p.evaluate(() => ShockGame._puzzle(Shell.sel).firms.map(f => f[2]));
   for (let k = 0; k < 5; k++) await p.click(`.sw-f:nth-child(${k + 1}) [data-v=${ans[k]}]`);
   await p.click('#swcheck'); await p.waitForTimeout(700);
   await fits(p, 'shockwave result');
@@ -48,7 +48,7 @@ async function playShock(p) {
 }
 async function playBrk(p) {
   await shut(p);
-  const a = await p.evaluate(() => BreakGame._answer(BreakGame._data[Shell.sel % 7]));
+  const a = await p.evaluate(() => BreakGame._answer(BreakGame._puzzle(Shell.sel)));
   await p.evaluate(v => { const i = document.getElementById('bkrange'); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); }, a);
   await p.click('#bkcheck'); await p.waitForTimeout(800);
   await fits(p, 'breakpoint result');
@@ -56,7 +56,7 @@ async function playBrk(p) {
 }
 async function playGap(p) {
   await shut(p);
-  const ans = await p.evaluate(() => GapGame._answers(GapGame._data[Shell.sel % 7]));
+  const ans = await p.evaluate(() => GapGame._answers(GapGame._puzzle(Shell.sel)));
   for (let k = 0; k < 3; k++) {
     await p.click('#gpb' + k);
     for (const ch of String(Math.abs(ans[k]))) await p.keyboard.press(ch);

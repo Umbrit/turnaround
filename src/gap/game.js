@@ -15,7 +15,7 @@ const G = {
 };
 const TRIES = 3;
 let app = null, DAY = 0, P = GAP[0], T = null, ANS = [], sel = 0;
-const pz = i => GAP[((i % GAP.length) + GAP.length) % GAP.length];
+const nth = Store.deck('gap', GAP.length), pz = i => GAP[nth(i)];
 const fresh = () => ({ v: ['', '', ''], ok: [0, 0, 0], miss: [0, 0, 0], last: ['', '', ''], n: 0, st: 'play' });
 const rec = () => Store.peek(DAY, 'gap') || fresh();
 /* an entry is a string of digits, with a leading "-" when it's negative */
@@ -232,5 +232,5 @@ function status(i) {
   if (r && r.v && r.v.some(digits)) return { state: 'play', done: false, line: 'Filling in', say: 'started' };
   return { state: 'new', done: false, line: 'Fill 3 blanks', say: 'three blanks to fill, not played' };
 }
-return { id: 'gap', name: 'Cash Gap', icon: U.ic('grid', 22), mount, unmount, act, key, onSetting, status, _data: GAP, _answers: p => { const t = C.table(p); return p.blanks.map(([r, m]) => t[r][m]); } };
+return { id: 'gap', name: 'Cash Gap', icon: U.ic('grid', 22), mount, unmount, act, key, onSetting, status, _data: GAP, _puzzle: pz, _answers: p => { const t = C.table(p); return p.blanks.map(([r, m]) => t[r][m]); } };
 })();

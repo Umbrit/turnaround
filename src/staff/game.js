@@ -6,7 +6,7 @@ const StaffGame = (() => {
 const { esc, ic } = U;
 const PASS = 4;
 let app = null, DAY = 0, P = STAFF[0];
-const pz = i => STAFF[((i % STAFF.length) + STAFF.length) % STAFF.length];
+const nth = Store.deck('staff', STAFF.length), pz = i => STAFF[nth(i)];
 const Qp = (p, s) => { const r = p.rounds[s >> 1]; return s % 2 ? r.q2 : r.q1; };
 const scoreOf = (p, r) => r.ans.filter((x, s) => x === Qp(p, s).a).length;
 const G = {
@@ -135,5 +135,5 @@ function status(i) {
   if (r && r.ans && r.ans.some(x => x >= 0)) return { state: 'play', done: false, line: `Question ${r.at + 1} of 6`, say: `on question ${r.at + 1} of 6` };
   return { state: 'new', done: false, line: 'People at work', say: 'people at work, not played' };
 }
-return { id: 'staff', name: 'Staffroom', icon: U.ic('chat', 22), blurb: 'Spot what drives three people at work, then pick what to do.', mount, unmount, act, key, onSetting, status, _data: STAFF };
+return { id: 'staff', name: 'Staffroom', icon: U.ic('chat', 22), blurb: 'Spot what drives three people at work, then pick what to do.', mount, unmount, act, key, onSetting, status, _data: STAFF, _puzzle: pz };
 })();

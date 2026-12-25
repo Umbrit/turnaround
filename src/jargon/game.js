@@ -26,7 +26,8 @@ const ic = (n, s = 22, fill = false) => `<svg class="ic" width="${s}" height="${
 /* ---------- state ---------- */
 let app = null, board = null, ctrl = null, game = null;
 const S = { day: 0, input: '', sel: -1, sugs: [] };
-let PZ = E.puzzle(0);
+const nth = Store.deck('jargon', JGMOD.DAILY.length), puzzle = i => E.puzzle(i, nth(i));
+let PZ = puzzle(0);
 const rec = () => Store.peek(S.day, 'jargon') || E.blank();
 const practice = () => !Shell.live(S.day) || !!(Store.peek(S.day, 'jargon') || {}).a;
 const busy = () => Shell.sheetOpen || rec().st !== 'play';
@@ -155,7 +156,7 @@ function headCfg() {
 }
 function render(o = {}) {
   if (!app) return;
-  PZ = E.puzzle(S.day);
+  PZ = puzzle(S.day);
   const r = rec(), done = r.st !== 'play';
   game.classList.toggle('done', done);
   document.body.classList.toggle('jg-done', done);
@@ -298,7 +299,7 @@ function mount(el, i) {
   app = el;
   if (S.day !== i) { S.input = ''; S.sel = -1; }
   S.day = i;
-  PZ = E.puzzle(i);
+  PZ = puzzle(i);
   el.innerHTML = `<div class="game" id="jg-game"><section class="board" id="jg-board" aria-label="Today’s term"></section><section class="ctrl" id="jg-ctrl" aria-label="Your guess"></section></div>`;
   game = $('jg-game'); board = $('jg-board'); ctrl = $('jg-ctrl');
   Shell.head(headCfg());
@@ -323,7 +324,7 @@ function onSetting(k) {
 }
 const SQ = { win: '🟨', close: '🟧', miss: '⬜', pass: '⬛' };
 function status(i) {
-  const r = Store.peek(i, 'jargon'), pz = E.puzzle(i);
+  const r = Store.peek(i, 'jargon'), pz = puzzle(i);
   if (r && r.st !== 'play') {
     const n = r.g.length, won = r.st === 'won';
     return { state: 'done', done: true, good: won, line: won ? `Solved in ${n}` : 'Not this time', say: won ? `solved in ${n} ${n === 1 ? 'try' : 'tries'}` : 'not solved', share: `Jargon ${r.g.map(x => SQ[E.mark(pz, x)]).join('')} ${won ? n : 'X'}/${E.TRIES}${r.a ? ' (practice)' : ''}` };
@@ -332,5 +333,5 @@ function status(i) {
   const tp = E.TOPIC[pz.e.topic].toLowerCase(), an = /^[aeiou]/.test(tp) ? 'An' : 'A';
   return { state: 'new', done: false, line: `${an} ${tp} term`, say: `${an.toLowerCase()} ${tp} term, not played` };
 }
-return { id: 'jargon', name: 'Jargon', icon: U.ic('note', 22), mount, unmount, act, key, onSetting, status };
+return { id: 'jargon', name: 'Jargon', icon: U.ic('note', 22), mount, unmount, act, key, onSetting, status, _puzzle: puzzle };
 })();

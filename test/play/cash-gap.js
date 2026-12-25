@@ -1,6 +1,6 @@
 // Plays one Cash Gap: a sign slip and a wrong number, then the right answers.
 module.exports = async (p, snap) => {
-  const ans = await p.evaluate(() => GapGame._answers(GapGame._data[Shell.sel % 7]));
+  const ans = await p.evaluate(() => GapGame._answers(GapGame._puzzle(Shell.sel)));
   const typeIn = async (v) => {
     const s = String(Math.abs(v));
     for (const ch of s) await p.click(`.gp-k[data-k="${ch}"]`);

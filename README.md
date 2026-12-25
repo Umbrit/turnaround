@@ -64,14 +64,19 @@ Each content file ends with `if (typeof module !== 'undefined') module.exports =
 - `node test/day.js [WxH]`: a whole day in headless Chrome: welcome, all five games won, Fund +£10,000, streak 1, day share text, reload, test mode.
 - `node test/fit.js [sizes] [games]`: every screen of every game (all nine) at 7 sizes; nothing may spill, and only the case's move list (and its desktop brief board) may scroll. `DARK=1` adds dark mode. The short scripts in `test/play/` play each quick game (a miss or two, then a win, or a loss where that screen is taller); Shortcut's also checks every task name fits its box.
 - `node test/weeks.js [sizes] [days] [parts]`: both weeks of cases. The rotation and the test build's Next week and Today pill; the Today screen for all 14 days at every size (nothing may scroll on phones); every case played to 100 at every size, each screen checked for fit, Fund +£10,000; and every possible plan of every case, with its result and detailed review checked for broken text and the one-screen result for each kind of ending. `JOBS=n` plays n at once, `DARK=1` adds dark mode.
+- `node test/saves.js`: saved games keep the puzzle they were played with when a list gets longer, in every game.
 - `node test/fit-days.js [sizes] [games] [days]`: all 28 days of the four more games, played through at 360x640 and 390x844, then again as practice and (The Mix) as a loss: every day's own words must fit every screen.
 
 UI tests need Playwright (`/opt/node22/lib/node_modules/playwright`) and Chrome.
 
 ## Rules worth knowing
 
-- Day 0 is Monday 7 December 2026. Each day's games come from `i % 7` (the newer games from `i % length`). The Daily Case
-  plays week `floor(i / 7) % 6`: weeks 1 to 6, then week 1 again. Results are saved by day number, so a repeat week starts fresh.
+- Day 0 is Monday 7 December 2026. Day i plays place `i % length` in each game's list (the Daily Case's list is its weeks,
+  seven days each), then the list goes round again. Results are saved by day number, so a repeat week starts fresh.
+- A saved game remembers which puzzle it was played with (`p`, its place in the list), so a longer list never marks old
+  answers against a new puzzle. Each game sets this up with `Store.deck(id, length)`, which also takes an order or a rule for
+  days not played yet. **New puzzles go at the END of a list**, and the ones already there keep their place and the order of
+  their options. Code and tests ask a game for a day's puzzle with `_puzzle(day)` (`_day(day)` for the Daily Case).
 - Test mode (on by default in this build): tap any day of the week and it plays as today, counting towards the Fund and streak.
   On today, a Next week pill opens the same day a week on (the other week of cases); while testing another day, Today goes back.
   Off: future days lock, past days are practice.
