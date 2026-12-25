@@ -67,6 +67,8 @@ jobs:
         include:
           - part: day and pictures
             run: node test/art.js && node test/day.js
+          - part: first-time tutorial
+            run: node test/tutorial.js
           - part: small phones
             run: node test/fit.js 360x640,375x667,390x664
           - part: big phones
@@ -98,7 +100,7 @@ jobs:
           - part: exclusive slot (every game, phones and desktop)
             run: node test/exclusive.js
           - part: promoted and demoted notices, calculator, move list
-            run: node test/title.js && node test/nudge.js && node test/recap.js && node test/friends.js && node test/badges.js && node test/calc.js && node test/moves.js && node test/share.js
+            run: node test/saves.js && node test/title.js && node test/nudge.js && node test/recap.js && node test/friends.js && node test/badges.js && node test/calc.js && node test/moves.js && node test/share.js
           - part: Pitch mode and its Worker
             run: node worker/test.mjs && node test/pitch.js
           - part: website and app page

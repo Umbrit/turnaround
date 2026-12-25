@@ -13,7 +13,7 @@ const G = {
 const OPTS = [['up', 'Helped', 'up'], ['down', 'Hurt', 'down'], ['none', 'No real effect', 'dash']];
 const NAME = { up: 'helped', down: 'hurt', none: 'no real effect' };
 let app = null, DAY = 0, P = SHOCK[0];
-const pz = i => SHOCK[((i % SHOCK.length) + SHOCK.length) % SHOCK.length];
+const nth = Store.deck('shock', SHOCK.length), pz = i => SHOCK[nth(i)];
 const rec = () => Store.peek(DAY, 'shock') || { m: [null, null, null, null, null], st: 'play' };
 const score = r => r.m.filter((v, k) => v === P.firms[k][2]).length;
 const marks = r => r.m.map((v, k) => (v === P.firms[k][2] ? 'y' : 'w'));
@@ -110,5 +110,5 @@ function status(i) {
   if (set) return { state: 'play', done: false, line: `${set} of 5 marked`, say: `${set} of 5 marked` };
   return { state: 'new', done: false, line: p.topic, say: `today’s headline is about ${p.topic.toLowerCase()}, not played` };
 }
-return { id: 'shock', name: 'Shockwave', icon: U.ic('bolt', 22), mount, unmount, act, onSetting, status, _data: SHOCK };
+return { id: 'shock', name: 'Shockwave', icon: U.ic('bolt', 22), mount, unmount, act, onSetting, status, _data: SHOCK, _puzzle: pz };
 })();

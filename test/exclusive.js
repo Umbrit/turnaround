@@ -42,7 +42,7 @@ ok(W.noun() === 'Weekly' && M.noun() === 'Monthly', 'the badge says Monthly or W
     ok(await p.evaluate(() => Shell.view) === 'mix', 'the slot opens The Mix');
     await p.evaluate(() => {
       const r = { t: [], cur: [-1, -1, -1, -1], st: 'play' };
-      const P = MixGame._data[Shell.sel % MixGame._data.length];
+      const P = MixGame._puzzle(Shell.sel);
       r.t.push(P.ps.map(ps => ps[1].findIndex(o => o[1] === 'fit'))); r.st = 'won'; r.a = false;
       Store.put(Shell.sel, 'mix', r);
       Shell.go ? Shell.go('today') : (location.hash = '');

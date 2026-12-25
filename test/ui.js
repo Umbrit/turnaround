@@ -2,6 +2,15 @@
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 const path = require('path');
 const FILE = 'file://' + path.join(__dirname, '..', 'dist', 'index.html');
+/* The page links Google Fonts. Answer those links from the bundled Rubik, so tests need no network: a slow font server
+   used to stall page loads and leave text in a wider fallback font. */
+const FONTS = path.join(__dirname, '..', 'web', 'fonts');
+const fontCSS = ['normal', 'italic'].map(st => `@font-face{font-family:Rubik;font-style:${st};font-weight:300 900;font-display:swap;src:url(https://fonts.gstatic.com/rubik-latin-wght-${st}.woff2) format("woff2")}`).join('\n');
+async function localFonts(ctx) {
+  const headers = { 'access-control-allow-origin': '*' };
+  await ctx.route('https://fonts.googleapis.com/**', r => r.fulfill({ headers, contentType: 'text/css', body: fontCSS }));
+  await ctx.route('https://fonts.gstatic.com/**', r => r.fulfill({ headers, contentType: 'font/woff2', path: path.join(FONTS, path.basename(new URL(r.request().url()).pathname)) }));
+}
 let browser = null;
 async function launch() {
   if (!browser) browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY } : undefined, args: ['--no-sandbox'] });
@@ -11,6 +20,7 @@ async function launch() {
 async function open(o = {}) {
   const b = await launch();
   const ctx = await b.newContext({ viewport: { width: o.w || 390, height: o.h || 844 }, colorScheme: o.dark ? 'dark' : 'light', reducedMotion: o.reduce ? 'reduce' : 'no-preference', deviceScaleFactor: o.dpr || 1 });
+  await localFonts(ctx);
   const p = await ctx.newPage();
   const errors = [];
   p.on('pageerror', e => errors.push('pageerror: ' + e.message));

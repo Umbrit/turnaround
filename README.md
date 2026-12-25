@@ -42,12 +42,13 @@ Order, Staffroom, Shortcut).
 | --- | --- |
 | `src/index.template.html` | The page shell: app bar, view, sheet, toast. CSS and JS are dropped in by the build. |
 | `src/core.js` | `U` (helpers, icons), `Store` (saves in localStorage, key `turnaround.app.v1`), `Shell` (app bar, sheets, settings, Fund, streak, test mode, moving between games). |
-| `src/hub.js` | The Today screen: date, week strip, case card, extras, More games. |
+| `src/hub.js` | The Today screen: date, week strip, case card, extras, More games. Also the welcome a new player gets, which offers the tutorial. |
 | `src/badges.js` | Achievement badges: worked out from the saves (live play only), a toast when one is earned, and the Badges sheet from the Fund sheet. Earn days live in `Store.D.badges`. |
 | `src/friends.js` | `Friends`: the friends leaderboard. Share codes (`TA1-…`) carry a name and a few numbers, opened as `#f=CODE` links or pasted; friends live in `Store.D.friends`. No server. |
 | `src/extras.js` | `XG`: the parts every quick game shares (how-to sheet, result block, share squares, practice flag), and the stats sheet and streak for the four more games. |
 | `src/order.js` | `ORDER(n, seed)`: a fixed shuffle from a text seed, so an option's position never gives the answer away. |
 | `src/case/` | The Daily Case: `engine.js` (the six-month sim and scoring), `cases.js` to `cases6.js` (numbers for weeks 1 to 6), `words.js` to `words6.js` (all their text), `art.js` (pictures), `game.js` (screens, and which week a day plays). |
+| `src/tutorial/` | The first-time tutorial: `case.js` (one small case and everything the guide says) and `game.js`, which plays it on the Daily Case's own screens. It has no day and saves nothing. Opens at `#tutorial`, from Settings and from a case's help. |
 | `src/jargon/` | Jargon: 287-term glossary and 28 daily puzzles (`words.js`), matching and reveals (`engine.js`), screens (`game.js`). |
 | `src/shock/`, `src/brk/` | Shockwave and Breakpoint: `data.js` (7 days each) and `game.js`. |
 | `src/gap/` | Cash Gap: `calc.js` (the forecast maths, solver and hints), `data.js` (7 forecasts), `game.js`. |
@@ -61,17 +62,24 @@ Each content file ends with `if (typeof module !== 'undefined') module.exports =
 - `node test/solve.js [id|w1|w2]`, `node test/check.js`, `node test/art.js`: both case weeks (each best line scores 100 and is the only one that does, doing nothing fails, curveballs bite, stakes rescue but cap at 50; text style and glossary links; pictures).
 - `node test/jargon-validate.js`: the Jargon word bank.
 - `node test/extras-validate.js`: content of the extras and the four more games: 28 days each at the weekday levels, text lengths, unique firm and people names (Daily Case companies included), every Cash Gap blank solvable, numbers narrow enough for a 360px phone; in The Mix one fit, one close and one miss per P, with the fit spread across positions; in Pecking Order every figure exact at the precision shown, no ties or near-ties, at most one firm starting in its right place and the top firm starting somewhere new each day; in Staffroom four ideas per first question (always with the answer), words that never name it and the best move spread across positions; in Shortcut one critical path that isn't a straight row, no second path within two days of it, every lesson's day counts right, and no arrow running through a task box.
+- `node test/tutorial-validate.js`: the tutorial's numbers and words: every move ends the way the guide says it does, and every £ amount in the text is one the game uses.
+- `node test/tutorial.js [sizes]`: the tutorial in headless Chrome: every screen at 7 sizes, every choice and ending, eight ways out of it, friend links, and that nothing is saved and nobody who already plays is asked.
 - `node test/day.js [WxH]`: a whole day in headless Chrome: welcome, all five games won, Fund +£10,000, streak 1, day share text, reload, test mode.
 - `node test/fit.js [sizes] [games]`: every screen of every game (all nine) at 7 sizes; nothing may spill, and only the case's move list (and its desktop brief board) may scroll. `DARK=1` adds dark mode. The short scripts in `test/play/` play each quick game (a miss or two, then a win, or a loss where that screen is taller); Shortcut's also checks every task name fits its box.
 - `node test/weeks.js [sizes] [days] [parts]`: both weeks of cases. The rotation and the test build's Next week and Today pill; the Today screen for all 14 days at every size (nothing may scroll on phones); every case played to 100 at every size, each screen checked for fit, Fund +£10,000; and every possible plan of every case, with its result and detailed review checked for broken text and the one-screen result for each kind of ending. `JOBS=n` plays n at once, `DARK=1` adds dark mode.
+- `node test/saves.js`: saved games keep the puzzle they were played with when a list gets longer, in every game.
 - `node test/fit-days.js [sizes] [games] [days]`: all 28 days of the four more games, played through at 360x640 and 390x844, then again as practice and (The Mix) as a loss: every day's own words must fit every screen.
 
 UI tests need Playwright (`/opt/node22/lib/node_modules/playwright`) and Chrome.
 
 ## Rules worth knowing
 
-- Day 0 is Monday 7 December 2026. Each day's games come from `i % 7` (the newer games from `i % length`). The Daily Case
-  plays week `floor(i / 7) % 6`: weeks 1 to 6, then week 1 again. Results are saved by day number, so a repeat week starts fresh.
+- Day 0 is Monday 7 December 2026. Day i plays place `i % length` in each game's list (the Daily Case's list is its weeks,
+  seven days each), then the list goes round again. Results are saved by day number, so a repeat week starts fresh.
+- A saved game remembers which puzzle it was played with (`p`, its place in the list), so a longer list never marks old
+  answers against a new puzzle. Each game sets this up with `Store.deck(id, length)`, which also takes an order or a rule for
+  days not played yet. **New puzzles go at the END of a list**, and the ones already there keep their place and the order of
+  their options. Code and tests ask a game for a day's puzzle with `_puzzle(day)` (`_day(day)` for the Daily Case).
 - Test mode (on by default in this build): tap any day of the week and it plays as today, counting towards the Fund and streak.
   On today, a Next week pill opens the same day a week on (the other week of cases); while testing another day, Today goes back.
   Off: future days lock, past days are practice.

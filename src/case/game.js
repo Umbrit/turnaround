@@ -20,14 +20,15 @@ const WEEKS = [[CASES, WORDS], [CASES2, WORDS2], [CASES3, WORDS3], [CASES4, WORD
   return { w, terms: wd.terms, days: cases.map((K, d) => ({ w, d, id: K.id, K, E: ENGINE.make(K), W: wd.days[K.id] })) };
 });
 const SHARED = Object.assign({}, ...WEEKS.map(x => x.terms));   /* glossary words any day can use */
-const mod = (a, n) => ((a % n) + n) % n;
-const weekOf = i => WEEKS[mod(Math.floor(i / 7), WEEKS.length)];
-const dayOf = i => weekOf(i).days[mod(i, 7)];
+const nth = Store.deck('case', WEEKS.length * 7);               /* the place of day i's case in the list: week × 7 + day */
+const caseAt = n => WEEKS[Math.floor(n / 7)].days[n % 7];
+const dayOf = i => caseAt(nth(i));
 let CUR = -1;          /* the day index being played */
+let AT = 0;            /* the place of its case in the list, kept with its result and half-made plan */
 /* The tutorial (src/tutorial/game.js) plays one extra case on these same screens. While it does, GUIDE is its script and
    CUR is -1, which is no day at all: nothing gets saved, and the Fund is a pretend £100,000. */
 let GUIDE = null;
-let DY = WEEKS[0].days[0];
+let DY = caseAt(AT);
 let FC = DY.E.forecast();
 const goodDiag = () => DY.K.diag.find(d => d.pts === 20).id;
 const TERMS = () => Object.assign({}, SHARED, DY.W.terms || {});
@@ -97,10 +98,10 @@ const backBtn = to => `<button type="button" class="btn alt back" data-act="go" 
 function doneState() { const last = lastM(S.r); Object.assign(S, { simDone: true, month: last, simT: last, cbSeen: seenBy(last) }); }
 function freshState() { Object.assign(S, { pitch: blankPitch(), step: 'brief', slide: 0, diag: null, picks: [], stake: Math.min(10000, stakeMax()), r: null, simT: 0, month: 0, simDone: false, cbSeen: 0 }); }
 const result = () => Store.peek(CUR, 'case');
-const saveDraft = () => { if (CUR < 0 || result()) return; if (S.step === 'brief' && !S.diag && !S.picks.length && !S.slide) { Store.put(CUR, 'cdraft', null); return; } const P = S.pitch; Store.put(CUR, 'cdraft', { step: S.step === 'sim' || S.step === 'result' ? 'stake' : S.step, slide: S.slide, diag: S.diag, picks: S.picks.slice(), stake: S.stake, pitch: P.mode === 'pitch' || P.text ? { mode: P.mode, text: P.text, summary: P.summary, tip: P.tip, tries: P.tries, locked: P.locked } : null }); };
+const saveDraft = () => { if (CUR < 0 || result()) return; if (S.step === 'brief' && !S.diag && !S.picks.length && !S.slide) { Store.put(CUR, 'cdraft', null); return; } const P = S.pitch; Store.put(CUR, 'cdraft', { p: AT, step: S.step === 'sim' || S.step === 'result' ? 'stake' : S.step, slide: S.slide, diag: S.diag, picks: S.picks.slice(), stake: S.stake, pitch: P.mode === 'pitch' || P.text ? { mode: P.mode, text: P.text, summary: P.summary, tip: P.tip, tries: P.tries, locked: P.locked } : null }); };
 function record() {
   if (GUIDE) return;
-  const r = S.r, rec = { picks: r.picks.slice(), stake: r.stake, diag: r.diag, score: r.score, fund: r.fund, survived: r.survived, breach: r.breach, at: Date.now() };
+  const r = S.r, rec = { p: AT, picks: r.picks.slice(), stake: r.stake, diag: r.diag, score: r.score, fund: r.fund, survived: r.survived, breach: r.breach, at: Date.now() };
   if (S.pitch.locked) rec.pitch = { text: S.pitch.text, summary: S.pitch.summary, tip: S.pitch.tip };
   if (!Shell.live(CUR)) rec.prac = true;
   Store.put(CUR, 'case', rec);
@@ -108,7 +109,7 @@ function record() {
 }
 function load(i) {
   stopSim();
-  CUR = i; DY = GUIDE ? GUIDE.day : dayOf(i); FC = DY.E.forecast(); bestCache = null;
+  CUR = i; AT = nth(i); DY = GUIDE ? GUIDE.day : caseAt(AT); FC = DY.E.forecast(); bestCache = null;
   freshState();
   const R = result(), dr = Store.peek(i, 'cdraft');
   const ok = v => Array.isArray(v.picks) && v.picks.every(id => DY.E.byId[id]);
@@ -447,15 +448,22 @@ function onSlidesScroll(e) {
 /* ---------- Pitch: type the diagnosis, a free AI model says which one it matches ---------- */
 const PITCH_MAX = 500, PITCH_TRIES = 2;
 const pitchOn = () => !!PITCH_URL && !GUIDE;
-async function askPitch(text) {
-  const { K, W } = DY, ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 20000);
+async function askPitchOnce(body, ms) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
   try {
-    const res = await fetch(PITCH_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl.signal,
-      body: JSON.stringify({ text, company: W.name, situation: W.glance.map(g => plain(g[0]) + ': ' + plain(g[1])).join('. '), options: K.diag.map(d => ({ id: d.id, label: plain(W.diag[d.id][0]) })) }) });
+    const res = await fetch(PITCH_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl.signal, body });
     const j = await res.json().catch(() => null);
     if (res.ok && j && j.ok) return j;
     return { ok: false, error: j && j.error === 'busy' ? 'busy' : 'unavailable' };
   } catch (e) { return { ok: false, error: 'unavailable' }; } finally { clearTimeout(t); }
+}
+/* Free models can take 15 seconds, and now and then one answers with nothing useful: ask once more before giving up */
+async function askPitch(text) {
+  const { K, W } = DY, end = Date.now() + 45000;
+  const body = JSON.stringify({ text, company: W.name, situation: W.glance.map(g => plain(g[0]) + ': ' + plain(g[1])).join('. '), options: K.diag.map(d => ({ id: d.id, label: plain(W.diag[d.id][0]) })) });
+  const first = await askPitchOnce(body, 30000);
+  if (first.ok || first.error === 'busy' || navigator.onLine === false) return first;
+  return askPitchOnce(body, Math.max(10000, end - Date.now()));
 }
 function pitchPanel() {
   const P = S.pitch, W = DY.W;
@@ -467,7 +475,7 @@ function pitchPanel() {
   const left = PITCH_TRIES - P.tries;
   return `<label class="pitch-l" for="pitch-t">In your own words: what’s really wrong?</label>
     <textarea id="pitch-t" class="pitch-t" rows="4" maxlength="${PITCH_MAX}" placeholder="One or two sentences. Use the numbers if you can." ${P.busy ? 'disabled' : ''}>${esc(P.text)}</textarea>
-    <p class="pitch-m" id="pitch-m" role="status">${P.msg ? esc(P.msg) : `A free AI reads it and picks the closest diagnosis. You get ${left} ${left === 1 ? 'try' : 'tries'}, and it won’t say if you’re right.`}</p>
+    <p class="pitch-m" id="pitch-m" role="status">${P.busy ? 'The free AI can take up to 30 seconds.' : P.msg ? esc(P.msg) : `A free AI reads it and picks the closest diagnosis. You get ${left} ${left === 1 ? 'try' : 'tries'}, and it won’t say if you’re right.`}</p>
     <button type="button" class="btn" data-act="pitchgo" id="pitch-go" ${P.busy || P.text.trim().length < 8 ? 'disabled' : ''}>${P.busy ? 'Reading your pitch…' : 'Lock in my pitch'}</button>`;
 }
 function pitchSwitch() {
@@ -497,7 +505,7 @@ async function doPitch() {
   if (!out.ok) {
     P.mode = 'pick'; P.msg = '';
     render(false);
-    Shell.toast(out.error === 'busy' ? 'The free AI is busy right now, so pick your answer instead. Try Pitch again later.' : 'Pitch couldn’t be reached, so pick your answer instead.');
+    Shell.toast(out.error === 'busy' ? 'The free AI is busy right now, so pick your answer instead. Your words are saved if you want to try Pitch again.' : 'The free AI didn’t answer, so pick your answer instead. Your words are saved if you want to try Pitch again.');
     saveDraft(); return;
   }
   P.tries++;
@@ -1071,8 +1079,8 @@ return {
   id: 'case', name: 'The Daily Case', mount, unmount, act, key, onSetting, status, card, replay,
   level: i => dayOf(i).W.level, company: i => dayOf(i).W.company,
   reset: () => { CUR = -1; },
-  /* for tests: the seven days of the week that day i is in, and day i itself */
-  get _days() { return weekOf(Shell.sel).days; },
+  /* for tests: the seven days of the week that the day on screen is in, and day i itself */
+  get _days() { return WEEKS[Math.floor(nth(Shell.sel) / 7)].days; },
   _day: i => dayOf(i), _weeks: WEEKS
 };
 })();
