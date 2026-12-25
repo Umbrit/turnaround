@@ -11,6 +11,7 @@ ok(short.startsWith('# Turnaround') && short.includes('llms-full.txt'), 'llms.tx
 for (const w of F.weeks) for (const d of w) ok(full.includes(d.company), `full text names ${d.company}`);
 for (const k of ['shock', 'brk', 'gap', 'mix', 'rank', 'staff', 'path']) ok(F[k].length > 0, `${k} data present`);
 ok(full.includes(`${F.jargon.terms} terms`), 'Jargon term count is current');
+ok(full.includes(`${F.shock.length} headlines`) && F.shock.every(x => full.includes(x.topic)), 'Shockwave headline count and topics are current');
 ok(full.includes(`${F.mix.length} launches`) && full.includes(`${F.path.length} projects`), 'monthly game counts are current');
 ok(/stake × \(score − 50\)/.test(full) && full.includes(`£${F.FUND.stakeMax.toLocaleString('en-GB')}`), 'scoring and stake limits stated');
 ok(!/\{\{|<[a-z]/.test(full), 'no markup left in the text');
