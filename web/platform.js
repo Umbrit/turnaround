@@ -273,8 +273,9 @@
     remindSync(); /* put away after playing: the next reminder moves to tomorrow */
     widgetSync(); /* put away after playing: the widget shows the new state */
     if (!s.isActive) return;
-    /* coming back to the app: a page that was downloaded while it was away can start now */
-    if (staged && Live && !Shell.sheetOpen) Live.apply().catch(() => {});
+    /* coming back to the app: a page that was downloaded while it was away can start now. Not in the middle of the
+       tutorial, though: a new player would land back on Today with it half done */
+    if (staged && Live && !Shell.sheetOpen && Shell.view !== 'tut') Live.apply().catch(() => {});
     else if (Date.now() - (P.checked || 0) > 6 * 3600e3) check();
   });
 })();
