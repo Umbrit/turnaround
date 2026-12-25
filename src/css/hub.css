@@ -166,3 +166,5 @@
 }
 
 .xx-next{white-space:nowrap;font-size:13.5px;font-weight:600;color:var(--mute)}
+/* the "Day done" stamp lands from twice its size: keep that from widening the page for a moment */
+.view.v-today{overflow-x:clip}
