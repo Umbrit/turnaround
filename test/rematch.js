@@ -104,9 +104,19 @@ async function content() {
       if (wrong.length !== all.length || wrong.some(x => !x[1])) add(`${id}:${at}`, `a mistake is missed: ${JSON.stringify(wrong)}`);
       for (const [key, , was] of wrong) if (!REASK.ask(key, was, 1)) add(key, 'can’t be asked');
     });
-    return { bad, count };
+    /* over many weeks the answer turns up about as often in every place, so its place never gives it away. (Shockwave's three
+       choices and Staffroom's ideas keep their own order, as in the games.) */
+    const place = {};
+    EVERY(({ id, part, key }) => {
+      if (id === 'shock' || (id === 'staff' && !(part % 2))) return;
+      const kind = id === 'case' ? `case ${part}` : id, c = place[kind] = place[kind] || { n: 0, at: [] };
+      for (let w = 1; w <= 20; w++) { const q = REASK.ask(key, null, w), k = q.opts.findIndex(o => o.v === q.right); c.n++; c.at[k] = (c.at[k] || 0) + 1; }
+    });
+    const even = Object.entries(place).map(([k, c]) => [k, c.at.length, Math.max(...c.at.map(v => v || 0)) / c.n, c.at.filter(Boolean).length]);
+    return { bad, count, even };
   });
   list(r.bad, `every question is sound: ${Object.values(r.count).reduce((a, b) => a + b)} checked (${Object.entries(r.count).map(([k, n]) => `${k} ${n}`).join(', ')})`);
+  list(r.even.filter(([, n, most, used]) => used < n || most > 1.45 / n).map(([k, n, most]) => `${k}: one of ${n} places holds the answer ${Math.round(most * 100)}% of the time`), 'the answer’s place gives nothing away');
   ok(!p.errors.length, 'no errors ' + p.errors.join(' | '));
   await p.ctx.close();
 }

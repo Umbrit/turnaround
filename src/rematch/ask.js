@@ -17,11 +17,16 @@ const bare = t => plain(String(t).replace(/\{\{[a-z0-9]+\|([^}]*)\}\}/g, '$1'));
 const txt = t => esc(bare(t)).replace(/−(?=[£$\d])/g, '−' + WJ);
 const r2 = v => Math.round(v * 100) / 100;
 const shuffle = (list, seed) => ORDER(list.length, seed).map(k => list[k]);
-/* up to four numbers to choose from: the answer, then where common slips lead. slips: [number, what went wrong].
-   A number too close to one that's already in is left out, so nothing is a trick. */
-function numbers(a, slips, apart) {
-  const out = [[a, '']];
-  for (const [v, why] of slips) if (out.length < 4 && Number.isFinite(v) && !out.some(x => Math.abs(x[0] - v) < apart)) out.push([v, why]);
+/* Four numbers to choose from, smallest first: the answer and three wrong ones. slips are where mistakes lead, likeliest
+   first, as [number, what went wrong]. One too close to a number that's already in is left out, so nothing is a trick.
+   The seed says how many go below the answer, so its place gives nothing away. What they said last time (was) always
+   gets one of the places. */
+function numbers(a, slips, apart, was, seed) {
+  const out = [[a, '']], low = ORDER(4, seed)[0], count = f => out.filter(f).length;
+  const add = s => { if (out.length < 4 && Number.isFinite(s[0]) && !out.some(x => Math.abs(x[0] - s[0]) < apart)) out.push(s); };
+  if (was != null) add(slips.find(s => s[0] === was) || [was, '']);
+  for (const s of slips) if (s[0] < a ? count(x => x[0] < a) < low : count(x => x[0] > a) < 3 - low) add(s);
+  slips.forEach(add); /* one side ran short: the other makes up for it */
   return out.sort((x, y) => x[0] - y[0]);
 }
 
@@ -123,20 +128,25 @@ const brk = {
   ask(p, part, o) {
     const q = p.q, [one, many] = p.unit, pr = q.price != null ? q.price : p.price, vcAdd = q.vcAdd || 0, fcAdd = q.fcAdd || 0;
     const vc = r2(total(p.vc) + vcAdd), fc = r2(total(p.fc) + fcAdd), c = r2(pr - vc), need = fc + (q.profit || 0), a = Math.round(need / c);
+    const inRange = v => v >= a * 0.25 && v <= a * 4, twice = x => `counts the ${lc(x[0])} twice.`;
     const slips = [
-      q.profit ? [fc / c, `only breaks even. It leaves out the ${money(q.profit)} of profit.`] : null,
+      q.profit ? [fc / c, `only breaks even. It leaves out the ${money(q.profit)} target.`] : null,
       q.price != null ? [need / (p.price - vc), `uses the old price, ${money(p.price)}.`] : null,
       fcAdd ? [(need - fcAdd) / c, 'leaves out the change in fixed costs.'] : null,
       vcAdd ? [need / (pr - vc + vcAdd), 'leaves out the change in variable cost.'] : null,
-      o.was && Math.abs(o.was / a - 1) >= 0.08 ? [o.was, ''] : null,
-      [need / pr, `divides by the price alone. Take the variable cost off first.`],
+      [need / pr, 'divides by the price alone. Take the variable cost off first.'],
       Array.isArray(p.fc) ? [(need - total(p.fc) + p.fc[0][1]) / c, 'counts only the first fixed cost. Add them all up.'] : null,
       Array.isArray(p.vc) ? [need / (pr - p.vc[0][1] - vcAdd), 'counts only the first variable cost. Add them all up.'] : null,
       [need / (pr + vc), 'adds the variable cost to the price. Take it off instead.'],
       [need / vc, `divides by the variable cost. Divide by what each ${one} adds.`],
-      [a * 1.3, ''], [a * 0.7, ''], [a * 1.6, '']
-    ].filter(x => x && x[0] >= a * 0.25 && x[0] <= a * 4).map(([v, why]) => [Math.max(p.step, Math.round(v / p.step) * p.step), why]);
-    const ns = numbers(a, slips, Math.max(p.step, a * 0.05)), per = `a ${p.per}`;
+      p.sells > a && !q.profit ? [p.sells, 'is about what it sells. It stops making a loss before that.'] : null,
+      Array.isArray(p.fc) ? [(need + p.fc[0][1]) / c, twice(p.fc[0])] : null,
+      Array.isArray(p.vc) ? [need / (c - p.vc[0][1]), twice(p.vc[0])] : null,
+      ...[1.3, 0.7, 1.6, 0.5, 2].map(k => [a * k, ''])
+    ].filter(x => x && inRange(x[0])).map(([v, why]) => [Math.max(p.step, Math.round(v / p.step) * p.step), why]);
+    /* an old guess that was nearly there would only be a trick now */
+    const was = o.was && inRange(o.was) && Math.abs(o.was / a - 1) >= 0.08 ? o.was : null;
+    const ns = numbers(a, slips, Math.max(p.step, a * 0.05), was, o.seed), per = `a ${p.per}`;
     const work = [
       Array.isArray(p.vc) || vcAdd ? `Variable cost: ${plus([...parts(p.vc), ...(vcAdd ? [vcAdd] : [])])} = <b>${money(vc)}</b>` : '',
       Array.isArray(p.fc) || fcAdd ? `Fixed costs: ${plus([...parts(p.fc), ...(fcAdd ? [fcAdd] : [])])} = <b>${money(fc)}</b>` : '',
@@ -177,13 +187,14 @@ const gap = {
     const terms = rt.terms.map(([[r, mm], s]) => ({ s, v: s * t[r][mm], lab: lc(C.labelOf(p, r)) }));
     if (terms.length > 1) {
       for (const x of terms) if (x.v < 0) slips.push([a - 2 * x.v, x.s < 0 ? `That adds the ${x.lab}. Subtract instead.` : `The ${x.lab} is below zero, so it brings the figure down.`]);
-      if (o.was != null) slips.push([o.was, '']);
       for (const x of [...terms].reverse()) if (x.v) slips.push([a - x.v, `That leaves out the ${x.lab}.`]);
-    } else if (o.was != null) slips.push([o.was, '']);
+      if (!bal && terms.every(x => x.s > 0)) for (const x of terms) if (x.v) slips.push([a + x.v, `That counts the ${x.lab} twice.`]);
+    }
     for (const j of [m - 1, m + 1]) if (j >= 0 && j < p.months.length) slips.push([t[row][j], `That’s the figure for ${month(j)}.`]);
-    slips.push([a + 1000, 'Check the adding up: it’s £1,000 out.'], [a - 1000, 'Check the adding up: it’s £1,000 out.'], [a + 500, 'Check the adding up: it’s £500 out.']);
+    for (const v of [1000, 500, 1500]) for (const s of [v, -v]) slips.push([a + s, `Check the adding up: it’s ${money(v)} out.`]);
     /* money in and money out are never below zero, and a figure miles away would give the game away */
-    const big = Math.max(Math.abs(a), 1000), ns = numbers(a, slips.filter(([v]) => (bal || v > 0) && Math.abs(v) <= big * 6), Math.max(20, Math.abs(a) * 0.02));
+    const big = Math.max(Math.abs(a), 1000), sane = v => (bal || v > 0) && Math.abs(v) <= big * 6;
+    const ns = numbers(a, slips.filter(x => sane(x[0])), Math.max(20, Math.abs(a) * 0.02), o.was != null && sane(o.was) ? o.was : null, o.seed);
     const slip = v => (ns.find(x => x[0] === v) || [])[1];
     return {
       cls: 'xg-gap', kind: 'nums', lvl: p.lvl, calc: true,
@@ -295,12 +306,13 @@ const daily = {
     }
     /* the plan: the best line against the one that sank and another that sinks too */
     const E = d.E, best = E.BEST.join('+'), run = v => E.run(v ? v.split('+') : [], 0, good), sinks = v => !run(v).survived;
-    const has = (v, ids) => v.split('+').some(id => ids.includes(id)), odd = v => (has(v, E.BEST) ? 2 : 0) + (v.split('+').length === E.BEST.length ? 0 : 1);
+    const has = (v, ids) => v.split('+').some(id => ids.includes(id)), long = v => planName(d, v).length;
+    const odd = v => (has(v, E.BEST) ? 4 : 0) + (v.split('+').length === E.BEST.length ? 0 : 2) + (long(v) < long(best) ? 1 : 0);
     const all = shuffle(E.plans().filter(x => x.length).map(x => x.join('+')).filter(v => v !== best && sinks(v)), o.seed);
     const wrong = o.was != null && o.was !== best && o.was.split('+').every(id => !id || E.byId[id]) && sinks(o.was) ? [o.was] : [];
-    /* the others look like the best plan, with as many moves in them, and share none with it or with each other */
+    /* the others look like the best plan, with as many moves and as many words, and share no move with it or each other */
     while (wrong.length < 2 && all.length > wrong.length) {
-      const cost = v => odd(v) + (wrong.some(x => has(v, x.split('+'))) ? 2 : 0), left = all.filter(v => !wrong.includes(v));
+      const cost = v => odd(v) + (wrong.some(x => has(v, x.split('+'))) ? 4 : 0), left = all.filter(v => !wrong.includes(v));
       if (!left.length) break;
       wrong.push(left.reduce((x, v) => (cost(v) < cost(x) ? v : x)));
     }
