@@ -13,8 +13,11 @@
 .bk-rows .bk-parts b{color:var(--ink);font-weight:600}
 .bk-rows .bk-sum b{font-weight:600;color:var(--mute);font-size:13px}
 .bk-rows .bk-new{background:var(--y);color:#111;margin:0 -8px;padding:5px 8px;border-radius:8px;border-top:0}
+.bk-new i{display:none;font-style:normal}
 .bk-q{margin:0;font-size:17px;font-weight:500;line-height:1.3}
 .bk-q b{font-weight:800}
+/* on a phone a long question can come down level with the calculator tab, so it wraps before it */
+@media(max-width:560px){.bk-q.long{padding-right:18px}}
 .bk-fig{position:relative;flex:1 1 auto;min-height:110px;height:clamp(150px,30vh,300px)}
 body.fit .bk-fig{height:auto;max-height:360px}
 .bk-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -44,5 +47,5 @@ body.fit .bk-fig{height:auto;max-height:360px}
 .done .bk-num b{color:var(--ink)}
 @media(max-height:760px){.bk-rows li>span small{display:none}.bk-fig{height:clamp(130px,26vh,240px)}.bk-num b{font-size:26px}.bk-q{font-size:16px}}
 @media(max-height:760px){.bk-top p{display:none}}
-@media(max-height:700px){.done .bk-rows{display:none}.bk-fig{min-height:84px}.bk-q{font-size:15px;line-height:1.25}}
-@media(max-height:660px){.bk-card{padding:10px 12px 6px}.bk-top h1{font-size:20px}.bk-top p{display:none}.bk-rows li{padding:3px 0;font-size:14px}.bk-num b{font-size:23px}.bk-num span{font-size:13px}.xg-brk .sq{width:40px;height:40px}.bk-fb{padding:6px 10px;font-size:13.5px}}
+@media(max-height:700px){.bk-rows .bk-was{display:none}.bk-new i{display:inline}.done .bk-rows{display:none}.bk-fig{min-height:84px}.bk-q{font-size:15px;line-height:1.25}}
+@media(max-height:660px){.bk-fig{min-height:80px}.bk-card{padding:10px 12px 6px}.bk-top h1{font-size:20px}.bk-top p{display:none}.bk-rows li{padding:3px 0;font-size:14px}.bk-num b{font-size:23px}.bk-num span{font-size:13px}.xg-brk .sq{width:40px;height:40px}.bk-fb{padding:6px 10px;font-size:13.5px}}

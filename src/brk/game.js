@@ -38,7 +38,8 @@ function costCard() {
     ? `<li class="bk-sum"><span>${label}</span><b>add them up</b></li><li class="bk-parts">${v.map(([n, x]) => `<span>${esc(n)} <b>${money(x)}</b></span>`).join('')}</li>`
     : `<li><span>${label}${note ? `<small>${esc(note)}</small>` : ''}</span><b>${money(v)}</b></li>`);
   const priceRow = P.q.price != null
-    ? `<li><span>Price now</span><b>${money(P.price)}</b></li><li class="bk-new"><span>Planned price</span><b>${money(P.q.price)}</b></li>`
+    /* two rows, or one on a small phone, where the chart needs the room */
+    ? `<li class="bk-was"><span>Price now</span><b>${money(P.price)}</b></li><li class="bk-new"><span>Planned price<i> (now ${money(P.price)})</i></span><b>${money(P.q.price)}</b></li>`
     : `<li><span>Price per ${P.unit[0]}</span><b>${money(P.price)}</b></li>`;
   return `<section class="bk-card" aria-label="Cost card">
     <div class="bk-top"><div><h1 tabindex="-1">${esc(P.firm)}</h1><p>${esc(P.what)}</p></div><span class="xlvl" role="img" aria-label="Level ${P.lvl} of 5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= P.lvl ? 'f' : ''}"></i>`).join('')}</span></div>
@@ -81,9 +82,12 @@ function chart(svg) {
   const X = q => M.l + q / mx * (W - M.l - M.r), Y = v => H - M.b - v / yMax * (H - M.t - M.b), q1 = n => Math.round(n * 10) / 10;
   const showTR = done || misses >= 1, showTC = done || misses >= 2;
   let o = '';
+  /* a short chart on a small phone names every other line of the scale, or just the ends */
+  const gap = (H - M.t - M.b) / 4, every = gap >= 13 ? 1 : gap >= 6.5 ? 2 : 4;
   for (let k = 0; k <= 4; k++) {
     const v = yMax * k / 4, y = q1(Y(v));
-    o += `<line x1="${M.l}" x2="${W - M.r}" y1="${y}" y2="${y}" stroke="${k ? 'var(--rule)' : 'var(--ink)'}" stroke-width="${k ? 1 : 2}"/><text x="${M.l - 8}" y="${y + 4.5}" text-anchor="end" class="bk-ax">${axis(v, yMax)}</text>`;
+    o += `<line x1="${M.l}" x2="${W - M.r}" y1="${y}" y2="${y}" stroke="${k ? 'var(--rule)' : 'var(--ink)'}" stroke-width="${k ? 1 : 2}"/>`;
+    if (k % every === 0) o += `<text x="${M.l - 8}" y="${y + 4.5}" text-anchor="end" class="bk-ax">${axis(v, yMax)}</text>`;
   }
   for (let k = 0; k <= 4; k++) { const q = mx * k / 4, x = q1(X(q)); o += `<line x1="${x}" x2="${x}" y1="${H - M.b}" y2="${H - M.b + 5}" stroke="var(--ink)" stroke-width="2"/><text x="${x}" y="${H - 9}" text-anchor="middle" class="bk-ax">${num(q)}</text>`; }
   o += `<line x1="${M.l}" x2="${M.l}" y1="${M.t - 4}" y2="${H - M.b}" stroke="var(--ink)" stroke-width="2"/>`;
@@ -153,7 +157,7 @@ function render(o = {}) {
     : `<div class="xg-play"><span class="xg-count">${XG.sqHTML([...ms, ...Array(left).fill('e')])}<small>${left} ${left === 1 ? 'try' : 'tries'} left</small></span><button type="button" class="btn" data-act="bkcheck" id="bkcheck"${v ? '' : ' disabled'}>Check ${ic('check', 20)}</button></div>`;
   app.innerHTML = `<div class="xg xg-brk${done ? ' done' : ''}">
     ${costCard()}
-    <p class="bk-q">${question()}</p>
+    <p class="bk-q${P.q.ask ? ' long' : ''}">${question()}</p>
     <div class="bk-fig"><svg class="bk-svg" aria-hidden="true"></svg></div>
     ${done ? '' : `<input type="range" class="bk-range" id="bkrange" min="0" max="${P.max}" step="${P.step}" value="${v}" aria-label="Your answer, in ${P.unit[1]} a ${P.per}" aria-valuetext="${num(v)} ${u(v)}" style="--p:${v / P.max * 100}%">`}
     ${done ? `<p class="bk-ans"><span><b>${num(a)} ${P.unit[1]}</b> a ${P.per}.</span> ${r.st === 'won' ? 'Spot on.' : ''} <button type="button" class="linkish" data-act="bkwork" aria-haspopup="dialog">See the working</button></p>`
