@@ -1,0 +1,64 @@
+/* The tutorial (src/tutorial): the Daily Case screens with a guide's bubble on them. Scoped to .v-tut by build.js, which comes
+   after the case's own styles, up to the unscoped marker. */
+.coach{display:grid;grid-template-columns:46px minmax(0,1fr);gap:14px;align-items:center;max-width:760px}
+.coach-i svg{display:block;width:46px;height:46px;overflow:visible}
+.coach p{position:relative;display:flex;align-items:center;min-height:52px;margin:0;padding:9px 13px;border:var(--bw) solid var(--blue);border-radius:14px;background:var(--card);font-size:16px;font-weight:500;line-height:1.35;text-wrap:pretty}
+.coach p::before{content:"";position:absolute;left:-8.5px;top:50%;width:12px;height:12px;margin-top:-7px;background:inherit;border:solid var(--blue);border-width:0 0 var(--bw) var(--bw);border-radius:0 0 0 3px;transform:rotate(45deg)}
+.coach.yes p{background:var(--y-pale)}
+.f-glad,.f-hmm,.yes .f-eyes,.no .f-smile{display:none}
+.yes .f-glad,.no .f-hmm{display:inline}
+.coach.pop p{animation:tellp .28s ease-out}
+.coach.pop .coach-i{animation:tellf .42s cubic-bezier(.3,1.6,.5,1)}
+@keyframes tellp{from{opacity:.2;transform:translateX(-5px)}}
+@keyframes tellf{30%{transform:translateY(-4px) rotate(-5deg)}}
+
+/* the brief: under the dots on phones, over the board on wide screens, where the card being talked about is ringed */
+.deck .coach{flex:none;margin:6px auto 4px;padding:0 max(14px,4vw);width:100%}
+.deck .coach p{min-height:87px}
+.walk{position:sticky;top:calc(var(--toph) + var(--bw));z-index:10;display:flex;align-items:center;justify-content:space-between;gap:24px;margin:-14px 0 16px;padding:14px 0 6px;background:var(--bg)}
+.walk .coach{flex:1 1 auto}
+.walk .coach p{min-height:65px}
+.walk .actions{flex:none;margin:0;flex-wrap:nowrap}
+.board .lit{outline:4px solid var(--blue);outline-offset:5px;border-radius:var(--r);scroll-margin:120px 0 20px}
+.board .b-head.lit{outline-offset:9px}
+.board .b-note.lit{outline:0}
+.b-note.lit .note{outline:4px solid var(--blue);outline-offset:6px;border-radius:8px}
+
+.fcnote,.b-note .note p,.b-head p{text-wrap:pretty}
+
+/* the guide says what these say */
+.stakerule,.planline,.cs-moves .count{display:none}
+/* room for three lines from the start, so the choices don't jump as the guide answers each one */
+@media(max-width:859px){.cs-diag .coach p,.cs-moves .coach p{min-height:83px}}
+.vhead .coach{margin-top:8px}
+.cs-result{padding-top:16px}
+.cs-result>.coach{margin-bottom:14px}
+.tut-end{margin-top:18px}
+.tut-end p{margin:0 0 14px;font-size:16px;line-height:1.45;text-wrap:balance}
+.tut-end .r-acts .btn{flex:1 1 auto;min-height:52px;white-space:nowrap}
+@media(max-width:429px){.tut-end .r-acts .btn{padding:0 10px;font-size:16px}}
+@media(max-width:389px){.tut-end .r-acts .btn{padding:0 8px;font-size:15px}}
+@media(min-width:860px){.tut-end{display:flex;align-items:center;gap:28px}.tut-end p{margin:0;flex:1 1 0}.tut-end .r-acts{flex:0 0 auto}.tut-end .r-acts .btn{flex:none;padding:0 22px}}
+@media(max-width:399px){.coach{grid-template-columns:42px minmax(0,1fr);gap:12px}.coach-i svg{width:42px;height:42px}.coach p{font-size:15.5px;padding:8px 12px}}
+@media(max-height:700px) and (max-width:859px){
+ .coach p{font-size:15px;line-height:1.3;padding:7px 11px;min-height:46px}
+ .deck .coach{margin:2px auto 0}
+ .deck .coach p{min-height:75px}
+ .cs-result>.coach{margin-bottom:12px}
+ .tut-end{margin-top:14px}
+ .tut-end p{font-size:14.5px;line-height:1.4;margin-bottom:10px}
+ .tut-end .r-acts .btn{min-height:48px}
+ /* the guide takes the heading's place while the six months play, so the chart keeps its height */
+ .cs-sim h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ .cs-sim .coach{margin-top:0}
+}
+
+/* @unscoped: the Skip button in the app bar, and the sheets that offer the tutorial */
+.skip{min-height:38px;padding:0 15px;margin-left:4px;border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}
+.skip:hover{background:var(--soft)}
+.tut-t{font-size:14px;font-weight:700;padding:2px 9px;border:2px solid currentColor;border-radius:999px;white-space:nowrap}
+.tut-go{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:999px;background:var(--blue);color:var(--on-blue);border:2px solid var(--line)}
+.wel-art{margin:0 0 14px;border:var(--bw) solid #111;border-radius:var(--r);background:#ffe27a;box-shadow:3px 3px 0 #111;overflow:hidden}
+.wel-art svg{display:block;width:100%;height:auto}
+.wel p{font-size:17px;text-wrap:pretty}
+.wel .btn{margin-top:10px}
