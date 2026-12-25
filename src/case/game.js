@@ -878,7 +878,7 @@ function headCfg() {
   else if (S.step !== 'result') tools.push(['casehelp', 'help', 'How a case works', 'aria-haspopup="dialog"']);
   else if (canReplay()) tools.push(['askreplay', 'replay', 'Replay this case', 'aria-haspopup="dialog"']);
   return {
-    title: GUIDE ? 'Tutorial' : 'The Daily Case', tools, skip: !!GUIDE && S.step !== 'result',
+    title: GUIDE ? 'Tutorial' : 'The Daily Case', tools, skip: GUIDE && S.step !== 'result' ? 'Skip the tutorial' : '',
     steps: STEPS.map(([id, label], i) => [id, label, i < idx ? 'done' : i === idx ? 'now' : '', i < idx && !locked && i < 4]),
     prog: (idx + 1) / STEPS.length
   };

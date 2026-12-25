@@ -196,8 +196,8 @@ const Shell = (() => {
   const fundBtn = () => `<button type="button" class="fund" id="fund" data-act="fundsheet" aria-label="Your Fund: ${esc(U.plain(gbp(fund())))}"><span class="fund-l">Fund</span><b>${gbp(fund())}</b></button>`;
   const toolBtn = (act, icon, label, extra = '') => `<button type="button" class="tool" data-act="${act}" ${extra} aria-label="${label}" title="${label}">${ic(icon)}</button>`;
   const gear = () => toolBtn('settings', 'gear', 'Settings', 'aria-haspopup="dialog"');
-  /* cfg: { title, pill, tools: [[act, icon, label, extra]], fund: bool, skip: bool, steps: [[id, label, state, can]], prog: 0..1 }
-     skip puts a Skip button, back to Today, where the settings gear goes */
+  /* cfg: { title, pill, tools: [[act, icon, label, extra]], fund: bool, skip, steps: [[id, label, state, can]], prog: 0..1 }
+     skip ('Skip the tutorial') puts a Skip button, back to Today, where the settings gear goes */
   function head(cfg = {}) {
     document.body.classList.toggle('stepped', !!cfg.steps);
     if (S.view === 'today') {
@@ -205,7 +205,7 @@ const Shell = (() => {
     } else {
       tl.innerHTML = `<button class="backbtn" type="button" data-act="home" aria-label="Back to today" title="Today">${ic('back', 26)}</button><span class="ttl">${esc(cfg.title || '')}</span>${cfg.pill ? `<span class="ttl-pill">${esc(cfg.pill)}</span>` : ''}`;
     }
-    tr.innerHTML = (cfg.tools || []).map(t => toolBtn(...t)).join('') + (cfg.fund ? fundBtn() : '') + (cfg.skip ? '<button type="button" class="skip" data-act="home">Skip</button>' : gear());
+    tr.innerHTML = (cfg.tools || []).map(t => toolBtn(...t)).join('') + (cfg.fund ? fundBtn() : '') + (cfg.skip ? `<button type="button" class="skip" data-act="home" aria-label="${esc(cfg.skip)}">Skip</button>` : gear());
     stepsEl.innerHTML = cfg.steps ? cfg.steps.map(([id, label, st, can]) => `<li class="${st}">${can ? `<button type="button" data-act="go" data-to="${id}"><i></i>${label}</button>` : `<button type="button" disabled ${st === 'now' ? 'aria-current="step"' : ''}><i></i>${label}</button>`}</li>`).join('') : '';
     progWrap.hidden = cfg.prog == null;
     if (cfg.prog != null) progEl.style.width = (cfg.prog * 100) + '%';
