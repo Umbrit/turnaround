@@ -15,7 +15,7 @@ const G = {
 };
 const TRIES = 3;
 let app = null, DAY = 0, P = GAP[0], T = null, ANS = [], sel = 0;
-const nth = Store.deck('gap', GAP.length), pz = i => GAP[nth(i)];
+const nth = Store.deck('gap', GAP.length, GAP.order), pz = i => GAP[nth(i)];
 const fresh = () => ({ v: ['', '', ''], ok: [0, 0, 0], miss: [0, 0, 0], last: ['', '', ''], n: 0, st: 'play' });
 const rec = () => Store.peek(DAY, 'gap') || fresh();
 /* an entry is a string of digits, with a leading "-" when it's negative */
@@ -40,15 +40,16 @@ function shown(s) {
   const n = Number(d).toLocaleString('en-GB');
   return neg ? `(${n})` : n;
 }
+/* smaller type for a number that would fill its box, like (4,040) or (10,330); the box you're typing in holds the caret too */
+const size = (t, typing) => (t.length > 7 ? ' long xl' : t.length > (typing ? 5 : 6) ? ' long' : '');
 function blank(k, r, done) {
   const okAt = r.ok[k], v = r.v[k], a = ANS[k], nm = esc(cap(nameOf(k)));
   if (done) {
-    return `<button type="button" class="gp-b ${okAt ? 'ok' : 'bad'}${fmt(a).length >= 7 ? ' long' : ''}" data-act="gpwhy" data-k="${k}" aria-haspopup="dialog" aria-label="${nm}: ${said(a)}. ${okAt ? 'You got it.' : 'You missed it.'} Show the working.">${fmt(a)}</button>`;
+    return `<button type="button" class="gp-b ${okAt ? 'ok' : 'bad'}${size(fmt(a))}" data-act="gpwhy" data-k="${k}" aria-haspopup="dialog" aria-label="${nm}: ${said(a)}. ${okAt ? 'You got it.' : 'You missed it.'} Show the working.">${fmt(a)}</button>`;
   }
-  if (okAt) return `<span class="gp-b ok${fmt(a).length >= 7 ? ' long' : ''}" role="img" aria-label="${nm}: ${said(a)}, right">${fmt(a)}</span>`;
+  if (okAt) return `<span class="gp-b ok${size(fmt(a))}" role="img" aria-label="${nm}: ${said(a)}, right">${fmt(a)}</span>`;
   const wrong = r.miss[k] && v === r.last[k];
-  const long = digits(v).length + (v[0] === '-' ? 2 : 0) + (digits(v).length > 3 ? 1 : 0) >= 7;
-  return `<button type="button" class="gp-b${k === sel ? ' sel' : ''}${wrong ? ' bad' : ''}${v[0] === '-' ? ' neg' : ''}${long ? ' long' : ''}" data-act="gpsel" data-k="${k}" id="gpb${k}"${k === sel ? ' aria-current="true"' : ''} aria-label="${nm}, blank${digits(v) ? `: ${said(val(v))}` : ''}${wrong ? ', not right yet' : ''}">${shown(v)}</button>`;
+  return `<button type="button" class="gp-b${k === sel ? ' sel' : ''}${wrong ? ' bad' : ''}${v[0] === '-' ? ' neg' : ''}${digits(v) ? size(shown(v), k === sel) : ''}" data-act="gpsel" data-k="${k}" id="gpb${k}"${k === sel ? ' aria-current="true"' : ''} aria-label="${nm}, blank${digits(v) ? `: ${said(val(v))}` : ''}${wrong ? ', not right yet' : ''}">${shown(v)}</button>`;
 }
 function grid(r, done) {
   const lo = C.lowest(P, T);

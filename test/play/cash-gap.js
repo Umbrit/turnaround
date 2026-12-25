@@ -1,5 +1,13 @@
 // Plays one Cash Gap: a sign slip and a wrong number, then the right answers.
-module.exports = async (p, snap) => {
+/* row names and numbers that don't fit in their own cell or box: the screen still fits, so the fit tests can't see them */
+const cut = () => [...document.querySelectorAll('.gp-t tbody th, .gp-t tbody td, .gp-b')].filter(e => {
+  const r = document.createRange(), b = e.getBoundingClientRect(), edge = parseFloat(getComputedStyle(e).borderLeftWidth);
+  r.selectNodeContents(e);
+  const t = r.getBoundingClientRect();
+  return t.left < b.left + edge - 0.5 || t.right > b.right - edge + 0.5;
+}).map(e => e.textContent);
+module.exports = async (p, snapFit) => {
+  const snap = async name => { await snapFit(name); for (const t of await p.evaluate(cut)) p.errors.push(`${name}: ${t} is cut off by its cell`); };
   const ans = await p.evaluate(() => GapGame._answers(GapGame._puzzle(Shell.sel)));
   const typeIn = async (v) => {
     const s = String(Math.abs(v));
