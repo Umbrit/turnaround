@@ -34,7 +34,7 @@ module.exports = {
     ['short in November because of the insurance', above(t, [0, t.out2[1]])],
     ['£350 a month is about a tenth dearer over the year', near(350 * 12 / t.out2[1], 1.1, 0.03)],
     ['at £350 a month it never runs short', above(t, [0, t.out2[1] - 350, -350, -350])]] }),
-  'Mop & Glory': t => ({ nums: [1100], ok: [
+  'Moonlit Mops': t => ({ nums: [1100], ok: [
     ['the new work earns about £1,100 a month', near(t.in1[2] - (t.out0[2] - t.out0[0]) - (t.out1[2] - t.out1[0]), 1100, 20)],
     ['paid every two weeks, it stays above zero', above(t, [0, t.in1[2] / 2])]] }),
   'High Branch': t => ({ ok: [

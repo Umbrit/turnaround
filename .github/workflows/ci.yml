@@ -78,7 +78,7 @@ jobs:
           - part: every day of the more games
             run: node test/fit-days.js
           - part: every day of Shockwave
-            run: node test/fit-days.js 360x640,390x844 shockwave 0-6
+            run: node test/fit-days.js 360x640,390x844 shockwave 0-41
           - part: every day of Breakpoint
             run: node test/fit-days.js 360x640,390x844 breakpoint 0-41
           - part: every day of Cash Gap
