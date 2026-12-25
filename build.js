@@ -57,7 +57,7 @@ function scopeCSS(css, pre) {
   return walk(strip(css)) + strip(tail).trim();
 }
 const VIEWS = [['case', 'case.css'], ['jargon', 'jargon.css'], ['shock', 'shock.css'], ['brk', 'brk.css'], ['gap', 'gap.css'],
-  ['mix', 'mix.css'], ['rank', 'rank.css'], ['staff', 'staff.css'], ['path', 'path.css'], ['rematch', 'rematch.css']];
+  ['mix', 'mix.css'], ['rank', 'rank.css'], ['staff', 'staff.css'], ['path', 'path.css'], ['tut', 'tutorial.css'], ['rematch', 'rematch.css']];
 /* Rematch asks old questions on the same cards, so these games' styles reach its view too */
 const SHARED = ['shock', 'brk', 'gap', 'mix', 'rank', 'staff', 'path'];
 const scope = id => (SHARED.includes(id) ? `:is(.v-${id},.v-rematch)` : '.v-' + id);
@@ -77,7 +77,7 @@ const PITCH_URL = String(process.env.TURNAROUND_PITCH_URL || (JSON.parse(fs.read
 const js = [
   mod('CASEMOD', ['case/engine.js', 'case/cases.js', 'case/cases2.js', 'case/cases3.js', 'case/cases4.js', 'case/cases5.js', 'case/cases6.js', 'case/words.js', 'case/words2.js', 'case/words3.js', 'case/words4.js', 'case/words5.js', 'case/words6.js', 'case/art.js'], ['ENGINE', 'CASES', 'CASES2', 'CASES3', 'CASES4', 'CASES5', 'CASES6', 'WORDS', 'WORDS2', 'WORDS3', 'WORDS4', 'WORDS5', 'WORDS6', 'ART']),
   mod('JGMOD', ['jargon/words.js', 'jargon/engine.js'], ['ENGINE', 'GLOSSARY', 'DAILY']),
-  ...['order.js', 'excl.js', 'shock/data.js', 'brk/data.js', 'gap/calc.js', 'gap/data.js', 'mix/data.js', 'rank/data.js', 'staff/data.js', 'path/data.js'].filter(has).map(lib),
+  ...['order.js', 'excl.js', 'shock/data.js', 'brk/data.js', 'gap/calc.js', 'gap/data.js', 'mix/data.js', 'rank/data.js', 'staff/data.js', 'path/data.js', 'tutorial/case.js'].filter(has).map(lib),
   `const PITCH_URL = ${JSON.stringify(PITCH_URL)};`,
   R('core.js'),
   has('friends.js') ? R('friends.js') : '',
@@ -85,12 +85,14 @@ const js = [
   has('badges.js') ? R('badges.js') : '',
   has('extras.js') ? R('extras.js') : '',
   R('case/game.js'),
+  R('tutorial/game.js'),
   ...['jargon/game.js', 'shock/game.js', 'brk/game.js', 'gap/game.js', 'mix/game.js', 'rank/game.js', 'staff/game.js', 'path/game.js', 'rematch/ask.js', 'rematch/game.js'].filter(has).map(R),
   `/* games not built yet show a placeholder */
 const Stub = (id, name, icon) => ({ id, name, icon: U.ic(icon, 22), status: () => ({ state: 'new', done: false, line: 'Coming soon', say: 'coming soon' }),
   mount(el) { Shell.head({ title: name }); el.innerHTML = '<div class="cs" style="padding:24px"><h1 tabindex="-1">' + name + '</h1><p>Coming soon.</p></div>'; }, unmount() {} });
 Shell.boot({
   case: CaseGame,
+  tut: Tutorial,
   jargon: typeof JargonGame !== 'undefined' ? JargonGame : Stub('jargon', 'Jargon', 'note'),
   shock: typeof ShockGame !== 'undefined' ? ShockGame : Stub('shock', 'Shockwave', 'bolt'),
   brk: typeof BreakGame !== 'undefined' ? BreakGame : Stub('brk', 'Breakpoint', 'cross'),

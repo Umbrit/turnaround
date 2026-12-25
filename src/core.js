@@ -149,7 +149,7 @@ const Shell = (() => {
   const TITLES = [[0, 'Sole trader'], [115000, 'Partner'], [140000, 'Director'], [175000, 'Managing director'], [250000, 'Chair of a PLC']];
   const ORDER = ['case', 'jargon', 'shock', 'brk', 'gap'];
   const MORE = ['mix', 'rank', 'staff', 'path']; /* the newer games: optional and not needed for a finished day, each with its own stats and streak */
-  const HASH = { today: '', case: 'case', jargon: 'jargon', shock: 'shockwave', brk: 'breakpoint', gap: 'cash-gap', mix: 'the-mix', rank: 'pecking-order', staff: 'staffroom', path: 'shortcut', rematch: 'rematch' };
+  const HASH = { today: '', case: 'case', jargon: 'jargon', shock: 'shockwave', brk: 'breakpoint', gap: 'cash-gap', mix: 'the-mix', rank: 'pecking-order', staff: 'staffroom', path: 'shortcut', tut: 'tutorial', rematch: 'rematch' };
   const VIEW_OF = Object.fromEntries(Object.entries(HASH).map(([k, v]) => [v, k]));
   const G = {}; /* the games, by id */
   /* what the website and app layer (web/platform.js) adds: a block in settings, its own buttons, where saves live */
@@ -196,7 +196,8 @@ const Shell = (() => {
   const fundBtn = () => `<button type="button" class="fund" id="fund" data-act="fundsheet" aria-label="Your Fund: ${esc(U.plain(gbp(fund())))}"><span class="fund-l">Fund</span><b>${gbp(fund())}</b></button>`;
   const toolBtn = (act, icon, label, extra = '') => `<button type="button" class="tool" data-act="${act}" ${extra} aria-label="${label}" title="${label}">${ic(icon)}</button>`;
   const gear = () => toolBtn('settings', 'gear', 'Settings', 'aria-haspopup="dialog"');
-  /* cfg: { title, pill, tools: [[act, icon, label, extra]], fund: bool, steps: [[id, label, state, can]], prog: 0..1 } */
+  /* cfg: { title, pill, tools: [[act, icon, label, extra]], fund: bool, skip, steps: [[id, label, state, can]], prog: 0..1 }
+     skip ('Skip the tutorial') puts a Skip button, back to Today, where the settings gear goes */
   function head(cfg = {}) {
     document.body.classList.toggle('stepped', !!cfg.steps);
     if (S.view === 'today') {
@@ -204,7 +205,7 @@ const Shell = (() => {
     } else {
       tl.innerHTML = `<button class="backbtn" type="button" data-act="home" aria-label="Back to today" title="Today">${ic('back', 26)}</button><span class="ttl">${esc(cfg.title || '')}</span>${cfg.pill ? `<span class="ttl-pill">${esc(cfg.pill)}</span>` : ''}`;
     }
-    tr.innerHTML = (cfg.tools || []).map(t => toolBtn(...t)).join('') + (cfg.fund ? fundBtn() : '') + gear();
+    tr.innerHTML = (cfg.tools || []).map(t => toolBtn(...t)).join('') + (cfg.fund ? fundBtn() : '') + (cfg.skip ? `<button type="button" class="skip" data-act="home" aria-label="${esc(cfg.skip)}">Skip</button>` : gear());
     stepsEl.innerHTML = cfg.steps ? cfg.steps.map(([id, label, st, can]) => `<li class="${st}">${can ? `<button type="button" data-act="go" data-to="${id}"><i></i>${label}</button>` : `<button type="button" disabled ${st === 'now' ? 'aria-current="step"' : ''}><i></i>${label}</button>`}</li>`).join('') : '';
     progWrap.hidden = cfg.prog == null;
     if (cfg.prog != null) progEl.style.width = (cfg.prog * 100) + '%';
@@ -256,6 +257,8 @@ const Shell = (() => {
   const syncSwitches = () => document.querySelectorAll('[data-act=toggle]').forEach(b => b.setAttribute('aria-checked', !!Store.set[b.dataset.key]));
   function settings(from) {
     sheet(`<h2 id="sheet-t">Settings</h2>
+    <p class="sethead">How to play</p>
+    <div class="setlist"><button type="button" class="switchrow" data-act="tut"><span class="sw-txt"><b>Play the tutorial</b><span>One small case with a guide, about 2 minutes.</span></span><span class="tut-go" aria-hidden="true">${ic('right', 20)}</span></button></div>
     <p class="sethead">For testing</p>
     <div class="setlist">${switchRow('test')}</div>
     ${EXT.settings.map(f => f() || '').join('')}
@@ -522,9 +525,15 @@ const Shell = (() => {
   function open(id) {
     if (!G[id] || !playable(id, S.sel)) return;
     if (locked(S.sel)) return;
+    const from = S.view;
     S.view = id;
     render();
-    try { if (location.hash.slice(1) !== HASH[id]) { S.pushed = true; location.hash = HASH[id]; } } catch (e) { /* no history here */ }
+    try {
+      if (location.hash.slice(1) === HASH[id]) return;
+      /* from inside another game (the tutorial can be opened anywhere) it takes that game's place, so Back still goes to Today */
+      if (from !== 'today') location.replace('#' + HASH[id]);
+      else { S.pushed = true; location.hash = HASH[id]; }
+    } catch (e) { /* no history here */ }
   }
   function home() {
     if (S.view === 'today') return;
@@ -609,8 +618,7 @@ const Shell = (() => {
     const v = VIEW_OF[location.hash.slice(1)];
     if (v && v !== 'today' && G[v] && playable(v, S.sel)) { S.view = v; S.pushed = false; }
     render(false);
-    if (!Store.seen('welcome') && S.view === 'today') Hub.welcome();
-    else if (S.view === 'today') nudge();
+    if (S.view === 'today' && !Hub.greet()) nudge();
   }
   /* a gentle reminder, once a day: a streak is running and today's case isn't played yet */
   function nudge() {
