@@ -50,7 +50,8 @@ Order, Staffroom, Shortcut) and Rematch, a weekly practice round made from the p
 | `src/case/` | The Daily Case: `engine.js` (the six-month sim and scoring), `cases.js` to `cases6.js` (numbers for weeks 1 to 6), `words.js` to `words6.js` (all their text), `art.js` (pictures), `game.js` (screens, and which week a day plays). |
 | `src/tutorial/` | The first-time tutorial: `case.js` (one small case and everything the guide says) and `game.js`, which plays it on the Daily Case's own screens. It has no day and saves nothing. Opens at `#tutorial`, from Settings and from a case's help. |
 | `src/jargon/` | Jargon: 287-term glossary and 28 daily puzzles (`words.js`), matching and reveals (`engine.js`), screens (`game.js`). |
-| `src/shock/`, `src/brk/` | Shockwave and Breakpoint: `data.js` (7 days each) and `game.js`. |
+| `src/shock/` | Shockwave: `data.js` (7 days) and `game.js`. |
+| `src/brk/` | Breakpoint: `data.js` (42 cost cards) and `game.js` (the card, the chart, the working). |
 | `src/gap/` | Cash Gap: `calc.js` (the forecast maths, solver and hints), `data.js` (7 forecasts), `game.js`. |
 | `src/mix/`, `src/rank/`, `src/staff/`, `src/path/` | The four more games, each `data.js` (28 days) + `game.js`: The Mix (launches), Pecking Order (sets of five firms), Staffroom (three people a day), Shortcut (projects). |
 | `src/rematch/` | Rematch, the weekly practice round: `ask.js` reads the mistakes in every game's saved results and turns any of them into a quick question; `game.js` picks the week's round and plays it. Its view borrows the other games' card styles (`SHARED` in `build.js`). |
@@ -70,7 +71,7 @@ Each content file ends with `if (typeof module !== 'undefined') module.exports =
 - `node test/weeks.js [sizes] [days] [parts]`: both weeks of cases. The rotation and the test build's Next week and Today pill; the Today screen for all 14 days at every size (nothing may scroll on phones); every case played to 100 at every size, each screen checked for fit, Fund +£10,000; and every possible plan of every case, with its result and detailed review checked for broken text and the one-screen result for each kind of ending. `JOBS=n` plays n at once, `DARK=1` adds dark mode.
 - `node test/saves.js`: saved games keep the puzzle they were played with when a list gets longer, in every game.
 - `node test/rematch.js [parts] [sizes]`: the weekly practice round. `content`: every question that any mistake in any game can turn into has one right answer, sums that come out, no option twice and clean text (new puzzles are covered by themselves); `fit`: all of them on real screens at 5 sizes, before and after each answer, with nothing scrolling or cut off; `pick`: which mistakes come back, and when; `flow`: a round from the Today screen, over a reload and into the next week, leaving the Fund, streak and badges alone.
-- `node test/fit-days.js [sizes] [games] [days]`: all 28 days of the four more games, played through at 360x640 and 390x844, then again as practice and (The Mix) as a loss: every day's own words must fit every screen.
+- `node test/fit-days.js [sizes] [games] [days]`: all 28 days of the four more games, played through at 360x640 and 390x844, then again as practice and (The Mix) as a loss: every day's own words must fit every screen. CI runs it for every day of the extras too.
 
 UI tests need Playwright (`/opt/node22/lib/node_modules/playwright`) and Chrome.
 
@@ -104,6 +105,20 @@ Each case has 8 moves (pick up to 2) and one curveball, with a clue to it in the
 | Fri | Hard | Kestrel Coffee Roasters: exchange rates. Best: Lock in the rate + Raise prices | Gingerbeck Drinks: a sugar tax, which starts early. Best: Delay the lorry + New recipes | Quickmend Phone Repairs: head office costs more than the shops earn. Best: Smaller head office + Mail-in repairs |
 | Sat | Hardest | Stonecrop Brewery: long-term things paid for with the overdraft. Best: Five-year loan + Sell the canning line | Paperlark Cards: £120,000 owed by one customer, which goes into administration. Best: Cash with order + Credit insurance | Corbel & Stone Builders: fixed prices on dearer materials, and a customer holds back payment. Best: Price-rise clause + Buy materials ahead |
 | Sun | Big case | Hotfoot Sauce Co.: overtrading. Best: Lease the machine + Factoring + Fixed chilli price | Sablewood Hotel: empty rooms, housekeepers leaving and a customer that collapses. Best: Crew contract + Pay rise + Payment up front | Skylark Festival: one weekend of risk, cash arriving last. Best: Early-bird tickets + Insurance + Sponsors |
+
+## Breakpoint: six weeks of cost cards
+
+42 days in `src/brk/data.js`, each a small firm with a price, variable costs and fixed costs, and one question: where does
+it break even, after any change it names, or how much must it sell to hit a target? The week builds up: Monday and Tuesday
+give one figure for each cost, Wednesday splits them into parts, Thursday changes one thing, Friday sets a profit target,
+Saturday mixes parts, changes and a target, and Sunday weighs a saving against a new cost. Every day teaches its own idea
+(`lesson`), shown under the working.
+
+To add a day, put it at the end (whole weeks at a time) and run `node test/extras-validate.js`: every answer has to be a
+whole number on the slider, every figure the question needs has to be in bold, and a day that is already live keeps its
+place and its answer. No test can tell whether a day is believable, so work these out by hand before settling on figures:
+what the firm sells a day, its yearly sales, how many hours of wages the fixed costs pay for, and what is left for the
+owner. Prices and costs are those of a small British firm in 2026.
 
 ## The four more games (under More games)
 
