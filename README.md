@@ -114,9 +114,9 @@ Saturday mixes parts, changes and a target, and Sunday weighs a saving against a
 
 To add a day, put it at the end (whole weeks at a time) and run `node test/extras-validate.js`: every answer has to be a
 whole number on the slider, every figure the question needs has to be in bold, and a day that is already live keeps its
-place and its answer. No test can tell whether a day is believable, so work these out by hand before settling on figures: what the firm sells a day, its
-yearly sales, how many hours of wages at the living wage the fixed costs pay for, and what is left for the owner. Prices
-and costs are those of a small British firm in 2026.
+place and its answer. No test can tell whether a day is believable, so work these out by hand before settling on figures:
+what the firm sells a day, its yearly sales, how many hours of wages the fixed costs pay for, and what is left for the
+owner. Prices and costs are those of a small British firm in 2026.
 
 ## The four more games (under More games)
 
