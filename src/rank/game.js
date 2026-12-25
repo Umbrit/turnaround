@@ -19,7 +19,7 @@ const G = {
   streakRule: 'Your streak counts days in a row solved.'
 };
 let app = null, DAY = 0, P = RANK[0], picked = -1;
-const nth = Store.deck('rank', RANK.length), pz = i => RANK[nth(i)];
+const nth = Store.deck('rank', RANK.length, i => EXCL.turn('rank', i, RANK.length)), pz = i => RANK[nth(i)];
 const value = (p, f) => RANK.value(p, f);
 const right = p => RANK.right(p);
 const fresh = () => ({ o: P.firms.map((f, k) => k), t: [], lock: [0, 0, 0, 0, 0], st: 'play' });

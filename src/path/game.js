@@ -1,6 +1,6 @@
 /* Turnaround: Shortcut. A project as a network of tasks: tap the critical path, the longest
    chain from start to finish. Three tries; the critical tasks you picked lock in. At the end every task shows its
-   spare days (float) and the shortest finish time. */
+   spare time (float) and the shortest finish time. */
 const PathGame = (() => {
 const { esc, ic } = U;
 const TRIES = 3;
@@ -17,9 +17,10 @@ const G = {
   streakRule: 'Your streak counts days in a row solved.'
 };
 let app = null, DAY = 0, P = PATH[0], ro = null, C = null;
-const nth = Store.deck('path', PATH.length), pz = i => PATH[nth(i)];
+const nth = Store.deck('path', PATH.length, i => EXCL.turn('path', i, PATH.length)), pz = i => PATH[nth(i)];
 const rec = () => Store.peek(DAY, 'path') || { sel: [], t: [], lock: [], st: 'play' };
-/* the critical path method: earliest and latest starts, float, and every start-to-finish chain */
+/* the critical path method: earliest and latest starts, float, and every start-to-finish chain with how long it takes
+   (days, in the project's own unit) */
 function cpm(p) {
   const T = {}, order = p.tasks.map(t => t[0]);
   p.tasks.forEach(([id, name, d, after, col, row]) => { T[id] = { id, name, d, after, col, row }; });
@@ -40,16 +41,19 @@ function chain(ids) {
   return true;
 }
 const sorted = ids => [...ids].sort((a, b) => C.T[a].es - C.T[b].es || C.order.indexOf(a) - C.order.indexOf(b));
-const days = ids => ids.reduce((a, id) => a + C.T[id].d, 0);
+const length = ids => ids.reduce((a, id) => a + C.T[id].d, 0);
 const isRight = ids => ids.length === C.crit.length && C.crit.every(id => ids.includes(id));
-const plural = (n, w) => `${n}\u00a0${w}${n === 1 ? '' : 's'}`;
+/* a project's times are in days unless its data gives another unit. Boxes are narrow, so there "minutes" is "min" */
+const unit = n => `${P.unit || 'day'}${n === 1 ? '' : 's'}`;
+const time = n => `${n}\u00a0${unit(n)}`;
+const short = n => (P.unit === 'minute' ? `${n}\u00a0min` : time(n));
 
 function boxes(r, done) {
   return P.tasks.map(([id, name, d, , col, row]) => {
     const t = C.T[id], on = !done && r.sel.includes(id), lk = !done && r.lock.includes(id), crit = t.fl === 0;
     const cls = ['ph-t', on ? 'on' : '', lk ? 'lk' : '', done ? (crit ? 'crit' : 'free') : ''].filter(Boolean).join(' ');
-    const sub = done ? (crit ? 'Critical' : `${t.fl} <span class="ph-dl">${t.fl === 1 ? 'day' : 'days'} </span>spare`) : plural(d, 'day');
-    const say = `${id}: ${name}, ${plural(d, 'day')}${t.after.length ? `, after ${t.after.join(' and ')}` : ', a first task'}.${done ? (crit ? ' On the critical path.' : ` ${plural(t.fl, 'day')} of float.`) : on ? ' In your path.' : ''}${lk ? ' Locked in.' : ''}`;
+    const sub = done ? (crit ? 'Critical' : `${t.fl} <span class="ph-dl">${P.unit === 'minute' ? 'min' : unit(t.fl)} </span>spare`) : short(d);
+    const say = `${id}: ${name}, ${time(d)}${t.after.length ? `, after ${t.after.join(' and ')}` : ', a first task'}.${done ? (crit ? ' On the critical path.' : ` ${time(t.fl)} of float.`) : on ? ' In your path.' : ''}${lk ? ' Locked in.' : ''}`;
     return `<button type="button" class="${cls}" data-act="phtap" data-id="${id}" style="--c:${col};--r:${row}" aria-pressed="${on}" aria-label="${esc(say)}"${done || lk ? ' disabled' : ''}><span class="ph-id" aria-hidden="true">${id}</span><b>${esc(name)}</b><small>${sub}</small></button>`;
   }).join('');
 }
@@ -95,25 +99,25 @@ function arrows() {
 function totalLine(r) {
   if (!r.sel.length) return 'Tap the first task to start your path.';
   const s = sorted(r.sel), ok = chain(r.sel);
-  return `<b>${s.join(' → ')}</b> = ${plural(days(r.sel), 'day')}${ok ? '' : '<span class="ph-gap"> · not a full chain yet</span>'}`;
+  return `<b>${s.join(' → ')}</b> = ${time(length(r.sel))}${ok ? '' : '<span class="ph-gap"> · not a full chain yet</span>'}`;
 }
 function render(o = {}) {
   if (!app) return;
   const r = rec(), done = r.st !== 'play', left = TRIES - r.t.length;
   const last = r.t[r.t.length - 1];
   const bar = done
-    ? XG.result(G, DAY, { stamp: r.st === 'won' ? (r.t.length === 1 ? 'First try!' : `Got it in ${r.t.length}`) : 'Not this time', bad: r.st !== 'won', fresh: o.fresh, marks: r.t.map(t => (isRight(t) ? 'y' : 'w')), marksLabel: r.st === 'won' ? `Found in ${r.t.length}` : 'Not found', line: `Critical path <b>${C.crit.join(' → ')}</b>: the shortest finish is <b>${plural(C.end, 'day')}</b>.` })
+    ? XG.result(G, DAY, { stamp: r.st === 'won' ? (r.t.length === 1 ? 'First try!' : `Got it in ${r.t.length}`) : 'Not this time', bad: r.st !== 'won', fresh: o.fresh, marks: r.t.map(t => (isRight(t) ? 'y' : 'w')), marksLabel: r.st === 'won' ? `Found in ${r.t.length}` : 'Not found', line: `Critical path <b>${C.crit.join(' → ')}</b>: the shortest finish is <b>${time(C.end)}</b>.` })
     : `<div class="xg-play"><span class="xg-count">${XG.sqHTML([...r.t.map(() => 'w'), ...Array(left).fill('e')])}<small>${left} ${left === 1 ? 'try' : 'tries'} left</small></span><button type="button" class="btn" data-act="phcheck" id="phcheck"${chain(r.sel) ? '' : ' disabled'}>Check ${ic('check', 20)}</button></div>`;
-  const fb = !done && last ? `<p class="ph-fb">That path took ${plural(days(last), 'day')}, but there’s a longer chain.${r.lock.length ? ` The ${r.lock.length === 1 ? 'task' : 'tasks'} in yellow ${r.lock.length === 1 ? 'is' : 'are'} on it.` : ' None of those tasks is on it.'}</p>` : '';
+  const fb = !done && last ? `<p class="ph-fb">That path took ${time(length(last))}, but there’s a longer chain.${r.lock.length ? ` The ${r.lock.length === 1 ? 'task' : 'tasks'} in yellow ${r.lock.length === 1 ? 'is' : 'are'} on it.` : ' None of those tasks is on it.'}</p>` : '';
   app.innerHTML = `<div class="xg xg-path${done ? ' done' : ''}">
     <section class="ph-top" aria-label="The project">
       <div><p class="ph-k">${XG.practice('path', DAY) ? '<span class="xg-pr">Practice</span>' : ''}Project</p><h1 tabindex="-1">${esc(P.name)}</h1><p class="ph-what">${esc(P.what)}</p></div>
       ${XG.lvl(P.lvl)}
     </section>
-    <p class="ph-q">${done ? 'The critical path is in yellow. The other tasks show their spare days.' : 'Tap the tasks on the <b>critical path</b>: the longest chain from start to finish.'}</p>
+    <p class="ph-q">${done ? 'The critical path is in yellow. The other tasks show their spare time.' : 'Tap the tasks on the <b>critical path</b>: the longest chain from start to finish.'}</p>
     <div class="ph-fig" style="${grid()}"><svg class="ph-svg" aria-hidden="true"></svg>${boxes(r, done)}</div>
     ${done ? '' : `<p class="ph-tot" id="phtot" aria-live="polite">${totalLine(r)}</p>${fb}`}
-    ${done && Store.set.review ? XG.reviewWrap('Every path', `<ul class="ph-paths">${C.paths.sort((a, b) => b.days - a.days).map(pp => `<li class="${pp.days === C.end ? 'crit' : ''}"><b>${pp.ids.join(' → ')}</b>: ${plural(pp.days, 'day')}${pp.days === C.end ? ' (critical)' : ''}</li>`).join('')}</ul><p>${esc(P.lesson)}</p>`) : ''}
+    ${done && Store.set.review ? XG.reviewWrap('Every path', `<ul class="ph-paths">${C.paths.sort((a, b) => b.days - a.days).map(pp => `<li class="${pp.days === C.end ? 'crit' : ''}"><b>${pp.ids.join(' → ')}</b>: ${time(pp.days)}${pp.days === C.end ? ' (critical)' : ''}</li>`).join('')}</ul><p>${esc(P.lesson)}</p>`) : ''}
     <div class="xg-bar">${bar}</div>
   </div>`;
   document.body.classList.toggle('fit', !(done && Store.set.review));
@@ -145,12 +149,12 @@ function check() {
   }
   XG.save('path', DAY, r);
   render({ fresh: r.st !== 'play' });
-  Shell.say(r.st === 'won' ? `Right: ${C.crit.join(', ')}. ${C.end} days.` : r.st === 'lost' ? `Not this time. The critical path is ${C.crit.join(', ')}, ${C.end} days.` : `That path takes ${days(r.t[r.t.length - 1])} days. There’s a longer one.`);
+  Shell.say(r.st === 'won' ? `Right: ${C.crit.join(', ')}. ${time(C.end)}.` : r.st === 'lost' ? `Not this time. The critical path is ${C.crit.join(', ')}, ${time(C.end)}.` : `That path takes ${time(length(r.t[r.t.length - 1]))}. There’s a longer one.`);
   const nb = app.querySelector(r.st === 'play' ? '.ph-t:not(:disabled)' : '[data-act=next]'); if (nb) nb.focus({ preventScroll: true });
 }
 /* share: a row per try, a square per task in the path (yellow if it's critical), then the score and the project */
 const rowMarks = t => sorted(t).map(id => (C.crit.includes(id) ? 'y' : 'w'));
-const shareLines = r => [...r.t.map(t => XG.sqText(rowMarks(t))), `${r.st === 'won' ? r.t.length : 'X'}/${TRIES} · ${P.name}, level ${P.lvl}, ${C.end} days`];
+const shareLines = r => [...r.t.map(t => XG.sqText(rowMarks(t))), `${r.st === 'won' ? r.t.length : 'X'}/${TRIES} · ${P.name}, level ${P.lvl}, ${C.end} ${unit(C.end)}`];
 function act(a, t) {
   if (a === 'phtap') tap(t.dataset.id);
   else if (a === 'phcheck') check();

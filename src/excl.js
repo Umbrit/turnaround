@@ -20,7 +20,18 @@ const EXCL = (() => {
     const k = ((n % ROTATION.length) + ROTATION.length) % ROTATION.length;
     return { n, from, to, id: ROTATION[k], next: ROTATION[(k + 1) % ROTATION.length], left: to - i + 1, length: to - from + 1 };
   }
+  /* Which puzzle of its list a game shows on day i. A game is open for one period in four, so counting every day would jump
+     over most of its list and bring the same puzzles back. Instead each weekday takes the next puzzle in line for it (lists
+     run Monday to Sunday, so the level still fits the day), counting only the days the game was open. A day in another
+     game's period just counts days. */
+  function turn(id, i, len) {
+    const mod = a => ((a % len) + len) % len;
+    if (i < 0 || period(i).id !== id) return mod(i);
+    let n = 0;
+    for (let x = i % 7; x < i; x += 7) if (period(x).id === id) n++;
+    return mod(n * 7 + (i % 7));
+  }
   const dateOf = i => new Date(LAUNCH[0], LAUNCH[1], LAUNCH[2] + i);
-  return { EVERY, ROTATION, noun, period, dateOf, DAY };
+  return { EVERY, ROTATION, noun, period, turn, dateOf, DAY };
 })();
 if (typeof module !== 'undefined') module.exports = EXCL;
