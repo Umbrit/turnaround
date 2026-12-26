@@ -1,5 +1,21 @@
 // Plays one Cash Gap: a sign slip and a wrong number, then the right answers.
-module.exports = async (p, snap) => {
+/* what the fit tests can't see, because the screen still fits: a row name or number too big for its own cell, and words of a
+   hint under the calculator tab, which floats over the right edge */
+const hidden = () => {
+  const words = e => { const r = document.createRange(); r.selectNodeContents(e); return r; };
+  const out = [...document.querySelectorAll('.gp-t tbody th, .gp-t tbody td, .gp-b')].filter(e => {
+    const t = words(e).getBoundingClientRect(), b = e.getBoundingClientRect(), edge = parseFloat(getComputedStyle(e).borderLeftWidth);
+    return t.left < b.left + edge - 0.5 || t.right > b.right - edge + 0.5;
+  }).map(e => `${e.textContent} is cut off by its cell`);
+  const fb = document.getElementById('gpfb'), tab = document.querySelector('.cl-tab');
+  if (fb && tab) {
+    const c = tab.getBoundingClientRect();
+    if ([...words(fb).getClientRects()].some(t => t.right > c.left + 1 && t.bottom > c.top && t.top < c.bottom)) out.push('words of the hint are under the calculator tab');
+  }
+  return out;
+};
+module.exports = async (p, snapFit) => {
+  const snap = async name => { await snapFit(name); for (const t of await p.evaluate(hidden)) p.errors.push(`${name}: ${t}`); };
   const ans = await p.evaluate(() => GapGame._answers(GapGame._puzzle(Shell.sel)));
   const typeIn = async (v) => {
     const s = String(Math.abs(v));
