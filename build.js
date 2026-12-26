@@ -72,10 +72,13 @@ const css = [
 
 /* ---------- JS ---------- */
 const mod = (name, files, names) => `const ${name} = (() => {\n${files.map(lib).join('\n')}\nreturn { ${names.join(', ')} };\n})();`;
+/* the weeks of the Daily Case: each has its own numbers (casesN.js) and words (wordsN.js) */
+const CASE_WEEKS = require('./src/case/weeks.js');
 /* the free Pitch judge (worker/); empty until it is set up, and then Pitch stays hidden */
 const PITCH_URL = String(process.env.TURNAROUND_PITCH_URL || (JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8')).turnaround || {}).pitchUrl || '');
 const js = [
-  mod('CASEMOD', ['case/engine.js', 'case/cases.js', 'case/cases2.js', 'case/cases3.js', 'case/cases4.js', 'case/cases5.js', 'case/cases6.js', 'case/words.js', 'case/words2.js', 'case/words3.js', 'case/words4.js', 'case/words5.js', 'case/words6.js', 'case/art.js'], ['ENGINE', 'CASES', 'CASES2', 'CASES3', 'CASES4', 'CASES5', 'CASES6', 'WORDS', 'WORDS2', 'WORDS3', 'WORDS4', 'WORDS5', 'WORDS6', 'ART']),
+  mod('CASEMOD', ['case/engine.js', ...CASE_WEEKS.map(n => `case/cases${n}.js`), ...CASE_WEEKS.map(n => `case/words${n}.js`), 'case/art.js'],
+    ['ENGINE', 'ART', `WEEKS: [${CASE_WEEKS.map(n => `[CASES${n}, WORDS${n}]`).join(', ')}]`]),
   mod('JGMOD', ['jargon/words.js', 'jargon/engine.js'], ['ENGINE', 'GLOSSARY', 'DAILY']),
   ...['order.js', 'excl.js', 'shock/data.js', 'brk/data.js', 'gap/calc.js', 'gap/data.js', 'mix/data.js', 'rank/data.js', 'staff/data.js', 'path/data.js', 'tutorial/case.js'].filter(has).map(lib),
   `const PITCH_URL = ${JSON.stringify(PITCH_URL)};`,

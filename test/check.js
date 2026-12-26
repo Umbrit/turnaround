@@ -2,16 +2,16 @@
 // usage: node test/check.js
 const ENGINE = require('../src/case/engine.js');
 const ART = require('../src/case/art.js');
-const WEEKS = [[require('../src/case/cases.js'), require('../src/case/words.js')], [require('../src/case/cases2.js'), require('../src/case/words2.js')], [require('../src/case/cases3.js'), require('../src/case/words3.js')], [require('../src/case/cases4.js'), require('../src/case/words4.js')], [require('../src/case/cases5.js'), require('../src/case/words5.js')], [require('../src/case/cases6.js'), require('../src/case/words6.js')]];
+const WEEKS = require('../src/case/weeks.js').map(n => [require(`../src/case/cases${n}.js`), require(`../src/case/words${n}.js`)]);
 const WJ = '⁠', MINUS = '−' + WJ;
 const gbp = v => (Math.round(v) < 0 ? MINUS : '') + '£' + Math.abs(Math.round(v)).toLocaleString('en-GB');
 let bad = 0;
 const fail = m => { bad++; console.log('  FAIL', m); };
 const strings = [];
-const collect = (v, path) => {
-  if (typeof v === 'string') strings.push([path, v]);
-  else if (Array.isArray(v)) v.forEach((x, i) => collect(x, path + '[' + i + ']'));
-  else if (v && typeof v === 'object') for (const k of Object.keys(v)) collect(v[k], path + '.' + k);
+const collect = (v, path, out = strings) => {
+  if (typeof v === 'string') out.push([path, v]);
+  else if (Array.isArray(v)) v.forEach((x, i) => collect(x, path + '[' + i + ']', out));
+  else if (v && typeof v === 'object') for (const k of Object.keys(v)) collect(v[k], path + '.' + k, out);
 };
 /* the game merges every week's shared glossary words */
 const SHARED = Object.assign({}, ...WEEKS.map(([CASES, WORDS]) => WORDS({ gbp }, CASES).terms));
@@ -61,6 +61,10 @@ for (const K of CASES) {
     if (W.extraNote) strings.push(['extraNote', W.extraNote(r, has)]);
     if (W.profitTail) strings.push(['profitTail', W.profitTail(r, E)]);
   }
+  /* these are shown just as they are written, so a glossary link in one would show its brackets */
+  const plain = [];
+  collect({ company: W.company, name: W.name, pills: W.pills, hook: W.hook, glance: W.glance, judge: W.judge, clash: W.clash, everyone: W.everyone, bestName: W.bestName, lesson: W.lesson[0], feature: W.feature.h, labels: K.labels, diag: Object.fromEntries(Object.entries(W.diag).map(([id, x]) => [id, x.slice(0, 4)])), moves: W.moves }, K.id, plain);
+  for (const [path, t] of plain) if (/\{\{/.test(t)) fail(`${path}: no glossary links here, they would show as "${t.slice(0, 60)}"`);
   const ideal = E.run(E.BEST, 0, K.diag.find(d => d.pts === 20).id);
   strings.push(['best', W.best(ideal)]);
   collect(W, K.id);
@@ -90,6 +94,20 @@ for (const K of CASES) {
   }
   console.log(`  the right diagnosis is the longest label in ${longest} of ${n} cases`);
   if (longest / n > 0.4) fail(`the right diagnosis is the longest label in ${longest} of ${n} cases (limit 40%)`);
+}
+/* giveaways: over the weeks, the right answers stand in every place about equally often */
+{
+  const cases = WEEKS.flatMap(([CASES]) => CASES);
+  const spread = (what, places, at) => {
+    const c = Array(places).fill(0);
+    for (const k of at) c[k]++;
+    console.log(`  ${what}, by place in the list: ${c.join(' ')}`);
+    c.forEach((n, k) => { if (n > 1.5 * at.length / places || n < 0.5 * at.length / places) fail(`${what}: ${n} of ${at.length} are number ${k + 1} in the list (about ${Math.round(at.length / places)} would be even)`); });
+  };
+  const right = K => K.diag.findIndex(d => d.pts === 20), best = K => K.best.map(id => K.moves.findIndex(m => m.id === id));
+  spread('the right diagnosis', 4, cases.map(right));
+  spread('the best moves, Monday to Saturday', 8, cases.filter(K => K.moves.length === 8).flatMap(best));
+  spread('the best moves, Sundays', 10, cases.filter(K => K.moves.length === 10).flatMap(best));
 }
 console.log(bad ? `${bad} problem(s)` : 'All words check out');
 process.exit(bad ? 1 : 0);

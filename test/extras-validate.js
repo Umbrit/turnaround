@@ -32,7 +32,7 @@ const firmName = (where, n) => {
 };
 firmName('the tutorial', require('../src/tutorial/case.js').W({ gbp: String }).company);
 /* the Daily Case companies come first, so no extra reuses one of their names */
-for (const f of ['words.js', 'words2.js', 'words3.js', 'words4.js', 'words5.js', 'words6.js']) for (const m of fs.readFileSync(path.join(__dirname, '../src/case', f), 'utf8').matchAll(/company: '([^']+)'/g)) firmName('the Daily Case', m[1]);
+for (const n of require('../src/case/weeks.js')) for (const m of fs.readFileSync(path.join(__dirname, `../src/case/words${n}.js`), 'utf8').matchAll(/company: '([^']+)'/g)) firmName('the Daily Case', m[1]);
 
 /* ---------- Shockwave ---------- */
 if (SHOCK.length !== 42) err(`Shockwave has ${SHOCK.length} days, expected 42`);
