@@ -356,7 +356,7 @@ const CASES9 = (() => {
         } else if (crisis && m === 3) done = can - 1;
         done = Math.min(done, yard);
         let start;
-        if (flow) { start = Math.max(0, P.flowYard - (yard - done)); if (crisis && !has('second')) start = Math.min(start, m === 5 ? 2 : roofs > 0 ? Math.min(roofs, start) : 0); start = Math.min(start, P.flowDone); }
+        if (flow) { start = Math.max(0, P.flowYard - (yard - done)); if (crisis && !has('second')) start = Math.min(start, m === 5 ? 2 : roofs > 0 ? Math.min(roofs, start) : 0); start = m === 1 ? 0 : Math.min(start, P.flowDone); }
         else start = P.orders[m] + (has('unit') && m >= 2 ? P.unitStart : 0);
         yard += start - done;
         const dear = has('dearer') && m > (flow ? P.waitFlow : P.wait) ? done : 0;

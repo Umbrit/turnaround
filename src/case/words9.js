@@ -428,6 +428,208 @@ const WORDS9 = (f, CASES) => {
     };
   })();
 
-  return { terms, days: { mon9: mon, tue9: tue, wed9: wed, thu9: thu, fri9: fri } };
+  /* ================= Saturday ================= */
+  const sat = (() => {
+    const at = (has, cb = every) => C.sat9.model({ has, cb }), P = C.sat9.calc, total = has => at(has).slice(1).reduce((a, x) => a + x.done, 0);
+    return {
+      day: 'Saturday', dd: 'Sat', num: 68, level: 'Hardest', pips: 5, wk: 'Hardest', mins: 6,
+      company: 'Wildroam Campers', name: 'Wildroam', art: 'camper', chart: { lo: -80000, hi: 200000 },
+      pills: ['Camper vans', '14 staff', 'Trading 8 years', 'Plenty of orders'],
+      hook: 'It has more orders than it can keep up with, and nowhere left to park. So where has all the money gone?',
+      lede: 'Wildroam turns plain vans into campers with beds, sinks and pop-up roofs. People happily pay £48,000 for one. It has customers, skilled fitters and a good name, and it’s about to run out of cash.',
+      feature: { h: 'Eleven in the yard', p: 'Wildroam buys a van the day each order comes in. Right now there are 11 in the yard, and every one is half built. Three are waiting for a roof. Two have no sink. One has been waiting nine weeks for a door handle. Fitters hop from van to van, doing whatever they have the parts for.',
+        rows: [['Each month', 'Vans started', '3 or 4'], ['Each month', 'Campers finished', '3'], ['In the yard', 'Half-built vans', '11']] },
+      numbers: [['Cash in the bank', '£28,000'], ['{{overdraft|Overdraft}} limit', '£40,000'], ['Each camper', 'Sells for £48,000', 'Customers pay £5,000 when you buy the van, and the rest when it’s finished'], ['Making one', 'Costs £32,000', 'A van for £23,000 and £9,000 of parts, so £16,000 is left'], ['Wages and workshop', '£53,000 a month'], ['Pop-up roofs', 'All from one factory in Germany']],
+      fcNote: 'Month-end bank balance if nothing changes: it buys more vans than it finishes, every single month. On this forecast, Wildroam goes past its limit in month 5.',
+      notes: [['I rang the roof factory about our next delivery. The answerphone says they’re “moving to bigger premises”. It doesn’t say when.', 'Suki, workshop']],
+      rule: 'If the balance ends any month below −£40,000, the bank pulls the overdraft and Wildroam goes into {{administration|administration}}.',
+      job: 'Keep Wildroam going for six months, and keep as much of its profit and goodwill as you can.',
+      glance: [['Cash now', '£28,000'], ['Overdraft limit', '−£40,000'], ['Each camper', 'Sells for £48,000, leaves £16,000'], ['Paid when it’s finished', '£43,000 of the £48,000'], ['Started', '3 or 4 a month'], ['Finished', '3 a month'], ['In the yard', '11, all half built'], ['Wages and workshop', '£53,000 a month']],
+      diag: {
+        stuck: ['Its cash is stuck in vans it has started but not finished', 'Cash in the yard', 'good', 'Spot on', 'It has spent £27,000 on each of the 11 vans in the yard, and customers won’t pay the rest until they’re finished. That’s £297,000 of {{wip|work in progress}}. Each new van adds to the pile, and makes all the others wait longer.'],
+        orders: ['Not enough people want to spend this much on a camper', 'Too few orders', 'bad', 'Not this', 'Three or four orders come in every month, which is more than it finishes. More orders would make it worse, because each one buys another van to stand in the yard.'],
+        roof: ['Every pop-up roof it needs comes from one single factory abroad', 'One roof factory', 'meh', 'Half right', 'That’s a real risk, and worth fixing. But only three of the 11 vans are waiting for a roof. The other eight are waiting for sinks, door handles and somebody to finish them.'],
+        cheap: ['It doesn’t charge enough for the work that goes into a camper', 'Low prices', 'bad', 'Not this', 'Each one leaves £16,000 after the van and the parts, so four a month would easily pay the £53,000 of bills. It only finishes three.']
+      },
+      judge: { stuck: 'You named the real problem: its cash is stuck in vans it has started but not finished.', roof: 'Half right. One roof factory is a risk, but most of the 11 vans are waiting for something else.', orders: 'The real problem was half-built vans, not orders.', cheap: 'The real problem was half-built vans, not prices.' },
+      moves: {
+        unit: { t: 'Rent a bigger workshop', short: 'Bigger workshop', d: 'Room for eight more vans, so you can start one more every month. £6,000 a month of extra rent.', w: 'From month 1' },
+        fitters: { t: 'Hire two more fitters', short: 'Two more fitters', d: '£5,800 a month. They should help you finish one more camper every other month.', w: 'From month 1' },
+        loan: { t: 'Borrow £50,000 from the bank', short: 'Bank loan', d: 'Paid back over four years, at £1,290 a month with interest.', w: 'Now' },
+        second: { t: 'Find a second roof maker', short: 'Second roof maker', d: 'A firm in Wales can make them for £500 more each. £3,000 now for the moulds.', w: 'From month 2', term: ['supplierpower', 'What’s supplier power?'] },
+        dearer: { t: 'Charge 5% more', short: '5% dearer', d: 'New customers pay £50,400. Everyone who has already ordered pays the old price.', w: 'New orders only' },
+        stock: { t: 'Buy six spare roofs', short: 'Spare roofs', d: '£14,400 now, to keep on a shelf. Long vans and short vans need different ones, so you’ll have to guess.', w: 'Now' },
+        flow: { t: 'Finish vans before you buy more', short: 'Finish first', d: 'Buy no vans this month. After that, never have more than five on the go, and only start one when every part for it is on the shelf.', w: 'From month 1', term: ['wip', 'What’s work in progress?'] },
+        sell: { t: 'Sell four of the half-built vans', short: 'Sell four vans', d: 'Another firm will pay £22,000 each. Four customers get their £5,000 back, and start their wait again somewhere else.', w: 'Now', who: 'four customers who’d waited months' }
+      },
+      clash: { 'second|stock': 'with a second roof maker, you don’t need a shelf full of spares', 'unit|flow': 'one makes room for more half-built vans, and the other clears them out' },
+      cb: [{
+        text: 'The German factory that makes Wildroam’s pop-up roofs is moving to its bigger premises. It won’t send any roofs for ten weeks.', status: 'Month 3: no roofs', past: 'In month 3 the German roof factory moved, and sent nothing for ten weeks.',
+        line(h, past) {
+          const M = at(h), n = M[3].done, words = ['no', 'one', 'two', 'three', 'four', 'five', 'six'];
+          if (h('second')) return past ? `The Welsh firm needed a few weeks to speed up, so you finished ${words[n]} campers that month. Then its roofs kept coming, and so did your campers.` : `The Welsh firm needs a few weeks to speed up, so you finish ${words[n]} campers this month. After that, its roofs keep coming.`;
+          if (h('flow') && h('stock')) return past ? 'Every van in the yard already had its roof, and four of your spares fitted the next ones. That kept your fitters busy into month 5.' : 'Every van in the yard already has its roof, and four of your spares fit the next ones. That should keep your fitters busy into month 5.';
+          if (h('flow')) return past ? `Every van in the yard already had its roof, so you finished ${words[n + M[4].done]} more campers. After that there was nothing to build, and you couldn’t start again until month 5.` : `Every van in the yard already has its roof, so you can finish ${words[n + M[4].done]} more campers. After that there’s nothing to build until the roofs come back.`;
+          if (h('stock')) return past ? 'Four of your spare roofs fitted, so you could keep finishing campers for a while. But new vans were still arriving faster than campers left.' : 'Four of your spare roofs will fit, so you can keep finishing campers for a while. But new vans are still arriving faster than campers leave.';
+          return past ? `You could finish only ${words[n]} campers that month, and ${words[M[4].done]} the month after. New vans kept arriving in the yard all the same.` : `You can finish only ${words[n]} campers this month, and ${words[M[4].done]} next month. New vans keep arriving in the yard all the same.`;
+        }
+      }],
+      marks({ seen, has }) { return seen ? [{ at: 3, label: has('second') ? 'Roofs from Wales' : 'No roofs' }] : []; },
+      verdict(id, r, has) {
+        const ok = r.survived, flow = has('flow');
+        switch (id) {
+          case 'flow':
+            if (has('second')) return ['good', 'Fixed it', `The yard went from 11 vans to 5. Fitters stopped hopping between them and finished 4 campers a month instead of 3, and each one brought in £43,000. In two months the balance went from £28,000 to ${gbp(r.own[2])}. The money had been standing in the yard all along.`];
+            return ['good', 'The key move', `In two months the yard went from 11 vans to ${at(has)[2].yard}, and the balance went from £28,000 to ${gbp(r.own[2])}. But ${has('stock') ? 'four spare roofs didn’t last long' : 'when the roofs stopped, so did you'}. From month 4 to month 6 you finished only ${at(has).slice(4).reduce((a, x) => a + x.done, 0)} campers, when you could have finished 12.`];
+          case 'second':
+            if (flow) return ['good', 'Smart extra', `The Welsh roofs cost £500 more each, plus £3,000 for the moulds. But you finished ${total(has)} campers in six months. With only the German roofs it would have been ${total(h => h === 'flow')}, and each one leaves £16,000.`];
+            return ['good', ok ? 'Half the answer' : 'Right idea', 'You had roofs when nobody else did. But you were still starting more vans than you finished, so every month more cash went into the yard than came out of it.'];
+          case 'unit': return ['bad', ok ? 'Room for more problems' : 'Made it worse', `A bigger yard just filled up with more half-built vans. By month ${ok ? 6 : r.breach} there were ${at(has)[ok ? 6 : r.breach].yard} of them, and they’d swallowed the rent, the wages and the overdraft.`];
+          case 'fitters': return flow ? ['meh', 'Not much to do', 'They were good, and they were quick. But with no roofs to fit, there was nothing for them to finish. They cost £34,800 over six months, and you finished just one more camper.']
+            : ['meh', ok ? 'Helped a little' : 'Not enough', 'You finished an extra camper every other month. But with so many vans on the go, there were just more people hopping between them and waiting for the same parts.'];
+          case 'loan': return flow ? ['meh', 'You didn’t need it', 'Once the yard was cleared, you had more cash than you knew what to do with. The loan just sat on top of it, costing £440 a month in interest.']
+            : ['meh', ok ? 'Bought some time' : 'Not enough', r.breach && r.breach <= 3 ? 'The yard swallowed all of it within three months. A loan can fill a hole, but it doesn’t stop you digging.' : 'It bought you some time, and then the yard swallowed that too. A loan can fill a hole, but it doesn’t stop you digging.'];
+          case 'dearer': {
+            const M = at(has).slice(1), n = M.reduce((a, x) => a + x.dear, 0);
+            if (!ok) return ['meh', 'Too slow', `Everyone who’d already ordered paid the old price. With so many vans in the queue, the first camper at the new price wouldn’t be finished until month 5. The money ran out in month ${r.breach}.`];
+            return ['meh', 'A small extra', `Everyone who’d already ordered paid the old price, so it took until month ${M.find(x => x.dear).m} to finish the first camper at the new one. In all, ${n} of them brought in an extra ${gbp(n * P.price * P.up)}.`];
+          }
+          case 'stock': return flow ? ['good', 'Bought some time', 'Four of the six fitted, so you could finish four campers when nobody else had a roof to put on. Then they ran out, and the German factory still wasn’t sending any.']
+            : ['meh', ok ? 'Helped a little' : 'Not enough', 'They helped for a while when the roofs stopped. But £14,400 of roofs on a shelf is more cash standing still, and Wildroam had far too much of that already.'];
+          case 'sell': return flow ? ['meh', 'Sold too soon', 'It brought in £68,000 at once. But each van had cost you £27,000, and you sold it for £22,000. If you’d finished those four instead, each would have brought in £43,000, for £5,000 more of parts.']
+            : ['bad', ok ? 'Quick cash, slow loss' : 'Not enough', 'It brought in £68,000 at once. But you lost £5,000 on each van and let down four customers. And you were still starting more vans than you finished, so the yard soon filled up again.'];
+        }
+        return ['meh', '', ''];
+      },
+      noMoves: r => `With no moves, Wildroam went on buying vans it couldn’t finish. When the roofs stopped, hardly anything left the yard, and the balance went past the limit in month ${r.breach}.`,
+      clue: 'So the curveball came: the roof factory moved, and sent nothing for ten weeks. Suki’s note about the answerphone was the warning. When only one firm makes a part you can’t do without, a small change for them is a big one for you. And with all its cash in the yard, Wildroam had nothing to wait it out with.',
+      lesson: ['Stop starting, start finishing', ['A half-built camper is an expensive thing to own. You’ve paid for the van, the parts and the work, and you can’t sell any of it yet. That’s {{wip|work in progress}}. With 11 on the go and 3 finished a month, each one takes nearly four months. With 5 on the go and 4 finished, it takes about five weeks.', 'That’s the heart of {{lean|lean production}}: don’t start a job until you can finish it. It feels wrong to keep a new order waiting. But fitters who aren’t hopping about get more done, customers get their campers sooner, and the cash comes out of the yard and back into the bank.']],
+      best: ideal => `Finish the vans in the yard before you buy any more, and find a second roof maker. The yard drops from 11 vans to 5, fitters finish 4 a month instead of 3, and the cash comes flooding back. When the German roofs stop, the Welsh ones keep coming. The balance never goes below ${gbp(ideal.lowOwn)}.`,
+      bestName: 'finishing first and a second roof maker',
+      words: ['wip', 'lean', 'workingcapital', 'productivity', 'supplierpower', 'cashflow'],
+      terms: {
+        lean: ['Lean production', 'Making things with as little waste as possible: no piles of stock, no waiting about, and nothing started until it’s needed. Japanese car makers made it famous.']
+      },
+      profitTail: lostTail,
+      everyone: 'staff, suppliers and customers'
+    };
+  })();
+
+  /* ================= Sunday ================= */
+  const sun = (() => {
+    const at = (has, cb = every) => C.sun9.model({ has, cb }), P = C.sun9.calc;
+    /* what a fall in the pound costs over months 2 to 6, without a fixed rate */
+    const fell = has => -at(h => h !== 'hedge' && has(h)).slice(2).reduce((a, x) => a + x.fx, 0);
+    const pct = v => Math.round(v * 100);
+    return {
+      day: 'Sunday', dd: 'Sun', num: 69, level: 'Big case', pips: 4, wk: 'Big case', mins: 8,
+      company: 'Butterwick Tea Rooms', name: 'Butterwick', art: 'tearoom', chart: { lo: -50000, hi: 80000 },
+      pills: ['Tea rooms', '9 in England', '4 in Melbourne', 'Trading 27 years'],
+      hook: 'It’s loved at home and empty in Australia. It’s three in the morning, and the phone is ringing again. What now?',
+      lede: 'Butterwick’s nine English tea rooms are famous for their cream teas. A year ago it borrowed money and opened four more in Melbourne, Australia. The English ones make £14,000 a month. The Australian ones lose all of it, and more.',
+      feature: { h: 'Scones at four', p: 'In Melbourne, Butterwick has the same menu, the same china and the same opening hours as it does in Yorkshire: 10 until 6. But cafés there are full by 7am, sell brunch and very good coffee, and shut at 3. At four o’clock, when the scones come out, the street is empty.',
+        rows: [['Nine in England', 'Profit each month', '£14,000', 'in'], ['Four in Melbourne', 'Loss each month', '−£18,000'], ['Each month', 'Repaying the Australian bank', '−£6,000']] },
+      numbers: [['Cash in the bank', '£28,000'], ['{{overdraft|Overdraft}} limit', '£20,000'], ['England', 'Makes £14,000 a month', 'And £700 less each month, as tired managers answer Melbourne’s calls all night'], ['Melbourne', 'Loses £18,000 a month', 'Each tea room takes £20,000, and loses £4,500'], ['Bank loan', '£6,000 a month', 'Borrowed in Australia, so it’s repaid in Australian dollars'], ['In all', 'Loses £10,000 a month']],
+      fcNote: 'Month-end bank balance if nothing changes: Melbourne keeps losing money, and England slips a little every month. On this forecast, Butterwick goes past its limit in month 5.',
+      notes: [['Melbourne’s bill for flour and butter is £300 more than last month. They ordered exactly the same amount.', 'Olive, head office'], ['Jarrah rang again. It was lunchtime there and three in the morning here. They’ve run all four on their own for a year, and they sounded worn out.', 'Martin, York tea room']],
+      rule: 'If the balance ends any month below −£20,000, the bank pulls the overdraft and Butterwick goes into {{administration|administration}}.',
+      job: 'Keep Butterwick going for six months, and keep as much of its profit and goodwill as you can. Today you can pick up to three moves.',
+      glance: [['Cash now', '£28,000'], ['Overdraft limit', '−£20,000'], ['Nine in England', 'Make £14,000 a month, slipping'], ['Four in Melbourne', 'Lose £18,000 a month'], ['Loan', '£6,000 a month in Australian dollars'], ['Melbourne’s menu', 'The same as in Yorkshire'], ['Who runs Melbourne', 'Jarrah, alone'], ['In all', 'Loses £10,000 a month']],
+      diag: {
+        far: ['Melbourne is much too far away to run from an office in England', 'Too far away', 'meh', 'Half right', 'It’s hard work. When Melbourne is busy, head office is asleep. But a well-run tea room that nobody wants is still a tea room that nobody wants. First ask why customers aren’t coming in.'],
+        same: ['It took its English tea rooms abroad without changing a thing', 'Nothing was changed', 'good', 'Spot on', 'Same menu, same china, same hours. Melbourne already has some of the best cafés in the world, and people there want brunch and great coffee at seven, not scones at four. What works at home doesn’t always travel.'],
+        pound: ['The pound is too weak, so everything in Australia costs too much', 'A weak pound', 'bad', 'Not this', 'It adds to the bill. But the four tea rooms lose money in Australian dollars too, so a stronger pound would only make the losses look smaller.'],
+        small: ['Four tea rooms aren’t enough to get noticed in a big city', 'Too few tea rooms', 'bad', 'Not this', 'People have noticed. They stop, read the menu, and go next door for eggs and a flat white. A fifth tea room would just be a fifth one to walk past.']
+      },
+      judge: { same: 'You named the real problem: it took its English tea rooms abroad without changing a thing.', far: 'Half right. Distance makes it harder, but the menu is why they’re empty.', pound: 'The real problem was that nothing had been changed for Melbourne, not the pound.', small: 'The real problem was that nothing had been changed for Melbourne, not the number of tea rooms.' },
+      moves: {
+        adverts: { t: 'Advertise afternoon tea in Melbourne', short: 'Adverts', d: 'Posters and videos about scones, clotted cream, and whether the jam goes on first. £6,000 a month.', w: 'Every month' },
+        local: { t: 'Let Melbourne write its own menu', short: 'Local menu', d: 'Brunch, proper coffee and tables outside, open from 7 until 3. The scones can stay. £12,000 for coffee machines, menus and outdoor tables.', w: 'From month 2', term: ['adapt', 'What’s adapting?'] },
+        closeall: { t: 'Close all four and come home', short: 'Close all four', d: '£24,000 in each of months 1 and 2, to end the leases and pay off the staff. The loan still has to be repaid.', w: 'Months 1 and 2', term: ['redundancy', 'What’s redundancy?'], who: 'everyone who worked in Melbourne' },
+        sydney: { t: 'Open a fifth tea room in Sydney', short: 'Sydney', d: 'Get the name known in a second city. £32,000 in each of months 1 and 2.', w: 'Opens in month 3' },
+        hedge: { t: 'Fix the exchange rate', short: 'Fixed rate', d: 'Pay the bank £2,000, and send money to Australia at today’s rate for six months, whatever the pound does.', w: 'Now', term: ['exchange', 'What’s an exchange rate?'] },
+        partner: { t: 'Bring in a local partner', short: 'Local partner', d: 'A Melbourne café group pays £8,000 for half of the four tea rooms. It helps Jarrah run them, and takes half of any profit or loss.', w: 'From month 2', term: ['jointventure', 'What’s a joint venture?'] },
+        boss: { t: 'Send your best manager out there', short: 'Send a manager', d: '£4,500 a month for pay, flights and a flat. The tea room they leave behind will miss them.', w: 'From month 1' },
+        closetwo: { t: 'Close the two weakest in Melbourne', short: 'Close two', d: '£18,000 now, to end two leases and pay off the staff. Those two lose £5,400 a month each.', w: 'From month 2', who: 'half of your Melbourne staff' },
+        prices: { t: 'Put up prices in England by 4%', short: 'Dearer teas at home', d: 'A cream tea goes from £12.50 to £13. The nine tea rooms take £234,000 a month between them.', w: 'Now', term: ['ped', 'What’s price elasticity?'] },
+        rent: { t: 'Pay rent as a share of sales', short: 'Rent from sales', d: 'Two of the four landlords will take 20% of sales instead of £6,000 a month. £1,500 for lawyers.', w: 'From month 2' }
+      },
+      clash: {
+        'adverts|closeall': 'there’d be nothing left in Melbourne to advertise', 'local|closeall': 'there’d be nobody left in Melbourne to cook it', 'closeall|sydney': 'you can’t come home and open in Sydney', 'closeall|partner': 'there’d be nothing left to share with a partner',
+        'closeall|boss': 'there’d be nothing left in Melbourne to manage', 'closeall|closetwo': 'closing all four already includes those two', 'closeall|rent': 'there’d be no rent left to pay', 'sydney|closetwo': 'it makes no sense to close two and open another'
+      },
+      cb: [{
+        text: 'The pound has had a terrible month. An Australian dollar now costs 12% more than it did, so every bill Butterwick pays in Australia has gone up with it.', status: 'Month 2: the pound falls', past: 'In month 2 the pound fell, and every Australian dollar cost 12% more.',
+        line(h, past) {
+          if (h('hedge')) return past ? 'You’d fixed the rate for six months, so it made no difference to you.' : 'You’ve fixed the rate for six months, so it makes no difference to you.';
+          const v = near(-at(h)[2].fx, 100);
+          if (h('closeall')) return past ? `With the four tea rooms closed, only the loan was still paid in Australian dollars. That cost ${v} a month more.` : `With the four tea rooms closed, only the loan is still paid in Australian dollars. That costs ${v} a month more.`;
+          if (h('partner')) return past ? `Your partner paid their half of the difference, so it cost you ${v} more that month.` : `Your partner pays their half of the difference, so it costs you ${v} more this month.`;
+          return past ? `It added ${v} to that month’s bill for Melbourne.` : `It adds ${v} to this month’s bill for Melbourne.`;
+        }
+      }, {
+        text: 'Jarrah ran Melbourne for a year with head office fast asleep whenever anything went wrong. It’s been too much for one person.', status: 'Month 4: Jarrah’s had enough', past: 'Jarrah had run Melbourne for a year with head office fast asleep whenever anything went wrong.',
+        line(h, past) {
+          if (h('closeall')) return past ? 'But the four tea rooms had closed, and Jarrah already had another job.' : 'But the four tea rooms have closed, and Jarrah already has another job.';
+          if (h('partner')) return past ? 'But your partner’s managers had been sharing the work since month 2, so Jarrah took a holiday instead of leaving.' : 'But your partner’s managers have been sharing the work since month 2, so Jarrah takes a holiday instead of leaving.';
+          if (h('boss')) return past ? 'In month 4 Jarrah resigned. The manager you’d sent kept things going, but the tea rooms still lost 10% of their sales, and finding someone new cost £6,000.' : 'Jarrah resigns. The manager you sent keeps things going, but the tea rooms still lose 10% of their sales, and finding someone new costs £6,000.';
+          return past ? 'In month 4 Jarrah resigned. With nobody in charge, the tea rooms lost a quarter of their sales, and finding someone new cost £6,000.' : 'Jarrah resigns. With nobody in charge, the tea rooms lose a quarter of their sales, and finding someone new costs £6,000.';
+        }
+      }],
+      marks({ seen, has }) {
+        const out = [];
+        if (seen >= 1) out.push({ at: 2, label: 'Pound falls' });
+        if (seen >= 2 && !has('closeall')) out.push({ at: 4, label: has('partner') ? 'Jarrah stays' : 'Jarrah leaves' });
+        return out;
+      },
+      verdict(id, r, has) {
+        const ok = r.survived, last = ok ? 6 : r.breach, x = at(has), menu = has('local'), pal = has('partner');
+        switch (id) {
+          case 'local':
+            if (!ok) return ['good', 'Right idea', last < 3 ? 'A menu made for Melbourne was just what it needed. But your other moves left too little cash for anyone to try it.' : 'Brunch and good coffee brought people in at last. But then Jarrah left, and your other moves had used up the cash that would have seen you through.'];
+            if (pal) return ['good', has('prices') ? 'Fixed it' : 'The key move', `Brunch, good coffee and tables outside changed everything. By month 6 sales in Melbourne were ${pct(x[6].up)}% higher, and the tea rooms made a profit for the first time. People still ordered the scones. They just ordered them at nine.`];
+            return ['good', 'The key move', `Brunch and good coffee brought people in at last, and by month 3 sales were up ${pct(x[3].up)}%. But Jarrah was still doing it all alone. When Jarrah left, ${has('boss') ? 'the manager you’d sent stopped it falling apart, but' : 'a quarter of the sales went too, and'} it took months to recover.`];
+          case 'partner':
+            if (!ok) return ['good', 'Right idea', last < 2 ? 'Your partner was due to join in month 2. But your other moves had already spent more than Butterwick had.' : 'Half of the losses were now somebody else’s, and Jarrah had help at last. But your other moves had spent more than Butterwick had.'];
+            if (menu) return ['good', has('prices') ? 'Smart extra' : 'The other half', 'The partner knew which suppliers to ring, and was awake when Melbourne was. Jarrah stayed, and the English managers got some sleep. Giving away half of the profit was a fair price for giving away half of the risk.'];
+            return ['good', 'Half the answer', `Half of the losses were now somebody else’s. Jarrah stayed, and the English managers got some sleep. But with the same old menu, Butterwick’s half was still losing ${near(-x[6].away, 100)} a month.`];
+          case 'prices':
+            if (ok) return ['good', menu && pal ? 'Paid for the change' : 'Helped', 'Regulars grumbled, and nearly all of them came back. After losing a few customers, it was worth about £3,000 a month, from the part of the business that was already working.'];
+            return ['meh', 'Not enough', 'After losing a few customers, it was worth about £3,000 a month. But the English tea rooms can’t keep paying for the ones in Melbourne, which lose far more than that.'];
+          case 'closeall': return ok ? ['meh', 'Stopped the losses', `It cost £48,000 to leave, and everyone in Melbourne lost their job. ${r.saved ? 'Without your stake, Butterwick couldn’t have paid for it. The losses did stop. But you' : 'But the losses stopped, and the English managers got some sleep. It was safe. You also'} gave up on four good shops that only needed a different menu.`]
+            : ['meh', 'Too much, too fast', `Ending four leases and paying off all the staff cost £48,000 in two months. That’s more than Butterwick had, and it ran out in month ${r.breach}.`];
+          case 'closetwo': return ['meh', ok ? 'Smaller, not better' : 'Not enough', `It stopped £10,800 a month of losses, but it cost £18,000 and half of your Melbourne staff their jobs. ${menu ? 'And those two never got the chance to try the new menu.' : 'The two that were left still had the wrong menu.'}`];
+          case 'sydney': return ['bad', 'Made it worse', r.saved ? 'Opening in Sydney cost £64,000, and then it lost £3,000 a month, just like the others. Only your stake kept Butterwick going. Get four right before you open a fifth.' : `Opening in Sydney cost £64,000, and Butterwick ran out of money in month ${last}, before anyone there had tasted a scone. Get four right before you open a fifth.`];
+          case 'adverts': return ['bad', ok ? 'Money for nothing' : 'Made it worse', `People in Melbourne know what a scone is. They just don’t want one at that time of day. £6,000 a month of adverts brought in about ${near(x[3].n * P.sales * P.adMore[3] * (1 - P.food) * (pal ? 1 - P.partnerShare : 1), 100)} after the cost of food${pal ? ' and your partner’s half' : ''}.`];
+          case 'boss': return ['meh', ok ? 'A dear pair of hands' : 'Not enough', pal ? 'They worked hard. But with a partner on the spot, there was little left for them to do, and it cost £6,000 a month once you count the tea room they’d left behind.'
+            : `They worked hard, and sales went up a little. But it cost £6,000 a month once you count the tea room they’d left behind, and ${menu ? 'the new menu was doing most of the work' : 'even the best manager can’t sell a menu that people don’t want'}.`];
+          case 'hedge': return ['meh', ok ? 'Steady, not better' : 'Not enough', last < 2 ? 'The money ran out before the pound had even fallen.' : last < 3 ? 'It kept the bills steady when the pound fell. But the money ran out before that could make much difference.' : `It cost £2,000, and by month ${last} it had saved about ${near(-at(h => h !== 'hedge' && has(h)).slice(2, last + 1).reduce((a, y) => a + y.fx, 0), 100)}. It’s good to know what your bills will be. But a steady exchange rate doesn’t bring anyone in for tea.`];
+          case 'rent': {
+            const first = x[2].rentCut * (pal ? 1 - P.partnerShare : 1), now = x[Math.min(6, last)].rentCut * (pal ? 1 - P.partnerShare : 1);
+            if (last < 3) return ['meh', 'Not enough', 'It would have helped a little every month. But the money had already gone somewhere else.'];
+            if (menu) return ['meh', ok ? 'Good while it’s quiet' : 'Not enough', `It saved you about ${near(first, 100)} in month 2, when the tea rooms were quiet. But rent like this goes up when your sales do. ${now <= 0 ? 'By month 6 you were paying more than the old rent.' : `${ok ? 'By month 6' : `By month ${last}`} it saved about ${near(now, 100)} a month.`}`];
+            return ['meh', ok ? 'Softened the blow' : 'Not enough', `It saved you about ${near(first, 100)} a month${pal ? ', and your partner the same' : last < 4 ? '' : ', and more once Jarrah had left'}. It’s rent that goes down when you’re quiet. But it doesn’t fix why you’re quiet.`];
+          }
+        }
+        return ['meh', '', ''];
+      },
+      noMoves: r => `With no moves, Melbourne went on serving scones to an empty street. The pound fell, then Jarrah left, and the balance went past the limit in month ${r.breach}.`,
+      clue: 'So two curveballs came. The pound fell in month 2: Olive’s bigger bill for the same flour was the first sign of it. Then Jarrah had had enough, and those calls at three in the morning were the warning. A local partner softened both of them, by taking on half of the losses and half of the work.',
+      lesson: ['Take your ideas, not your menu', ['Going abroad means {{adapt|adapting}}. Keep what’s really yours, like the welcome and the baking, and let local people change the rest. Even the biggest names get this wrong. In 2008 the world’s largest coffee chain shut 61 of its 84 cafés in Australia, a country that already had plenty of great coffee.', 'A {{jointventure|joint venture}} means giving up half of the profit. But it also gives away half of the risk, and brings in someone who knows the streets, the suppliers and the customers, and who’s awake when you’re asleep. That’s why so many firms go abroad with a partner.']],
+      best: ideal => `Let Melbourne write its own menu, bring in a local partner, and charge 4% more in England. The tea rooms fill up at breakfast. The partner takes on half of the risk and the phone calls. And the nine English tea rooms help to pay for it all. The balance never goes below ${gbp(ideal.lowOwn)}.`,
+      bestName: 'the local menu, the partner and dearer teas at home',
+      words: ['adapt', 'jointventure', 'exchange', 'ped', 'fixedcosts', 'delegation'],
+      terms: {
+        adapt: ['Adapting to local markets', 'Changing a product, or how it’s sold, to suit each country. Think global, act local: it’s sometimes called glocalisation.'],
+        exchange: ['Exchange rate', 'How much one currency is worth in another. When the pound falls, anything a British business pays for abroad takes more pounds.'],
+        ped: ['Price elasticity of demand', 'How much demand changes when the price changes. At −1, a 4% price rise loses 4% of customers. Revenue hardly moves, but there’s less food to buy, so profit goes up.']
+      },
+      profitTail: lostTail,
+      peopleWho: 'your Melbourne staff',
+      everyone: 'staff, customers and landlords'
+    };
+  })();
+
+  return { terms, days: { mon9: mon, tue9: tue, wed9: wed, thu9: thu, fri9: fri, sat9: sat, sun9: sun } };
 };
 if (typeof module !== 'undefined') module.exports = WORDS9;
