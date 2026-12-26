@@ -25,19 +25,21 @@ const right = p => RANK.right(p);
 const fresh = () => ({ o: P.firms.map((f, k) => k), t: [], lock: [0, 0, 0, 0, 0], st: 'play' });
 const rec = () => Store.peek(DAY, 'rank') || fresh();
 const M = U.MINUS;
-/* a figure in a column: money in short (£56k, £1.46m, £4.50), a count (3,600), a change (+10%) or a rate (45%) */
+/* a figure in a column: money in short (£56k, £1.46m, £4.50), a count (3,600), a change (+10%) or a rate (45%).
+   One small figure that has to be written out (£1,200) means its whole column is (£2,000, not £2k) */
 const trim = (v, d) => String(+v.toFixed(d));
-function money(v) {
+const inFull = c => P.firms.some(f => { const a = Math.abs(f[2 + c]); return a > 1000 && a < 10000 && a % 1000 !== 0; });
+function money(v, full) {
   const a = Math.abs(v), s = v < 0 ? M : '';
   if (a >= 1e6) return `${s}£${trim(a / 1e6, 2)}m`;
-  if (a >= 1000 && a % 1000 === 0) return `${s}£${a / 1000}k`;
+  if (a >= 1000 && a % 1000 === 0 && !(full && a < 10000)) return `${s}£${a / 1000}k`;
   if (a >= 10000) return `${s}£${trim(a / 1000, 1)}k`;
   if (a >= 1000) return `${s}£${a.toLocaleString('en-GB')}`;
   return `${s}£${Math.round(a) === a ? a : a.toFixed(2)}`;
 }
 const count = v => (v < 0 ? M : '') + Math.abs(v).toLocaleString('en-GB');
 const change = v => (v > 0 ? '+' : v < 0 ? M : '') + Math.abs(v) + '%';
-const cell = (v, fmt) => (fmt === 'n' ? count(v) : fmt === 'p' ? change(v) : fmt === 'r' ? `${v}%` : money(v));
+const cell = (v, c) => { const fmt = P.cols[c][1]; return fmt === 'n' ? count(v) : fmt === 'p' ? change(v) : fmt === 'r' ? `${v}%` : money(v, inFull(c)); };
 /* the measure itself, as the answer shows it */
 function shown(v, p = P) {
   const u = p.unit;
@@ -56,8 +58,8 @@ function rows(r, done) {
   const ok = right(P);
   return r.o.map((k, pos) => {
     const f = P.firms[k], lk = done ? ok[pos] === k : r.lock[pos], sel = picked === pos;
-    const figs = P.cols.map(([, fmt], c) => `<span class="pk-n">${cell(f[2 + c], fmt)}</span>`).join('');
-    const said = P.cols.map(([lab, fmt], c) => `${lab} ${U.plain(cell(f[2 + c], fmt))}`).join(', ');
+    const figs = P.cols.map((col, c) => `<span class="pk-n">${cell(f[2 + c], c)}</span>`).join('');
+    const said = P.cols.map(([lab], c) => `${lab} ${U.plain(cell(f[2 + c], c))}`).join(', ');
     const label = `${pos + 1}. ${f[0]}, ${f[1]}. ${said}.${done ? ` ${P.measure} ${U.plain(shown(value(P, f)))}.` : ''}${lk ? ' In the right place.' : ''}${sel ? ' Picked up: tap another firm to swap.' : ''}`;
     return `<li><button type="button" class="pk-r${lk ? ' lk' : ''}${sel ? ' sel' : ''}${done && !lk ? ' bad' : ''}" data-act="pkpick" data-pos="${pos}" aria-label="${esc(label)}"${done || lk ? ' disabled' : ''}>
       <span class="pk-pos" aria-hidden="true">${lk ? ic('check', 15) : pos + 1}</span>
@@ -66,14 +68,14 @@ function rows(r, done) {
 }
 /* the working for one firm, for the review: 45 ÷ 150 × 100 = 30% */
 function working(f) {
-  const v = f.slice(2).map((x, c) => U.plain(cell(x, P.cols[c][1]))), n = P.num, d = P.den;
+  const v = f.slice(2).map((x, c) => U.plain(cell(x, c))), n = P.num, d = P.den;
   const sum = {
     pct: () => `${v[n]} ÷ ${v[d]} × 100`, div: () => `${v[n]} ÷ ${v[d]}`, days: () => `${v[n]} ÷ ${v[d]} × 365`,
     growth: () => `(${v[1]} − ${v[0]}) ÷ ${v[0]} × 100`, sub: () => `${v[0]} − ${v[1]}`, mul: () => `${v[0]} × ${v[1]}`,
     acid: () => `(${v[0]} − ${v[1]}) ÷ ${v[2]}`, be: () => `${v[0]} ÷ (${v[1]} − ${v[2]})`, opm: () => `(${v[1]} − ${v[2]}) ÷ ${v[0]} × 100`,
     roce: () => `${v[0]} ÷ (${v[1]} + ${v[2]}) × 100`, mos: () => `(${v[0]} − ${v[1]}) ÷ ${v[0]} × 100`, ped: () => `${v[1]} ÷ ${v[0]}`,
     cut: () => `${v[0]} × ${v[1]}`, yed: () => `${v[1]} ÷ ${v[0]}`, tc: () => `(${v[0]} − ${v[1]}) × ${v[2]}`, dep: () => `(${v[0]} − ${v[1]}) ÷ ${v[2]}`,
-    sum: () => `${v[0]} ${f[3] < 0 ? '−' : '+'} ${U.plain(cell(Math.abs(f[3]), P.cols[1][1]))}`, ev: () => `${v[0]} × ${v[1]} − ${100 - f[2]}% × ${v[2]}`,
+    sum: () => `${v[0]} ${f[3] < 0 ? '−' : '+'} ${U.plain(cell(Math.abs(f[3]), 1))}`, ev: () => `${v[0]} × ${v[1]} − ${100 - f[2]}% × ${v[2]}`,
     npv: () => `${v[1]} × ${v[2]} − ${v[0]}`, cover: () => `(${v[0]} − ${v[1]}) ÷ ${v[2]}`, tp: () => `(${v[0]} + ${v[1]}) ÷ ${v[2]}`
   }[P.fx]();
   return `${sum} = <b>${shown(value(P, f))}</b>`;
