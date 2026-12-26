@@ -202,10 +202,11 @@ const CASES9 = (() => {
     /* 60 riders take 20,000 orders a month from restaurants to front doors. Zipwheel charges 5.90 a drop and pays riders 4.10.
        They manage 2.2 drops an hour once waiting is counted, so 4.10 a drop is about 9 an hour: under the minimum wage.
        The office, app and insurance cost 31,500. 15 riders leave every month and finding each new one costs 300.
-       Late food loses 300 drops a month. A worker's hour costs 14.24: the minimum wage plus holiday pay.
+       Late food loses 300 drops a month. A worker's hour costs 15: just over the minimum wage plus holiday pay, which is
+       14.24 until April 2027 and 14.80 after it.
        The curveball: a tribunal rules that the riders are workers. Zipwheel owes back pay and must pay by the hour from month 3. */
-    const P = { drops: 20000, lost: 300, fee: 5.9, pay: 4.1, hour: 14.24, dph: 2.2, office: 31500, riders: 60, leave: 15, find: 300,
-      ruled: 2.7, planned: 3, back: 24000, legal: 4000, contractSet: 6000, conLeave: 5, conDrops: [0, 0, 0, 200, 500, 800, 1100],
+    const P = { drops: 20000, lost: 300, fee: 5.9, pay: 4.1, hour: 15, dph: 2.2, office: 31500, riders: 60, leave: 15, find: 300,
+      ruled: 2.85, planned: 3.2, back: 24000, legal: 4000, contractSet: 6000, conLeave: 5, conDrops: [0, 0, 0, 200, 500, 800, 1100],
       batchSet: 5000, batchRun: 900, batchPay: 0.35, batchDph: 0.7, more: 0.5, moreLost: 0.1, bonus: 200, bonusSet: 1500, bonusFull: 200,
       letter: 1500, bikes: 5400, bikeDph: 0.3, bikeLeave: 5, bikePay: 0, cut: 0.4, cutLeave: 8, cutLost: 500, tips: 2000, tipLeave: 3 };
     const model = c => {
