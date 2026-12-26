@@ -88,7 +88,7 @@ const WORDS9 = (f, CASES) => {
       lesson: ['Don’t hide what people love', ['Buttercup’s most valuable thing wasn’t in the recipe. It was a yellow tin that people had reached for since they were children, without ever reading the label. That’s {{brand|brand identity}}. The pouch looked stylish, but it threw 90 years of it away.', 'It happens to big names too. In 2009 one of America’s best-known orange juices swapped its carton for a plain one, lost a fifth of its sales in two months, and changed it back. The £60,000 is a {{sunkcost|sunk cost}}. It’s gone either way, so it’s no reason to keep a look that isn’t working.']],
       best: ideal => `Bring back the yellow tin, and say sorry with a good story. Shoppers can find Buttercup again, old customers hear that it’s back, and Fairbasket has no reason to cut its shelf. By month 6 it sells ${gbp(at(x => ['tin', 'sorry'].includes(x)).shop)} a month, more than before the grey pouch. The balance never goes below ${gbp(ideal.lowOwn)}.`,
       bestName: 'the yellow tin and saying sorry',
-      words: ['brand', 'sunkcost', 'contribution', 'ped', 'ownbrand', 'turnover'],
+      words: ['brand', 'sunkcost', 'contribution', 'ped', 'ownbrand', 'fixedcosts'],
       terms: {
         ped: ['Price elasticity of demand', 'How much demand changes when the price changes. At −0.6, cutting the price by 10% sells only 6% more, so revenue goes down. Demand is price inelastic.'],
         ownbrand: ['Own brand', 'A product a supermarket sells under its own name, usually for less. Someone else makes it, often a company whose own brand is on the same shelf.']
@@ -253,11 +253,181 @@ const WORDS9 = (f, CASES) => {
       terms: {
         reference: ['Reference price', 'The “before” price a shop shows to make today’s price look like a bargain. By law, it has to be a price the product really sold for, and for a fair amount of time.']
       },
-      profitTail: (r, E) => ` Doing nothing would have lost ${gbp(-E.FLOOR)}.`,
+      profitTail: lostTail,
       everyone: 'staff and customers'
     };
   })();
 
-  return { terms, days: { mon9: mon, tue9: tue, wed9: wed } };
+  /* ================= Thursday ================= */
+  const thu = (() => {
+    const at = (has, cb = every) => C.thu9.model({ has, cb }), P = C.thu9.calc;
+    /* what a rider's hour costs for each drop, once they're paid by the hour */
+    const each = x => '£' + (P.hour / x.dph).toFixed(2);
+    const net = x => x.fees - x.pay - x.leave * P.find;
+    return {
+      day: 'Thursday', dd: 'Thu', num: 66, level: 'Tricky', pips: 3, wk: '', mins: 5,
+      company: 'Zipwheel Couriers', name: 'Zipwheel', art: 'courier', chart: { lo: -40000, hi: 45000 },
+      pills: ['Food delivery', '60 riders', 'Trading 5 years', 'Breaking even'],
+      hook: 'Hot food, fast bikes, and a forecast that hardly moves. So why does a quarter of the team leave every month?',
+      lede: 'Zipwheel’s 60 riders carry 20,000 meals a month from restaurants to front doors. It calls them “partners”, not staff. It just about breaks even, and 15 of those partners leave every month.',
+      feature: { h: 'An hour with Luca', p: 'Luca logged in at two o’clock and waited outside a burger bar. One order came. It took 25 minutes and paid £4.10. Luca has to wear the uniform, can’t send a friend instead, and gets fewer orders after saying no to one. The waiting isn’t paid.',
+        rows: [['Each drop', 'What the restaurant pays', '£5.90', 'in'], ['Each drop', 'What the rider gets', '£4.10'], ['Each hour', 'What riders make, counting the waiting', 'About £9']] },
+      numbers: [['Cash in the bank', '£24,000'], ['{{overdraft|Overdraft}} limit', '£30,000'], ['Orders', '20,000 drops a month', 'Late food loses it another 300 every month'], ['Office, app and insurance', '£31,500 a month'], ['Riders leaving', '15 of the 60, every month', 'Finding and training each new one costs £300'], ['Profit', 'None', 'It breaks even, for now']],
+      fcNote: 'Month-end bank balance if nothing changes: orders slip a little every month as food turns up late. On this forecast, Zipwheel never even uses its overdraft.',
+      notes: [['Three of our longest-serving riders have asked for a list of every hour they’ve been logged in. Very politely, and in writing.', 'Esme, rider support']],
+      rule: 'If the balance ends any month below −£30,000, the bank pulls the overdraft and Zipwheel goes into {{administration|administration}}.',
+      job: 'Keep Zipwheel going for six months, and keep as much of its profit and goodwill as you can.',
+      glance: [['Cash now', '£24,000'], ['Overdraft limit', '−£30,000'], ['Orders', '20,000 drops a month'], ['Restaurant pays', '£5.90 a drop'], ['Rider gets', '£4.10 a drop, about £9 an hour'], ['Riders', '60, and 15 leave each month'], ['Office and app', '£31,500 a month'], ['Profit', 'Breaks even']],
+      diag: {
+        rights: ['Its riders work like staff, but get none of the rights', 'Riders without rights', 'good', 'Spot on', 'They wear the uniform, work when the app needs them and can’t send anyone else. In the eyes of the law that makes them {{worker|workers}}, who must get the minimum wage and paid holiday. About £9 an hour and no holiday isn’t close.'],
+        fees: ['It charges restaurants too little for each delivery', 'Low fees', 'bad', 'Not this', '£5.90 a drop is about what its rivals charge, and restaurants already grumble about it. A few pence more won’t make a quarter of the riders stay.'],
+        leaving: ['A quarter of its riders leave and have to be replaced every month', 'Riders leaving', 'meh', 'Half right', 'They do, and new riders don’t know the streets, so food turns up cold. But ask why they go. They make about £9 an hour, with no holiday pay and nothing at all when they’re ill.'],
+        slow: ['Its app is slow, so restaurants are switching to rivals', 'A slow app', 'bad', 'Not this', 'The app does its job. Food is late because a quarter of the riders are in their first month and still learning the streets.']
+      },
+      judge: { rights: 'You named the real problem: riders work like staff, but get none of the rights.', leaving: 'Half right. They leave because they work like staff without the rights.', fees: 'The real problem was how riders are treated, not the fees.', slow: 'The real problem was how riders are treated, not the app.' },
+      moves: {
+        fee: { t: 'Charge restaurants 50p more', short: '50p on each drop', d: 'From £5.90 to £6.40 a drop. About one order in ten will go to a rival.', w: 'Now' },
+        joining: { t: 'Pay new riders to join', short: 'Joining bonus', d: '£200 for everyone who signs up, and £1,500 of adverts now. More riders means fewer late orders.', w: 'Now' },
+        batch: { t: 'Carry two orders on each trip', short: 'Two orders a trip', d: 'New software pairs up orders going the same way. £5,000 now, then £900 a month. The second drop on a trip pays riders 70p less.', w: 'From month 2' },
+        letter: { t: 'Get riders to sign that they’re self-employed', short: 'Self-employed letter', d: 'A solicitor writes it for £1,500. Every rider signs it, or can’t log in.', w: 'Now', term: ['selfemployed', 'What’s self-employed?'] },
+        cut: { t: 'Cut the pay by 40p a drop', short: 'Pay cut', d: 'From £4.10 to £3.70. It saves about £8,000 a month, and more riders will leave.', w: 'Now', who: 'your riders' },
+        contracts: { t: 'Give every rider a proper contract', short: 'Proper contracts', d: '£14.24 an hour with holiday pay included, sick pay, and shifts planned around busy times. £6,000 now to set up, and to make up some of what riders missed.', w: 'From month 2', term: ['worker', 'What rights do workers have?'] },
+        bikes: { t: 'Lease electric bikes for everyone', short: 'Electric bikes', d: 'Riders go faster and get less tired. £5,400 a month for 60 bikes.', w: 'From month 1' },
+        tips: { t: 'Let customers tip in the app', short: 'Tips', d: '£2,000 to add a tip button. Riders keep every penny, so a few more should stay.', w: 'From month 1' }
+      },
+      clash: { 'cut|contracts': 'a proper contract means paying riders more, not less', 'letter|contracts': 'one says riders work for you, and the other says they don’t' },
+      cb: [{
+        text: 'An employment tribunal has decided that delivery riders like yours are workers. They must get the minimum wage and holiday pay for every hour they’re logged in.', status: 'Month 3: the tribunal', past: 'In month 3 a tribunal decided that riders like yours are workers.',
+        line(h, past) {
+          if (h('contracts')) return past ? 'Your riders already had contracts, so nothing changed. The three who’d asked for their hours had dropped their case.' : 'Your riders already have contracts, so nothing changes. The three who asked for their hours have dropped their case.';
+          const more = near(at(h)[3].pay - at(h, none)[3].pay, 100), note = h('letter') ? 'Nobody asked to see the letter. ' : '';
+          return note + (past ? `The three riders who’d asked for their hours were owed £24,000, and the lawyers cost £4,000. Paying everyone by the hour cost another ${more} a month.` : `The three riders who asked for their hours are owed £24,000, and the lawyers cost £4,000. Paying everyone by the hour costs another ${more} a month.`);
+        }
+      }],
+      marks({ seen, has }) { return seen ? [{ at: 3, label: has('contracts') ? 'Case dropped' : 'Back pay' }] : []; },
+      verdict(id, r, has) {
+        const ok = r.survived, last = ok ? 6 : r.breach, x = at(has), con = has('contracts'), two = has('batch');
+        switch (id) {
+          case 'contracts':
+            if (!ok) return ['good', 'Right idea', `Riders stopped leaving, and the tribunal had nothing to say. But every drop now cost ${each(x[last])} in wages instead of £4.10, and your other move left too little cash to pay for it.`];
+            if (two) return ['good', 'Fixed it', `Only 5 riders left each month instead of 15. Food turned up hot, restaurants came back, and orders grew to ${num(x[6].drops)} a month. When the tribunal ruled, you were already paying what it asked for.`];
+            return ['good', 'The key move', `Only 5 riders left each month instead of 15, food turned up hot, and the tribunal had nothing to say. But every drop now cost ${each(x[6])} in wages instead of £4.10. ${has('fee') ? 'The extra 50p from restaurants just about covered it.' : 'It needed a way for riders to spend less time waiting.'}`];
+          case 'batch':
+            if (con) return ['good', 'Smart extra', `Two orders a trip meant 3.7 drops an hour instead of 3. So at £14.24 an hour, each drop cost ${each(x[6])} in wages. That’s less than the £4.10 you were paying before, and the riders earned far more.`];
+            return ['good', ok ? 'Half the answer' : 'Right idea', `Riders carried more and waited less, which is what made hourly pay affordable at all. But you only started paying by the hour when a tribunal made you, and by then there was £24,000 of back pay to find.`];
+          case 'fee': return [ok ? 'good' : 'meh', ok ? 'Helped pay for it' : 'Not enough', `You lost one order in ten, but made 50p more on all the rest. ${ok ? `By month 6 it was worth about ${near(net(x[6]) - net(at(y => y !== 'fee' && has(y))[6]), 500)} a month.` : 'It brought in more money every month, but not nearly enough to pay for the tribunal’s ruling.'}`];
+          case 'joining': return ['bad', ok ? 'Filling a leaky bucket' : 'Not enough', con ? 'With proper contracts hardly anyone was leaving, so there was hardly anyone to pay it to. The adverts and bonuses cost more than the few extra orders brought in.' : 'It cost £3,000 a month in bonuses, and a quarter of the riders still left. You were paying people to join a job that wasn’t worth keeping.'];
+          case 'letter': return ['bad', ok ? 'Money for nothing' : 'Made it worse', 'Every rider signed it, because they had to. The tribunal took no notice. It looks at how people really work, not at what a letter calls them.'];
+          case 'cut': return ['bad', ok ? 'A false saving' : 'Made it worse', 'It saved £8,000 a month at first. But 23 riders left each month instead of 15, and late food lost you hundreds more orders. Then the tribunal ruled, and the saving had to go straight back to the riders.'];
+          case 'bikes': return con ? ['meh', 'A useful extra', `Faster riders brought the wages for each drop down from £4.75 to ${each(x[6])}. But the bikes cost £5,400 a month, which used up well over half of the saving.`]
+            : ['meh', ok ? 'A small help' : 'Not enough', 'Riders got less tired, so 10 left each month instead of 15. But that saved £1,500 a month, and the bikes cost £5,400. They only started to earn their keep once you had to pay by the hour.'];
+          case 'tips': return ['meh', ok ? 'A nice touch' : 'Not enough', con ? 'Riders liked it, and so did customers. But with proper contracts they were already staying, so it changed very little.' : 'Some customers tipped, and 12 riders left each month instead of 15. But a tip isn’t a wage. It’s up to the customer, and it doesn’t count towards the minimum.'];
+        }
+        return ['meh', '', ''];
+      },
+      noMoves: r => `With no moves, riders kept leaving, and three of them went to a tribunal. It ordered back pay, and hourly pay for everyone. The balance went past the limit in month ${r.breach}.`,
+      clue: 'So the curveball came: a tribunal decided that riders like yours are workers. The polite request for a list of hours was the warning. People who want to prove what they’re owed start by asking for the records. Putting it right before a judge tells you to is fairer, and it’s cheaper too.',
+      lesson: ['Calling it self-employed doesn’t make it so', ['The {{gig|gig economy}} can suit everybody, if people really are free: to say no, to send a friend, to set their own price. Zipwheel’s riders weren’t. The law looks at how someone works, not at what they’ve signed. In 2021 Britain’s top court said the same about drivers for a famous taxi app, and 70,000 of them got holiday pay.', 'Doing right by people cost more an hour, so it had to come with a better way of working. Planned shifts and two orders a trip brought the wages for each drop down to £3.85, less than Zipwheel paid when it was cutting corners. That’s {{productivity|productivity}}.']],
+      best: ideal => `Give every rider a proper contract, and carry two orders on each trip. Riders stay, food arrives hot and restaurants come back. Each drop costs less in wages than before, even though every rider earns more. When the tribunal rules, there’s nothing to change. The balance never goes below ${gbp(ideal.lowOwn)}.`,
+      bestName: 'proper contracts and two orders a trip',
+      words: ['gig', 'worker', 'selfemployed', 'tribunal', 'productivity', 'turnover'],
+      terms: {
+        worker: ['Worker (employment status)', 'Someone who does the work themselves, for a business that controls how it’s done. Workers must get at least the minimum wage, paid holiday and rest breaks. Employees get even more rights.'],
+        selfemployed: ['Self-employed', 'Running your own business: choosing your hours, setting your prices, and being free to send someone else. Self-employed people don’t get the minimum wage or holiday pay.'],
+        tribunal: ['Employment tribunal', 'A kind of court that settles arguments between people and the businesses they work for, about things like pay, holiday, discrimination and unfair dismissal.']
+      },
+      profitTail: lostTail,
+      everyone: 'riders, restaurants and customers'
+    };
+  })();
+
+  /* ================= Friday ================= */
+  const fri = (() => {
+    const at = (has, cb = every) => C.fri9.model({ has, cb }), P = C.fri9.calc, level = C.fri9.level;
+    return {
+      day: 'Friday', dd: 'Fri', num: 67, level: 'Hard', pips: 4, wk: '', mins: 6,
+      company: 'Tollgate Haulage', name: 'Tollgate', art: 'lorry', chart: { lo: -50000, hi: 60000 },
+      pills: ['Road haulage', '20 lorries', 'Family firm, 41 years', 'Making a profit'],
+      hook: 'It’s busy, it makes a profit, and there’s money in the bank. So what should be keeping its owner awake?',
+      lede: 'Tollgate’s 20 lorries carry everything from bricks to breakfast cereal. One family has run it for 41 years. It makes about £5,000 a month, and the forecast goes up in a nice straight line. Look harder.',
+      feature: { h: 'The office computer', p: 'Every job, address, driver’s hours and invoice is on one computer, under Mags’s desk. It’s nine years old. Seven people share the same password, and it’s “tollgate1”. Nobody can remember the last time anyone made a copy.',
+        rows: [['On one computer', 'Jobs, drivers and invoices', 'All of them'], ['Password', 'Shared by seven people', 'tollgate1'], ['Safe copies', 'Last made', 'Nobody knows']] },
+      numbers: [['Cash in the bank', '£24,000'], ['{{overdraft|Overdraft}} limit', '£30,000'], ['Sales', '£196,000 a month', '20 lorries, at £9,800 each'], ['Diesel, tolls and tyres', '32p in every £1'], ['Drivers, leases, repairs and the yard', '£128,300 a month', 'The same whether the lorries move or not'], ['Profit', 'About £5,000 a month']],
+      fcNote: 'Month-end bank balance if nothing changes: Tollgate makes a small, steady profit. On this forecast, it never even uses its overdraft.',
+      notes: [['Four emails from “the bank” this morning, all asking us to log in and check something. I think Kev clicked on one.', 'Mags, transport office']],
+      rule: 'If the balance ends any month below −£30,000, the bank pulls the overdraft and Tollgate goes into {{administration|administration}}.',
+      job: 'Keep Tollgate going for six months, and keep as much of its profit and goodwill as you can.',
+      glance: [['Cash now', '£24,000'], ['Overdraft limit', '−£30,000'], ['Sales', '£196,000 a month'], ['Diesel, tolls and tyres', '32p in every £1'], ['Other bills', '£128,300 a month'], ['Profit', 'About £5,000 a month'], ['Jobs and invoices', 'All on one computer'], ['Safe copies', 'None that anyone can find']],
+      diag: {
+        empty: ['Its lorries drive a third of their miles with nothing on board', 'Empty miles', 'bad', 'Not this', 'That’s normal for hauliers, and it’s worth filling a few. But Tollgate makes a profit even with the empty miles. They won’t stop all 20 lorries on the same morning.'],
+        slow: ['Its office computer is nine years old and badly out of date', 'An old computer', 'meh', 'Half right', 'It is, and old software is easier to break into. But a brand new computer with the same shared password and no copies would be nearly as big a risk.'],
+        copies: ['Everything it needs is on one computer, with no copies', 'No safe copies', 'good', 'Spot on', 'If that computer stops, nobody knows what to collect, where to take it or who owes what. Twenty lorries and £196,000 a month depend on it, and there’s no {{contingency|contingency plan}}.'],
+        diesel: ['A jump in the price of diesel would wipe out all its profit', 'Diesel prices', 'bad', 'Not this', 'It would hurt, but it would hurt every haulier at once, and most of them pass it on to customers. It wouldn’t stop the business overnight.']
+      },
+      judge: { copies: 'You named the real problem: everything it needs is on one computer, with no copies.', slow: 'Half right. The age of the computer matters less than having no copies.', empty: 'The real problem was one computer with no copies, not empty miles.', diesel: 'The real problem was one computer with no copies, not diesel.' },
+      moves: {
+        loads: { t: 'Find loads for the drive home', short: 'Return loads', d: 'Lorries often come home empty. £3,000 to join a load-matching website, which should build up to £3,500 a month.', w: 'From month 1' },
+        server: { t: 'Buy a faster office computer', short: 'Faster computer', d: '£15,000, with everything moved across from the old one. It should save about £700 a month of wasted time.', w: 'Now' },
+        backup: { t: 'Keep safe copies of everything', short: 'Safe copies', d: 'A copy goes somewhere nobody can reach from the office, every night. £2,200 to set up, then £350 a month to keep testing that it works.', w: 'From month 1', term: ['backup', 'What’s a backup?'] },
+        lorries: { t: 'Add three more lorries', short: 'Three more lorries', d: 'Lease them and hire the drivers for £6,400 a month each. It’ll take a while to find enough work for them.', w: 'From month 1' },
+        insure: { t: 'Buy cyber insurance', short: 'Cyber insurance', d: '£950 a month. The small print says it only pays out if you keep safe copies or use two-step logins.', w: 'From month 1' },
+        fuel: { t: 'Add a fuel surcharge', short: 'Fuel surcharge', d: '2% on every bill, to get ahead of the next rise in diesel. Some customers will shop around.', w: 'Now' },
+        signin: { t: 'Give everyone their own two-step login', short: 'Two-step logins', d: 'A password, then a code on their phone, plus an hour of training on fake emails. £800 to set up, then £150 a month.', w: 'From month 1', term: ['phishing', 'What’s a fake email?'] },
+        office: { t: 'Hire an office manager', short: 'Office manager', d: '£3,900 a month to sort out the paperwork. Fewer mistakes on bills should be worth about £900 a month.', w: 'From month 2' }
+      },
+      clash: {},
+      cb: [{
+        text: 'Criminals are attacking haulage firms. They break in, lock every file on the office computer, and ask for £90,000 to unlock it. Tollgate is on their list.', status: 'Month 3: files locked', past: 'In month 3 criminals attacked haulage firms and locked their files.',
+        line(h, past) {
+          const lv = level(h);
+          if (lv === 'both') return past ? 'Kev’s stolen password was no use without the code on his phone. They got into one old laptop, and you’d wiped it and put it right from your safe copy by lunchtime.' : 'Kev’s stolen password is no use without the code on his phone. They get into one old laptop, and you wipe it and put it right from your safe copy by lunchtime.';
+          if (lv === 'backup') return past ? 'They got in with Kev’s password. Your safe copy had the lorries moving again in five days. But they’d also written to customers with new bank details, and £12,000 of payments went to them.' : 'They get in with Kev’s password. Your safe copy has the lorries moving again in five days. But they’ve also written to customers with new bank details, and £12,000 of payments go to them.';
+          if (lv === 'signin') return past ? 'Kev’s password was no use without the code on his phone, so they got in through an old program instead. With no copies, it took ten days to rebuild everything from paper.' : 'Kev’s password is no use without the code on his phone, so they get in through an old program instead. With no copies, it takes ten days to rebuild everything from paper.';
+          return past ? 'They got in with Kev’s password. Every job, address and invoice was gone, and nobody knew what to load or where to take it. The lorries stood still for three weeks.' : 'They get in with Kev’s password. Every job, address and invoice is gone, and nobody knows what to load or where to take it. The lorries stand still for three weeks.';
+        }
+      }],
+      marks({ seen, has }) { return seen ? [{ at: 3, label: level(has) === 'both' ? 'Half a day lost' : 'Files locked' }] : []; },
+      verdict(id, r, has) {
+        const ok = r.survived, lv = level(has), x = at(has);
+        switch (id) {
+          case 'backup':
+            if (lv === 'both') return ['good', 'Fixed it', 'The one laptop they got into was wiped, restored and working by lunchtime. The lorries lost half a day. Without a safe copy, it would have been ten.'];
+            return ['good', ok ? 'The key move' : 'Right idea', `Every job and invoice was back in five days instead of three weeks, which saved about ${near(at(none)[3].lost - at(y => y === 'backup')[3].lost, 1000)} of work in month 3 alone. But the criminals still had Kev’s password, and they used it to steal £12,000 of customers’ payments.`];
+          case 'signin':
+            if (lv === 'both') return ['good', 'Smart extra', 'A stolen password was no use without the code on Kev’s phone. That kept the criminals away from the invoices and the customer list, for about £150 a month.'];
+            return ['good', ok ? 'Half the answer' : 'Right idea', 'Kev’s stolen password was no use, so nobody touched the customers’ payments. But no lock is perfect. They found another way in, and with no safe copies it took ten days to rebuild everything from paper.'];
+          case 'loads': return ok ? ['good', 'A nice extra', `A full lorry on the way home earns money on miles you were already paying for. By month 6 it made ${gbp(x[6].loads)} a month.`]
+            : ['meh', 'Not enough', 'It had started to pay. But a lorry needs to know where it’s going, and when the files were locked, the return loads stopped with everything else.'];
+          case 'server':
+            if (lv === 'none') return ['bad', ok ? 'A faster way to lose it' : 'Made it worse', 'It was quicker, but it had the same shared password and still no copies. The criminals locked it just as easily, and £15,000 of your cushion had already gone.'];
+            return ['meh', ok ? 'Not the problem' : 'Not enough', 'It was quicker, and saved about £700 a month. But speed was never the danger, and £15,000 would have been a very useful cushion in month 3.'];
+          case 'lorries': return ['bad', ok ? 'Growing at the wrong time' : 'Made it worse', 'Three more lorries meant £19,200 a month of new bills, and there was never quite enough work to cover them. When the files were locked, it just meant three more lorries standing still.'];
+          case 'insure':
+            if (lv === 'none') return ['bad', ok ? 'Paid nothing' : 'Not enough', 'The insurer asked for proof of safe copies or two-step logins. There wasn’t any, so it didn’t pay a penny. It was all there in the small print.'];
+            if (!ok) return ['meh', 'Too slow', 'It would have paid out in month 5. But a claim takes time to settle, and the bills from the attack arrived in month 3.'];
+            return ['meh', 'Softened the blow', `It paid out ${gbp(P.payoutCare * (P.rescue[lv] + (lv === 'backup' ? P.fraud : 0)))} in month 5, half the bill for the attack. But it cost £950 a month, and insurance can’t drive a lorry.`];
+          case 'fuel': return ['meh', ok ? 'A small extra' : 'Not enough', `It brought in £3,900 in the first month. Then customers shopped around, and ${ok ? 'from month 4 it was worth less than £400 a month' : 'it was worth less every month'}.`];
+          case 'office': return ['meh', ok ? 'Didn’t pay for itself' : 'Not enough', `Bills went out on time and with fewer mistakes, worth about £900 a month. But that doesn’t cover £3,900 of pay${lv === 'none' ? ', and there were no bills to send once the files were locked.' : '.'}`];
+        }
+        return ['meh', '', ''];
+      },
+      noMoves: r => `With no moves, one stolen password was all it took. The lorries stood still for three weeks, customers went elsewhere, and the balance went past the limit in month ${r.breach}. The forecast never saw it coming.`,
+      clue: 'So the curveball came: criminals locked the files of haulage firms, and Tollgate was on the list. Mags’s note was the warning. Fake emails are how most of these attacks begin, and somebody always clicks one. It isn’t about never making a mistake. It’s about making sure that one mistake can’t stop everything.',
+      lesson: ['Plan for the day it all stops', ['Some dangers never show up in a forecast, because a forecast only knows what you tell it. A {{contingency|contingency plan}} starts with a different question: what one thing could stop us tomorrow, and what would we do next?', 'In 2023 a haulage firm that had been going for 158 years closed after criminals guessed a single password. It had 500 lorries, and 700 people lost their jobs. For Tollgate, safe copies and two-step logins cost £5,500 over six months. That’s about what it loses if its lorries stand still for a day.']],
+      best: ideal => `Keep safe copies of everything, and give everyone their own two-step login. When the criminals come, the stolen password is no use, and the one laptop they reach is fixed by lunchtime. The lorries lose half a day instead of three weeks. The balance never goes below ${gbp(ideal.lowOwn)}.`,
+      bestName: 'safe copies and two-step logins',
+      words: ['contingency', 'ransomware', 'phishing', 'backup', 'insurance', 'fixedcosts'],
+      terms: {
+        backup: ['Backup', 'A copy of a business’s files, kept somewhere separate so that nothing can damage both at once. It only counts if somebody checks that it can be put back.'],
+        ransomware: ['Ransomware', 'Software that criminals use to lock a business’s files. They ask for money to unlock them, and paying doesn’t always work.'],
+        phishing: ['Phishing', 'Fake messages that look as if they’re from a bank or a boss, sent to trick people into giving away a password or clicking a dangerous link.'],
+        insurance: ['Insurance', 'Paying a regular fee so that an insurer covers the cost if something goes wrong. It only pays if you’ve kept to its conditions, so the small print matters.']
+      },
+      profitTail: lostTail,
+      everyone: 'drivers and customers'
+    };
+  })();
+
+  return { terms, days: { mon9: mon, tue9: tue, wed9: wed, thu9: thu, fri9: fri } };
 };
 if (typeof module !== 'undefined') module.exports = WORDS9;

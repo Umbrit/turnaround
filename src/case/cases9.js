@@ -274,7 +274,7 @@ const CASES9 = (() => {
       stop: { none: [0, 0, 0, 0.7, 0.3, 0.15, 0.1], backup: [0, 0, 0, 0.18, 0.05, 0, 0], signin: [0, 0, 0, 0.35, 0.1, 0.05, 0], both: [0, 0, 0, 0.02, 0, 0, 0] },
       rescue: { none: 16000, backup: 3000, signin: 9000, both: 0 }, fraud: 12000,
       backupSet: 2200, backupRun: 350, signSet: 800, signRun: 150, insure: 950, payout: 0, payoutCare: 0.5,
-      server: 15000, serverMore: 700, loadSet: 3000, load: [0, 500, 1500, 2500, 3000, 3500, 3500], newLorry: 3, newCost: 8600, newFill: [0, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9],
+      server: 15000, serverMore: 700, loadSet: 3000, load: [0, 500, 1500, 2500, 3000, 3500, 3500], newLorry: 3, newCost: 6400, newFill: [0, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9],
       fuel: 0.02, fuelLost: 0.006, office: 3900, officeFrom: 2, officeSave: 900 };
     const level = has => (has('backup') && has('signin') ? 'both' : has('backup') ? 'backup' : has('signin') ? 'signin' : 'none');
     const model = c => {
