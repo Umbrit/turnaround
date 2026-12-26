@@ -54,7 +54,7 @@ const CASES9 = (() => {
         { id: 'own' },
         { id: 'kitchens' }
       ],
-      clashes: [],
+      clashes: [['ads', 'tin']],
       cb: [{ month: 3 }],
       labels: {
         shop: 'Custard sold in shops, less costs', fixed: 'Wages and the factory', tinset: 'New tins, and scrapping the pouches', story: 'Letters, stickers and recipe cards', ads: 'Adverts for the new look', flavset: 'Two new flavours', redund: 'Redundancy pay', jobs: 'Wages saved',
@@ -85,7 +85,7 @@ const CASES9 = (() => {
       star: [0, 0, 0, 2000, 1400, 700, 300], starFilm: 0.5, gap: 0.08,
       cheapTicket: 5.5 / 1.2, dearTicket: 10.5 / 1.2, cheapWeek: [0, 1500, 1800, 2000, 2100, 2150, 2200], dearEnd: 0.95,
       upTicket: 10 / 1.2, upWeek: 0.87, upEnd: 0.955, evSet: 1800, ev: [0, 800, 1500, 2100, 2500, 2800, 3000],
-      shutLost: 0.75, shutSave: 3000, snackUp: 0.25, betPay: 6000, betMore: 0.5, seatPay: 14000, seatMore: 0.08, seatUp: 1, clubSet: 500, club: [0, 4000, 2000, 500, 500, 500, 500], clubLost: 900 };
+      shutLost: 0.75, shutSave: 3000, snackUp: 0.25, betPay: 6000, betMore: 0.5, seatPay: 14000, seatMore: 0.04, seatUp: 0.4, clubSet: 500, club: [0, 4000, 2000, 500, 500, 500, 500], clubLost: 900 };
     const model = c => {
       const { has, cb } = c, M = [null];
       for (let m = 1; m <= 6; m++) {
@@ -119,7 +119,7 @@ const CASES9 = (() => {
       cb: [{ month: 3 }],
       labels: {
         take: 'Tickets and snacks, less the film’s share', star: 'Extra crowds for Starfall 3', fixed: 'Wages, rent and power', evset: 'Stage lights and posters', ev: 'Events, less costs', shut: 'Wages and power saved', bet: 'Paid up front for Starfall 3',
-        seats: 'New reclining seats', clubset: 'Membership cards and website', club: 'Film club memberships', clublost: 'Money off members’ tickets'
+        seats: 'Forty reclining seats', clubset: 'Membership cards and website', club: 'Film club memberships', clublost: 'Money off members’ tickets'
       },
       cash(c) {
         const { has, add, each } = c;
