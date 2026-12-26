@@ -442,7 +442,7 @@ const MIX = [
               ['Full-fat dessert yoghurt', 'miss', 'A treat, not the protein they’re after.']]],
       ['price', [['£1.50, like a protein bar', 'fit', 'Gym-goers compare protein per pound, and this matches the bars they buy.'],
             ['£2.80, like a café yoghurt', 'part', 'A bit dear for a post-gym snack when a protein bar costs £1.50.'],
-            ['£0.60, cheaper than a banana', 'miss', 'So cheap it would look poor quality, and the margin would vanish.']]],
+            ['60p, less than a chocolate bar', 'miss', 'So cheap it would look poor quality, and the margin would vanish.']]],
       ['place', [['Gym fridges and supermarkets', 'fit', 'Right where they are after training, and on the weekly shop.'],
             ['Online meal-prep subscription', 'part', 'Gym-goers grab a snack straight after training, not days ahead in a box.'],
             ['Café counters, beside the coffees', 'miss', 'Possible for a few, but few buy a protein pot with their coffee.']]],
@@ -612,11 +612,11 @@ const MIX = [
     target: 'Parents of babies starting solid food, who want something healthy that’s quick and clean on a day out.',
     ps: [
       ['product', [['Sour fruit sweets in a tube', 'miss', 'Sugary sweets are no food for a baby.'],
-                   ['Fruit purée pouches, no added sugar', 'fit', 'Healthy, mess-free and ready to feed from in a park or a café.'],
-                   ['Fruit purée in small glass jars', 'part', 'The same healthy food, but jars are heavy and can break in a bag.']]],
+                   ['Fruit purée pouches, no added sugar', 'fit', 'Nothing but fruit, no mess, and easy to spoon out in a park or a café.'],
+                   ['Fruit purée in small glass jars', 'part', 'The same food, but jars are heavy and can break in a bag.']]],
       ['price', [['£6 a pouch', 'miss', 'Far too much for a few spoonfuls of fruit.'],
-                 ['£1.20 a pouch', 'fit', 'In line with other baby pouches, so parents can buy a week’s worth.'],
-                 ['£2.50 a pouch', 'part', 'Twice the price of rivals, and babies get through a lot of them.']]],
+                 ['£1.20 a pouch', 'fit', 'In line with other baby pouches, so it’s easy to add to the weekly shop.'],
+                 ['£2.50 a pouch', 'part', 'Twice the price of rivals, with nothing extra to show for it.']]],
       ['place', [['Vending machines in offices', 'miss', 'Few people feed a baby at the office.'],
                  ['Supermarket baby aisles', 'fit', 'Parents are there every week for nappies and wipes.'],
                  ['Online, in boxes of 48', 'part', 'Handy for fans, but a lot to buy before the baby has tried one.']]],
@@ -624,7 +624,7 @@ const MIX = [
                      ['Adverts on evening radio', 'part', 'Some tired parents will hear them, but most listeners have no baby.'],
                      ['Free samples at baby groups', 'fit', 'Parents see their own baby enjoy it, then tell the others.']]]
     ],
-    lesson: 'The customer and the consumer can be different people: the baby eats it, but the parent pays. Promise parents health and ease, and let a free sample show them that the baby likes it.' },
+    lesson: 'The customer and the consumer can be different people: the baby eats it, but the parent pays. Give parents the simple ingredients and the ease they want, and let a free sample show them that the baby likes it.' },
   { lvl: 2, name: 'Ringwell', what: 'An easy mobile phone for older people',
     target: 'People over 75 who want to ring family and feel safe when they’re out, but find smartphones confusing.',
     ps: [
@@ -641,7 +641,7 @@ const MIX = [
                      ['Adverts on gaming videos', 'miss', 'Few people over 75 would ever see one.'],
                      ['Adverts in TV listings magazines', 'fit', 'Many people over 75 still plan their week’s viewing with one.']]]
     ],
-    lesson: 'More features isn’t always better. For these customers the best phone does less: calls, an SOS button and keys they can see. A simple price and a shop with patient staff do the rest.' },
+    lesson: 'More features don’t always make a better product. For these customers the best phone does less: calls, an SOS button and keys they can see. A simple price and a shop with patient staff do the rest.' },
   { lvl: 3, name: 'Ironlark', what: 'Safety boots made to fit women',
     target: 'Women in trades like plumbing and engineering, fed up with men’s boots that are too wide and rub.',
     ps: [
@@ -797,7 +797,7 @@ const MIX = [
                      ['Adverts in a bridal magazine', 'part', 'It’s all about weddings, but brides read it more than guests do.']]]
     ],
     lesson: 'Hiring turns a dress worn once into one worn by many people. Each hire pays back part of its cost, so the firm can charge far less than a shop. That’s how the sharing economy works.' },
-  { lvl: 4, name: 'Mosscrag Centre', what: 'Outdoor adventure trips for schools',
+  { lvl: 4, name: 'Mosscrag Centre', what: 'Three-day adventure trips for schools',
     target: 'Year 6 teachers planning a school trip. It has to be safe, worth the time and affordable for every family.',
     ps: [
       ['product', [['Climbing and canoes, fully planned', 'fit', 'With the risk forms done, it saves teachers hours and shows them that it’s safe.'],
@@ -863,7 +863,7 @@ const MIX = [
                  ['City shops, next to the coffee', 'fit', 'They already stop there every morning, so breakfast is one step away.'],
                  ['Supermarkets out of town', 'part', 'Good for stocking up, but no help on the way to work.']]],
       ['promotion', [['Flyers at a marathon', 'miss', 'Runners need the energy, but few of them are on their way to a desk.'],
-                     ['A pot and a coffee for £3.50', 'fit', 'Adds breakfast to something they buy every morning anyway.'],
+                     ['A pot and a coffee for £4', 'fit', 'Adds breakfast to something they buy every morning anyway.'],
                      ['Adverts during evening TV dramas', 'part', 'Plenty of workers watch, but breakfast is the last thing on their minds.']]]
     ],
     lesson: 'The easiest way to sell something new is to add it to a habit people already have. These workers buy a coffee every morning, so bundle the pot with it: two products, one simple price.' },

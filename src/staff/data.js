@@ -114,7 +114,7 @@ const DAYS = [
     { who: 'Lucy', role: 'Cleaner at an office block', say: 'Our team has a laugh, we look out for each other, and the supervisor always stops for a chat.',
       kind: 'theory', a: 'Mayo', why: 'Mayo found that belonging to a team, and managers taking an interest, makes people work better.',
       then: ['How can the firm keep this going?', ['Keep the team together, as it is', 'Rotate cleaners round the whole site', 'Pay a bonus for the cleanest floor'], 'Mayo showed that close, happy teams work harder. Rotating people breaks the bond, and a prize for one floor sets teams against each other.'] },
-    { who: 'Marcus', role: 'Manager of a shoe shop', say: 'I get the same £2,100 every month, however busy the shop is.',
+    { who: 'Marcus', role: 'Manager of a shoe shop', say: 'I get the same £2,600 every month, however busy the shop is.',
       kind: 'pay', a: 'Salary', opts: ['Salary', 'Piece rate', 'Commission', 'Bonus'], why: 'A salary is a fixed amount a year, paid in equal monthly parts.',
       then: ['Why might a firm choose salaries?', ['Steady pay, easy to budget for', 'It rewards the fastest workers', 'It pays more in busy months'], 'A salary gives staff security and makes wage costs easy to plan. It doesn’t reward extra effort, though.'] },
     { who: 'Aisha', role: 'Waiter at a pizza restaurant', say: 'I don’t have set hours. They text me when they need me, and some weeks it’s nothing.',
@@ -225,9 +225,9 @@ const DAYS = [
     { who: 'Bilal', role: 'Worker at a sandwich factory', say: 'I spend a month on each line: salads, then wraps, then baguettes. Then it starts again.',
       kind: 'method', a: 'Job rotation', why: 'Job rotation moves staff from task to task. Each task is no harder, but there’s more variety.',
       then: ['What’s the limit of job rotation?', ['Each task stays just as simple', 'It makes staff less flexible', 'Staff soon forget the first job'], 'Moving between simple tasks adds variety, but Herzberg would say it adds no real challenge or responsibility.'] },
-    { who: 'Holly', role: 'Estate agent', say: 'I earn 1% of the price of every house I sell.',
-      kind: 'pay', a: 'Commission', opts: ['Salary', 'Piece rate', 'Commission', 'Profit sharing'], why: 'Commission is a percentage of the value of each sale.',
-      then: ['House sales slow down in winter. What’s Holly’s problem?', ['Her pay falls when sales do', 'She has to work longer hours', 'Her commission rate is cut'], 'When pay depends on sales, a quiet season hits income hard. A basic salary plus commission would smooth it out.'] },
+    { who: 'Holly', role: 'Estate agent', say: 'I earn 10% of our fee on every house I sell.',
+      kind: 'pay', a: 'Commission', opts: ['Salary', 'Piece rate', 'Commission', 'Profit sharing'], why: 'Commission is a share of what each sale brings in.',
+      then: ['House sales slow down in winter. What’s Holly’s problem?', ['Her pay falls when sales do', 'She has to work longer hours', 'Her commission rate is cut'], 'When pay depends on sales, a quiet season hits income hard. A bigger basic wage, with a smaller share of each sale, would smooth it out.'] },
     { who: 'Rhys', role: 'New starter at a council office', say: 'My first week was meeting the team, getting set up on the computers and learning the rules.',
       kind: 'train', a: 'Induction', why: 'Induction training introduces new staff to the workplace, its people and its rules.',
       then: ['What would make his induction better?', ['A buddy to ask questions', 'A thick manual to read alone', 'A test on his first day'], 'A friendly buddy helps new staff settle in quickly, and makes them less likely to leave.'] }
@@ -258,9 +258,9 @@ const DAYS = [
     { who: 'Carmen', role: 'Manager at a call centre', say: 'I’ve timed every part of a call. Staff follow the script exactly, and the fastest earn a bonus.',
       kind: 'theory', a: 'Taylor', why: 'Taylor broke jobs into timed steps, set one best way to do them, and linked pay to output.',
       then: ['Customer complaints are rising. Why?', ['Scripts leave no time to help', 'Staff have too much freedom', 'The training course was too long'], 'Taylor’s methods can raise speed but cut quality. Staff need some freedom to actually solve problems.'] },
-    { who: 'Ali', role: 'Machinist at a furniture workshop', say: 'I’m paid £8 for every chair leg I make. On a good day, I earn well.',
+    { who: 'Ali', role: 'Machinist at a furniture workshop', say: 'I’m paid £1.50 for every chair leg I make. On a good day, I earn well.',
       kind: 'pay', a: 'Piece rate', opts: ['Salary', 'Piece rate', 'Commission', 'Bonus'], why: 'A piece rate pays a set amount for each item made.',
-      then: ['A machine breaks for a day. What happens to Ali’s pay?', ['It drops, through no fault of his', 'It stays the same, whatever happens', 'He’s paid for the hours he waited'], 'Piece rates only pay for output, so a breakdown hits pay. Many firms pay a basic wage too.'] },
+      then: ['A machine breaks for a day. What happens to Ali’s pay?', ['It drops, through no fault of his', 'It stays the same, whatever happens', 'He gets extra for the bother'], 'A piece rate pays for output, so a breakdown hits his pay. While he’s kept waiting at work, he must still get at least the minimum wage.'] },
     { who: 'Wren', role: 'Junior chef at a seafood restaurant', say: 'The head chef shows me a dish, then I cook it during service while she watches.',
       kind: 'train', a: 'On-the-job', why: 'On-the-job training is learning by doing the real job, with an expert watching.',
       then: ['What’s the risk on a busy night?', ['Mistakes reach real customers', 'Course fees and travel costs', 'She learns nothing practical'], 'Learning on real service is cheap and practical, but mistakes happen in front of paying diners.'] }
@@ -567,7 +567,7 @@ const DAYS = [
       then: ['What should she do first?', ['Work out how big the gap will really be', 'Advertise six jobs this afternoon', 'Ask all six to retire on the same day'], 'Some may work past 65, and the number of patients may change. Six adverts today could be too many, or too few.'] }
   ] },
   { lvl: 4, rounds: [
-    { who: 'Pearl', role: 'Coach driver for a tour company', say: 'I do 50 hours a week in summer and 20 in winter, but I get the same pay every month.',
+    { who: 'Pearl', role: 'Coach driver for a tour company', say: 'I do 45 hours a week in summer and 25 in winter, but I get the same pay every month.',
       kind: 'flex', a: 'Annualised hours', opts: ['Flexitime', 'Shift work', 'Compressed hours', 'Annualised hours'], why: 'Annualised hours set a total for the year, so staff work more at busy times and less at quiet ones.',
       then: ['What does the tour company gain?', ['Less overtime to pay in the summer', 'The same number of staff in every week', 'Staff who work fewer hours in all'], 'The busy weeks come out of the yearly total, so it needs less overtime and fewer temps. The hours move, but they don’t shrink.'] },
     { who: 'Kenji', role: 'Pastry chef at a hotel', say: 'I got a pay rise, but they left my name off the award. Guess which one I remember.',
