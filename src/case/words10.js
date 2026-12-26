@@ -648,31 +648,33 @@ const WORDS10 = (f, CASES) => {
         /* how much a move was saving on agency drivers and missing buses, in the last month Tarnside was still going */
         const helped = y => near(other(y)[last].lost - now.lost, 100);
         const still = now.short ? `Tarnside was still ${words[now.short]} short` : '';
+        /* how things stood at the end, once the warehouse had taken its share */
+        const end = !now.short ? 'By then there was a driver for every bus.' : last > 3 && !trust ? `But ${pay ? 'one driver' : 'three drivers'} left for the warehouse, and by month ${last} Tarnside was ${words[now.short]} short.` : `But ${still}.`;
         const spent = `But your other moves had already used up the cash, and it ran out in month ${last}.`;
         switch (id) {
           case 'train': {
             if (last < 3) return ['good', 'Right idea', `They’d have been driving by month 3. ${spent}`];
             if (all) return ['good', 'Fixed it', `All three passed, and by month 3 they were driving. With the minibuses, and with nobody leaving, Tarnside had a driver for every bus for the first time in years. Being short used to cost ${gbp(lost)} a month. Now it cost nothing.`];
-            const gone = last < 4 || trust ? '' : pay ? ' Then one of the others left for the warehouse.' : ' Then three of the others left for the warehouse, and that undid most of it.';
-            return ['good', ok ? 'The key move' : 'Right idea', `All three passed, and by month 3 they were driving. By month ${last} that was saving ${helped('train')} a month on agency drivers and missing buses.${gone}${gone || !still ? '' : ` But ${still}.`}`];
+            return ['good', ok ? 'The key move' : 'Right idea', `All three passed, and by month 3 they were driving. That saved ${helped('train')} a month on agency drivers and missing buses. ${end}`];
           }
           case 'book': {
             if (last < 2) return ['good', 'Right idea', `The first minibus was due in month 2. ${spent}`];
             const base = `Big buses that ran half empty became small ones that ran full. That freed two drivers${last < 3 ? '' : ', and when the council made its cuts, it took £2,500 a month instead of £6,000'}.`;
             if (all) return ['good', 'Smart extra', `${base} People at the top of the valley got picked up at their own gate.`];
-            return ['good', ok ? 'Half the answer' : 'Right idea', `${base} ${last < 3 ? spent : still ? `But by month ${last} ${still}.` : 'By then there was a driver for every bus.'}`];
+            return ['good', ok ? 'Half the answer' : 'Right idea', `${base} ${last < 3 ? spent : end}`];
           }
           case 'trust': {
             if (last < 4) return ['good', 'Right idea', `It gives people a very good reason to stay. ${spent}`];
             const base = 'When the warehouse opened, your drivers had a look round, and nobody left. It’s hard to walk out on a firm that’s partly yours. One old driver even came back.';
             if (all) return ['good', 'Smart extra', `${base} Dougal gets paid out of what Tarnside makes, and goes fishing on Thursdays.`];
-            return ['good', ok ? 'Half the answer' : 'Right idea', `${base} ${still ? `But ${still}, and those gaps still had to be filled.` : 'And by then there was a driver for every bus.'}`];
+            return ['good', ok ? 'Half the answer' : 'Right idea', `${base} ${still ? `But ${still}, and somebody still had to fill those places.` : end}`];
           }
           case 'pay': {
             if (last < 3) return ['meh', 'Not enough', `One new driver joined. ${spent}`];
-            const joined = P.payJoin[last] === 1 ? 'One new driver' : 'Two new drivers';
-            const kept = last < 4 ? '' : trust ? ', but nobody was going to leave anyway' : ', and when the warehouse opened, only one left instead of three';
-            return ['meh', ok ? (trust ? 'Didn’t need it' : 'Kept most of them') : 'Not enough', `${joined} joined${kept}. By month ${last} that was saving ${helped('pay')} a month on agency drivers and missing buses. But the pay rise cost £5,200 a month${trust || last < 4 ? '.' : ', and a warehouse can always offer another pound.'}`];
+            const joined = P.payJoin[last] === 1 ? 'One new driver' : 'Two new drivers', gap = other('pay')[last].lost - now.lost;
+            if (trust) return ['meh', ok ? 'Didn’t need it' : 'Not enough', `${joined} joined, but nobody was going to leave anyway. By month ${last} it was saving ${helped('pay')} a month on agency drivers and missing buses, and the pay rise cost £5,200.`];
+            if (last < 4) return ['meh', 'Not enough', `${joined} joined. ${gap > 0 ? `That saved ${helped('pay')} a month on agency drivers and missing buses, and the pay rise cost £5,200.` : 'But you’d already found a driver for every bus, so it cost £5,200 a month and saved nothing.'}`];
+            return [ok && !r.saved ? 'good' : 'meh', ok ? 'Kept most of them' : 'Not enough', `${joined} joined, and when the warehouse opened, only one left instead of three. By month ${last} that was saving ${helped('pay')} a month on agency drivers and missing buses, for £5,200 of pay. ${ok && !r.saved ? 'But a warehouse can always offer another pound.' : 'It was worth doing, but it couldn’t fix everything on its own.'}`];
           }
           case 'fares': return ['meh', ok ? 'A small extra' : 'Not enough', 'Seven passengers in every hundred stopped coming, and the rest paid more. After all that, it added less than £1,000 a month. People will pay a bit more for a bus. They won’t pay for one that doesn’t come.'];
           case 'villages': {
