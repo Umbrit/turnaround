@@ -27,7 +27,7 @@ const GAPCALC = (() => {
     { r: 'close', label: 'Closing balance', kind: 'close' }
   ];
   const labelOf = (p, r) => rows(p).find(x => x.r === r).label;
-  const lc = s => s.charAt(0).toLowerCase() + s.slice(1);
+  const lc = s => (/^[A-Z]{2}/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1)); /* VAT stays VAT */
   /* what a cell is called in a sentence: "April net cash flow" */
   const cellName = (p, [r, m]) => `${MONTHS[p.months[m]] || p.months[m]} ${lc(labelOf(p, r))}`;
   /* the links between cells. Each says: the first cell equals the others, added (+1) or taken away (-1). */
