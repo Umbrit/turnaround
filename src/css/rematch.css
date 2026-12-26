@@ -1,0 +1,153 @@
+/* Rematch: old questions on their own games' cards (build.js lends this view those games' styles), then one tap and the
+   reason. Everything fits one phone screen: .f1 to .f4 are the steps game.js takes when a question is too tall for it.
+   Scoped to .v-rematch by build.js. */
+.re-main{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:clamp(8px,1.6vh,14px)}
+.re-main>*{flex:none}
+/* where the question came from */
+.re-src{display:flex;align-items:center;gap:8px;margin:0;font-size:14.5px;line-height:1.2;color:var(--mute);max-width:none}
+.re-src b{color:var(--ink);font-weight:800}
+.re-ic{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:grid;place-items:center;background:var(--y);color:#111}
+.re-ic svg{width:16px;height:16px}
+/* the question and its options */
+.re-q{display:flex;flex-direction:column;gap:9px}
+/* the calculator's tab sits at the end of this row */
+.re-askrow.sum{min-height:54px;margin:-3px 0;padding-right:26px;display:flex;align-items:center}
+.re-ask{margin:0;font-size:18px;font-weight:600;line-height:1.3;max-width:none}
+.re-ask b{font-weight:800}
+.re-sub{margin:-5px 0 0;font-size:14.5px;line-height:1.35;color:var(--mute);max-width:none}
+.re-sub b{color:var(--ink)}
+.re-os{display:grid;gap:8px}
+.re-os.k-grid,.re-os.k-nums{grid-template-columns:repeat(2,minmax(0,1fr))}
+.re-os.k-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+.told .re-os.k-grid,.told .re-os.k-nums{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.k-row .st-o{align-items:center;text-align:center;gap:3px;padding:9px 4px;min-height:66px}
+.k-row .st-o b{font-size:14.5px}
+.k-nums .st-o{align-items:center;text-align:center;padding:6px 4px;min-height:54px}
+.k-nums .st-o b{font-size:20px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.k-nums .st-o b.neg{color:var(--red)}
+.k-nums .st-o.right b.neg{color:#b02312}
+.k-nums .st-o small{font-size:12.5px}
+/* the reason */
+.re-why{font-size:15px;line-height:1.42;padding:9px 13px;border-radius:12px;border:2px solid var(--line);background:var(--y-pale)}
+.re-why.bad{background:var(--red-pale);border-color:var(--red)}
+.re-why p{margin:0 0 6px;max-width:none}
+.re-why p:last-child{margin:0}
+.re-why .re-was{font-size:13.5px;color:var(--mute)}
+.re-ln{display:block}
+.xg-re .xsq{gap:3px}
+.xg-re .xg-play .xsq i{width:14px;height:14px;border-radius:4px}
+.xg-re .xg-play .btn{flex:1 1 130px}
+
+/* ---------- each game's card, as Rematch shows it ---------- */
+.xg-re .sw-dek,.xg-re .mx-what{display:block}
+.xg-re .sw-h{font-size:clamp(20px,5.4vw,25px);margin:0 0 5px}
+.xg-re .bk-top .xlvl{display:none}
+.xg-re .bk-top p{display:block}
+.re-b{justify-content:center;cursor:default}
+.xg-re:not(.told) .gp-b.re-b{border-color:var(--blue);background:var(--y-pale);font-size:1.1em}
+.told .gp-b.re-b{border:2px solid #111;background:var(--y);color:#111;justify-content:flex-end}
+/* Jargon's sticky note */
+.re-note{position:relative;margin:10px 4px 2px;padding:16px 18px 17px;background:var(--y);color:#111;border:var(--bw) solid #111;border-radius:3px;box-shadow:4px 5px 0 rgba(17,17,17,.9);transform:rotate(-1deg)}
+.re-note::before{content:"";position:absolute;top:-12px;left:50%;width:84px;height:22px;transform:translateX(-50%) rotate(2.5deg);background:rgba(169,186,255,.82);border:1.5px solid rgba(17,17,17,.35)}
+.re-note p{margin:0;font-size:20px;font-weight:500;line-height:1.35}
+/* Pecking Order's firms are the options */
+.xg-re .pk-h,.xg-re .pk-r{grid-template-columns:minmax(0,1fr) 66px 70px}
+.xg-re.c3 .pk-h,.xg-re.c3 .pk-r{grid-template-columns:minmax(0,1fr) 54px 54px 60px}
+.xg-re.told .pk-h,.xg-re.told .pk-r{grid-template-columns:minmax(0,1fr) auto}
+.xg-re .pk-r{position:relative;padding-left:12px}
+.xg-re .pk-h{padding-left:12px}
+.xg-re .pk-h span:nth-child(n+2){text-align:right}
+.xg-re .pk-f b{white-space:normal;overflow:visible;line-height:1.15}
+.xg-re .pk-r.right{background:var(--y);color:#111;border-color:#111}
+.xg-re .pk-r.right small{color:#4f4a33}
+.xg-re .pk-r.wrong{background:var(--red-pale);border-color:var(--red)}
+.xg-re .pk-r.dim{opacity:.6;box-shadow:none}
+.pk-r .st-m{top:-9px;right:-7px}
+.pk-r.wrong .st-m{background:var(--red);color:#fff}
+/* Shortcut's diagram is for looking at here, not tapping */
+.xg-re .ph-fig{flex:1 1 220px;min-height:186px;max-height:320px}
+.xg-re .ph-t{cursor:default}
+.k-list .st-o{min-height:48px}
+/* the Daily Case: the company, its hook and the key facts from its brief */
+.re-case{background:var(--y);color:#111;--mute:#4f4a33;--line:#111;--rule:rgba(17,17,17,.2);border:var(--bw) solid #111;border-radius:var(--r);box-shadow:4px 4px 0 var(--sh-c,#111);padding:12px 14px}
+.re-co{display:flex;gap:12px;align-items:flex-start}
+.re-co h1{font-size:22px;line-height:1.1;margin:0 0 4px;letter-spacing:-.02em}
+.re-pic{flex:none;width:78px;height:60px;border:var(--bw) solid #111;border-radius:10px;background:#ffe27a;overflow:hidden;box-shadow:2px 2px 0 #111}
+.re-pic svg{width:100%;height:100%;display:block}
+.re-hook{margin:0;font-size:15px;line-height:1.38;max-width:none}
+.re-facts{margin:9px 0 0;display:grid;gap:0}
+.re-facts div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0;border-top:1.5px solid var(--rule);font-size:13.5px;line-height:1.3}
+.re-facts dt{color:var(--mute);flex:0 1 auto}
+.re-facts dd{margin:0;text-align:right;font-weight:700;flex:0 1 auto}
+.re-fb{display:none;margin-top:7px;color:#1a35c8}
+
+/* ---------- the results ---------- */
+.xg-re.fin .xg-bar{border-top:0;padding-top:2px}
+.xg-re .xg-rh{flex-wrap:nowrap}
+.xg-re .xg-rh .stamp{flex:none}
+.re-tap{margin:0 2px;font-size:14.5px;font-weight:600;color:var(--mute)}
+.re-list{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.re-row{width:100%;display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 10px 6px 9px;border:2px solid var(--line);border-radius:12px;background:var(--y-pale);color:var(--ink);font:inherit;text-align:left;cursor:pointer;box-shadow:2px 2px 0 var(--line)}
+.re-row:active{transform:translate(2px,2px);box-shadow:none}
+.re-row.bad{background:var(--red-pale);border-color:var(--red)}
+.re-row .re-ic{width:30px;height:30px}
+.re-rt{flex:1 1 auto;display:flex;flex-direction:column;min-width:0}
+.re-rt b,.re-rt span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.re-rt b{font-size:15.5px;line-height:1.25;font-weight:700}
+.re-rt span{font-size:13.5px;line-height:1.3;color:var(--mute)}
+.re-m{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#111;color:var(--y);border:2px solid var(--line)}
+.re-row.bad .re-m{background:var(--red);color:#fff;border-color:var(--red)}
+.re-none{margin:auto 0;padding:24px 6px;text-align:center;display:grid;justify-items:center;gap:6px}
+.re-none h1{font-size:28px;margin:6px 0 0}
+.re-none p{margin:0 0 14px;color:var(--mute);max-width:36ch}
+.re-big{width:76px;height:76px;border-radius:22px;border:var(--bw) solid var(--line);display:grid;place-items:center;background:var(--y);color:#111;box-shadow:var(--sh)}
+
+/* ---------- steps down for a question that's too tall ---------- */
+/* 1: smaller text and tighter gaps */
+.f1 .re-main{gap:8px}
+.f1 .re-q{gap:7px}
+.f1 .re-ask{font-size:16.5px}
+.f1 .re-askrow.sum{min-height:46px;margin:-1px 0}
+.f1 .re-sub{font-size:13.5px;margin-top:-4px}
+.f1 .re-os{gap:6px}
+.f1 .st-o{min-height:42px;padding:5px 10px}
+.f1 .st-o b{font-size:14.5px;line-height:1.2}
+.f1 .k-nums .st-o{min-height:46px}
+.f1 .k-nums .st-o b{font-size:18px}
+.f1 .k-row .st-o{min-height:58px;padding:6px 3px}
+.f1 .re-why{font-size:14px;line-height:1.36;padding:7px 11px}
+.f1 .re-why .re-was{font-size:13px}
+.f1 .re-note{padding:12px 15px 13px}
+.f1 .re-note p{font-size:17.5px}
+.f1 .re-case{padding:9px 12px}
+.f1 .re-hook{font-size:14px;line-height:1.32}
+.f1 .re-pic{width:64px;height:50px}
+.f1 .re-co h1{font-size:20px;margin-bottom:2px}
+.f1 .re-facts{margin-top:6px}
+.f1 .re-facts div{font-size:12.5px;padding:2px 0;line-height:1.25}
+.f1 .pk-r{min-height:46px}
+.f1 .st-say{font-size:15.5px;line-height:1.3;padding:8px 12px}
+.f1 .ph-fig{min-height:172px}
+.f1 .re-row{min-height:42px;padding-top:3px;padding-bottom:3px}
+.f1 .re-list{gap:5px}
+/* 2: long lists of facts move behind a button, small print goes, and an answered question doesn't need asking again */
+.f2 .re-facts{display:none}
+.f2 .re-fb{display:inline-block}
+.f2 .bk-rows small,.f2 .gp-note,.f2 .mx-what,.f2 .sw-dek{display:none}
+.f2.told .re-askrow,.f2.told .re-sub{display:none}
+.f2 .re-tap{display:none}
+.f2 .re-rt{flex-direction:row;gap:8px;align-items:baseline}
+.f2 .re-rt b{flex:0 1 auto}
+.f2 .re-rt span{flex:1 1 0;text-align:right}
+.f2 .re-row{min-height:36px}
+/* 3: the card shrinks to its name once the reason is there to read */
+.f3 .re-askrow.sum{min-height:0;margin:0}
+.f3 .re-src,.f3 .re-pic{display:none}
+.f3.told .re-hook,.f3.told .bk-rows,.f3.told .mx-tg{display:none}
+.f3 .ph-fig{min-height:150px}
+/* 4: the smallest it goes */
+.f4 .re-why{font-size:13px;line-height:1.32;padding:6px 10px}
+.f4 .re-ask{font-size:15.5px}
+.f4 .st-o{min-height:38px}
+.f4 .st-o b{font-size:13.5px}
+.f4.told .ph-fig,.f4.told .pk-m{display:none}

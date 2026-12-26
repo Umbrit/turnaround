@@ -711,7 +711,7 @@ const MIX = [
     ],
     lesson: 'Business buyers want a result, not a gadget. Price it the way they count their costs, by the hectare, go through the adviser they already trust, and prove it on a farm like theirs.' },
   { lvl: 4, name: 'Lights Half Up', what: 'Relaxed shows at a city theatre',
-    target: 'Families with autistic children who’d love a theatre trip, but worry about loud noise, darkness and being stared at.',
+    target: 'Families with autistic children who’d love a theatre trip, but worry about noise, darkness and being stared at.',
     ps: [
       ['product', [['The usual show, plus ear defenders', 'part', 'It helps with the noise, but two hours sitting still in the dark is hard.'],
                    ['The usual show, with extra songs', 'miss', 'Longer and louder, which is what these families worry about.'],

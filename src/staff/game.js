@@ -33,8 +33,8 @@ const initial = n => n.replace(/^(Mrs|Mr|Ms|Dr)\s+/, '').charAt(0);
    look; moves come in a fixed shuffle, so the best one isn't always in the same place */
 const ord = s => { const all = [...Array(Q(s).opts.length).keys()]; return s % 2 ? ORDER(all.length, P.rounds[s >> 1].who + '|then') : all; };
 
-function person(k, small) {
-  const p = P.rounds[k];
+function person(k, small, day = P) {
+  const p = day.rounds[k];
   return `<div class="st-who${small ? ' sm' : ''}"><span class="st-av" style="--c:${COLS[k % 3]}" aria-hidden="true">${esc(initial(p.who))}</span><span><b>${esc(p.who)}</b><small>${esc(p.role)}</small></span></div>`;
 }
 function stepView(r) {
@@ -135,5 +135,5 @@ function status(i) {
   if (r && r.ans && r.ans.some(x => x >= 0)) return { state: 'play', done: false, line: `Question ${r.at + 1} of 6`, say: `on question ${r.at + 1} of 6` };
   return { state: 'new', done: false, line: 'People at work', say: 'people at work, not played' };
 }
-return { id: 'staff', name: 'Staffroom', icon: U.ic('chat', 22), blurb: 'Spot what drives three people at work, then pick what to do.', mount, unmount, act, key, onSetting, status, _data: STAFF, _puzzle: pz };
+return { id: 'staff', name: 'Staffroom', icon: U.ic('chat', 22), blurb: 'Spot what drives three people at work, then pick what to do.', mount, unmount, act, key, onSetting, status, _data: STAFF, _puzzle: pz, _person: (p, k) => person(k, false, p) };
 })();

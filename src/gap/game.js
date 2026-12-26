@@ -233,5 +233,5 @@ function status(i) {
   if (r && r.v && r.v.some(digits)) return { state: 'play', done: false, line: 'Filling in', say: 'started' };
   return { state: 'new', done: false, line: 'Fill 3 blanks', say: 'three blanks to fill, not played' };
 }
-return { id: 'gap', name: 'Cash Gap', icon: U.ic('grid', 22), mount, unmount, act, key, onSetting, status, _data: GAP, _order: GAP.order, _puzzle: pz, _answers: p => { const t = C.table(p); return p.blanks.map(([r, m]) => t[r][m]); } };
+return { id: 'gap', name: 'Cash Gap', icon: U.ic('grid', 22), mount, unmount, act, key, onSetting, status, _data: GAP, _order: GAP.order, _puzzle: pz, _size: size, _answers: p => { const t = C.table(p); return p.blanks.map(([r, m]) => t[r][m]); } };
 })();
