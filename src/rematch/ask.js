@@ -169,7 +169,7 @@ const inTable = v => (v < 0 ? `(${n0(v)})` : n0(v));
 const said = v => (v < 0 ? 'minus ' : '') + n0(v);
 const gapTable = (p, t, [row, m], shown) => `<table class="gp-t"><thead><tr><th scope="col" class="gp-cur"><span class="sr">Figures in </span>£</th>${p.months.map(x => `<th scope="col" aria-label="${C.MONTHS[x] || x}">${x}</th>`).join('')}</tr></thead><tbody>${C.rows(p).map(x => `<tr class="${x.kind}${x.r === row ? ' hb' : ''}"><th scope="row">${esc(x.label)}</th>${p.months.map((_, j) => {
   const v = t[x.r][j];
-  if (x.r === row && j === m) return `<td class="bk"><span class="gp-b re-b"${shown ? '' : ' role="img" aria-label="blank"'}>${shown ? inTable(v) : '?'}</span></td>`;
+  if (x.r === row && j === m) return `<td class="bk">${shown ? `<span class="gp-b re-b${GapGame._size(inTable(v))}">${inTable(v)}</span>` : '<span class="gp-b re-b" role="img" aria-label="blank">?</span>'}</td>`;
   return `<td class="${v < 0 ? 'neg' : ''}${!v && x.kind === 'item' ? ' z' : ''}">${inTable(v)}</td>`;
 }).join('')}</tr>`).join('')}</tbody></table>`;
 const gap = {

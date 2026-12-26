@@ -133,6 +133,11 @@ async function fit() {
         if (!document.body.classList.contains('fit') || m.scrollHeight > m.clientHeight + 1) out.push('scrolls');
         if (document.documentElement.scrollWidth > innerWidth) out.push('wider than the screen');
         for (const e of m.querySelectorAll('.st-o b,.st-o small,.pk-f b,.pk-n,.pk-v,.re-ask,.re-sub,h1,.re-facts dt,.re-facts dd,.gp-t td,.gp-t th,.bk-rows *,.mx-tg,.ph-t b,.re-ln')) if (!e.closest('.sr') && e.clientWidth && getComputedStyle(e).display !== 'inline' && e.scrollWidth > e.clientWidth + 2) out.push(`cut off: ${e.textContent.slice(0, 40)}`);
+        /* a number that spills out of the left of its cell doesn't count as scrolling, so measure the words themselves */
+        for (const e of m.querySelectorAll('.gp-t tbody th,.gp-t tbody td,.gp-b')) {
+          const R = document.createRange(), c = e.getBoundingClientRect(), edge = parseFloat(getComputedStyle(e).borderLeftWidth); R.selectNodeContents(e);
+          const t = R.getBoundingClientRect(); if (t.left < c.left + edge - 0.5 || t.right > c.right - edge + 0.5) out.push(`${e.textContent} spills out of its cell`);
+        }
         const b = document.getElementById('renext').getBoundingClientRect(); if (b.bottom > innerHeight || b.height < 44) out.push('the button is off the screen');
         for (const o of m.querySelectorAll('.re-os button')) { const c = o.getBoundingClientRect(); if (c.height < 38 || c.width < 60) out.push(`small option ${Math.round(c.width)}x${Math.round(c.height)}`); }
         /* the calculator's tab keeps clear of the numbers */

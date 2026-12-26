@@ -44,8 +44,8 @@
 .xg-re .bk-top .xlvl{display:none}
 .xg-re .bk-top p{display:block}
 .re-b{justify-content:center;cursor:default}
-.xg-re .gp-b.re-b{border-color:var(--blue);background:var(--y-pale);font-size:1.1em}
-.told .gp-b.re-b{border:2px solid #111;background:var(--y);color:#111;justify-content:flex-end;font-size:1em}
+.xg-re:not(.told) .gp-b.re-b{border-color:var(--blue);background:var(--y-pale);font-size:1.1em}
+.told .gp-b.re-b{border:2px solid #111;background:var(--y);color:#111;justify-content:flex-end}
 /* Jargon's sticky note */
 .re-note{position:relative;margin:10px 4px 2px;padding:16px 18px 17px;background:var(--y);color:#111;border:var(--bw) solid #111;border-radius:3px;box-shadow:4px 5px 0 rgba(17,17,17,.9);transform:rotate(-1deg)}
 .re-note::before{content:"";position:absolute;top:-12px;left:50%;width:84px;height:22px;transform:translateX(-50%) rotate(2.5deg);background:rgba(169,186,255,.82);border:1.5px solid rgba(17,17,17,.35)}
