@@ -157,6 +157,13 @@
  .excl{margin-top:10px}.excl-h{margin-bottom:5px}.excl-h .ex-more{min-height:28px}
 }
 .cc.tighter .cc-hook{-webkit-line-clamp:1}
+/* a finished case on a small phone: the stamp, the score and the Fund change stay on one line */
+.cc.tight .cc-res{gap:6px 8px}
+.cc.tight .cc-res .stamp{font-size:14.5px;padding:2px 8px;gap:5px;border-width:2.5px}
+.cc.tight .cc-res .sc{font-size:26px}
+.cc.tight .cc-res .sc small{font-size:14px;margin-left:2px}
+.cc.tight .cc-res .fd{font-size:13.5px;padding:1px 8px}
+.cc.tighter .cc-res .sc small{display:none}
 @media(max-height:660px) and (max-width:859px){
  .hub{gap:8px;padding-bottom:8px}
  .xgrid{gap:8px}
@@ -168,3 +175,14 @@
 .xx-next{white-space:nowrap;font-size:13.5px;font-weight:600;color:var(--mute)}
 /* the "Day done" stamp lands from twice its size: keep that from widening the page for a moment */
 .view.v-today{overflow-x:clip}
+
+/* the exclusive and the week's Rematch share a row: the exclusive has the longer names, so it gets a little more of it */
+.hub-duo{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);gap:10px;align-items:end}
+.hub-duo .xx{padding-right:8px;width:100%}
+.hub-duo .xx-b{white-space:nowrap}
+.wk .xt.xx{border-color:var(--orange);box-shadow:3px 3px 0 var(--orange)}
+.wk .xt.xx:hover{box-shadow:4px 4px 0 var(--orange)}
+.wk .xt.xx:active{box-shadow:none}
+.wk .xx-b{background:var(--orange);color:#111}
+.wk .xx-b svg{fill:none}
+@media(max-width:399px){.hub-duo{gap:8px}.hub-duo .xx-b{font-size:10.5px;letter-spacing:0;padding:0 7px 0 5px;gap:3px}.hub-duo .xt-t b{font-size:15px;letter-spacing:-.01em}.hub-duo .xt{gap:8px}}

@@ -1,13 +1,13 @@
 // Every day of the newer games (The Mix, Pecking Order, Staffroom, Shortcut), played through at a few sizes: each
 // day's own words and numbers must fit every screen with no scrolling, nothing may spill sideways, and nothing may
-// go wrong in the console. fit.js checks every game at seven sizes on one day; this checks all 28 days.
+// go wrong in the console. fit.js checks every game at seven sizes on one day; this checks all 56 days.
 // Passes: each size as today's game, then the smallest size as practice (an earlier day, with its Practice tag), and
 // The Mix once more as a loss (its tallest finished screen). Days run four at a time.
 // usage: node test/fit-days.js [sizes] [games] [days]   e.g. node test/fit-days.js 360x640 the-mix,staffroom 0-6
 const { open, close, seen, overflow } = require('./ui.js');
 const sizes = (process.argv[2] || '360x640,390x844').split(',').map(s => s.split('x').map(Number));
 const games = (process.argv[3] || 'the-mix,pecking-order,staffroom,shortcut').split(',');
-const span = (process.argv[4] || '0-27').split('-').map(Number);
+const span = (process.argv[4] || '0-55').split('-').map(Number);
 const days = Array.from({ length: (span[1] ?? span[0]) - span[0] + 1 }, (_, k) => span[0] + k);
 const PLAY = Object.fromEntries(games.map(g => [g, require('./play/' + g + '.js')]));
 const PAR = +(process.env.PAR || 4);
@@ -15,8 +15,15 @@ let probs = 0, snaps = 0;
 
 const EXCL = require('../src/excl.js');
 const GID = { 'the-mix': 'mix', 'pecking-order': 'rank', staffroom: 'staff', shortcut: 'path' };
-/* the monthly games open only in their own month: the same puzzle (day mod 28), on a day in that month */
-const inMonth = (g, d) => { if (!GID[g]) return d; let x = d; while (EXCL.period(x).id !== GID[g]) x += 28; return x; };
+/* the monthly games open only in their own month: the first day that shows puzzle d of the list */
+const inMonth = (g, d) => {
+  const id = GID[g];
+  if (!id) return d;
+  const len = require(`../src/${id}/data.js`).length;
+  let x = d % 7;
+  while (EXCL.period(x).id !== id || EXCL.turn(id, x, len) !== d) x += 7;
+  return x;
+};
 async function one(g, d, [w, h], o) {
   const p = await open({ w, h, save: seen({ pretend: inMonth(g, d) }), hash: g, dark: o.dark });
   /* practice: the game thinks this day isn't today, as when someone plays an earlier day */

@@ -1,12 +1,12 @@
 /* Turnaround: Staffroom. Three people at work say what's on their mind. For each, two questions: the idea behind it
-   (a theory, a leadership style, a way to pay, a need, a way to design a job, training, a contract or a word for how
-   the firm is organised), then what should happen next. One go at each; the reason shows straight after every
+   (from one of 18 kinds, such as a theory, a leadership style, a way to pay, a stage of hiring or a legal right), then
+   what should happen next. One go at each; the reason shows straight after every
    answer. Six answers make the day's score, and 4 or more keeps the streak going. */
 const StaffGame = (() => {
 const { esc, ic } = U;
 const PASS = 4;
 let app = null, DAY = 0, P = STAFF[0];
-const nth = Store.deck('staff', STAFF.length), pz = i => STAFF[nth(i)];
+const nth = Store.deck('staff', STAFF.length, i => EXCL.turn('staff', i, STAFF.length)), pz = i => STAFF[nth(i)];
 const Qp = (p, s) => { const r = p.rounds[s >> 1]; return s % 2 ? r.q2 : r.q1; };
 const scoreOf = (p, r) => r.ans.filter((x, s) => x === Qp(p, s).a).length;
 const G = {
@@ -33,8 +33,8 @@ const initial = n => n.replace(/^(Mrs|Mr|Ms|Dr)\s+/, '').charAt(0);
    look; moves come in a fixed shuffle, so the best one isn't always in the same place */
 const ord = s => { const all = [...Array(Q(s).opts.length).keys()]; return s % 2 ? ORDER(all.length, P.rounds[s >> 1].who + '|then') : all; };
 
-function person(k, small) {
-  const p = P.rounds[k];
+function person(k, small, day = P) {
+  const p = day.rounds[k];
   return `<div class="st-who${small ? ' sm' : ''}"><span class="st-av" style="--c:${COLS[k % 3]}" aria-hidden="true">${esc(initial(p.who))}</span><span><b>${esc(p.who)}</b><small>${esc(p.role)}</small></span></div>`;
 }
 function stepView(r) {
@@ -135,5 +135,5 @@ function status(i) {
   if (r && r.ans && r.ans.some(x => x >= 0)) return { state: 'play', done: false, line: `Question ${r.at + 1} of 6`, say: `on question ${r.at + 1} of 6` };
   return { state: 'new', done: false, line: 'People at work', say: 'people at work, not played' };
 }
-return { id: 'staff', name: 'Staffroom', icon: U.ic('chat', 22), blurb: 'Spot what drives three people at work, then pick what to do.', mount, unmount, act, key, onSetting, status, _data: STAFF, _puzzle: pz };
+return { id: 'staff', name: 'Staffroom', icon: U.ic('chat', 22), blurb: 'Spot what drives three people at work, then pick what to do.', mount, unmount, act, key, onSetting, status, _data: STAFF, _puzzle: pz, _person: (p, k) => person(k, false, p) };
 })();

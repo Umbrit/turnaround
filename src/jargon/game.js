@@ -333,5 +333,5 @@ function status(i) {
   const tp = E.TOPIC[pz.e.topic].toLowerCase(), an = /^[aeiou]/.test(tp) ? 'An' : 'A';
   return { state: 'new', done: false, line: `${an} ${tp} term`, say: `${an.toLowerCase()} ${tp} term, not played` };
 }
-return { id: 'jargon', name: 'Jargon', icon: U.ic('note', 22), mount, unmount, act, key, onSetting, status, _puzzle: puzzle };
+return { id: 'jargon', name: 'Jargon', icon: U.ic('note', 22), mount, unmount, act, key, onSetting, status, _puzzle: puzzle, _inSentence: inSentence };
 })();

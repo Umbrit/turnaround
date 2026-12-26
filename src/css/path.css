@@ -28,12 +28,12 @@
 .ph-t.lk{background:var(--y);color:#111;border-color:#111;box-shadow:2px 2px 0 #111}
 .ph-t.lk small{color:#4f4a33;opacity:1}
 .ph-t:disabled{cursor:default}
-/* the end: critical tasks in yellow, the rest show their spare days */
+/* the end: critical tasks in yellow, the rest show their spare time (just the number on phones) */
 .ph-t.crit{background:var(--y);color:#111;border-color:#111;border-width:2.5px;box-shadow:2px 2px 0 #111}
 .ph-t.crit small{color:#111;font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:10px}
 .ph-t.free{border-style:dashed;box-shadow:none}
 .ph-t.free small{color:var(--blue);font-weight:700}
-@media(max-width:399px){.ph-dl{display:none}}
+@media(max-width:519px){.ph-dl{display:none}}
 .ph-tot{margin:0;font-size:15px;line-height:1.35;text-align:center;min-height:1.35em}
 .ph-tot b{font-weight:800;white-space:nowrap}
 .ph-gap{color:var(--mute);font-weight:500}
