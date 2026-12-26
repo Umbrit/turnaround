@@ -84,7 +84,7 @@ jobs:
           - part: every day of Breakpoint
             run: node test/fit-days.js 360x640,390x844 breakpoint 0-41
           - part: every day of Cash Gap
-            run: node test/fit-days.js 360x640,390x844 cash-gap 0-6
+            run: node test/fit-days.js 360x640,390x844 cash-gap 0-27
           - part: every day of Jargon
             run: node test/fit-days.js 360x640,390x844 jargon 0-111
           - part: all weeks of cases, rotation and Today screens

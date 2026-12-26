@@ -5,6 +5,7 @@ const SHOCK = require(path.join(__dirname, '../src/shock/data.js'));
 const BRK = require(path.join(__dirname, '../src/brk/data.js'));
 const C = require(path.join(__dirname, '../src/gap/calc.js'));
 const GAP = require(path.join(__dirname, '../src/gap/data.js'));
+const CLAIMS = require('./gap-claims.js');
 const ORDER = require(path.join(__dirname, '../src/order.js'));
 const MIX = require(path.join(__dirname, '../src/mix/data.js'));
 const RANK = require(path.join(__dirname, '../src/rank/data.js'));
@@ -121,11 +122,14 @@ BRK.forEach((p, i) => {
 
 /* ---------- Cash Gap ---------- */
 const MON = Object.keys(C.MONTHS);
-if (GAP.length !== 7) err(`Cash Gap has ${GAP.length} days, expected 7`);
+if (GAP.length !== 28) err(`Cash Gap has ${GAP.length} days, expected 28`);
+/* days play the forecasts in their own order: each one once, and still gentle on Monday and hardest on Saturday */
+if ([...GAP.order].sort((a, b) => a - b).join() !== GAP.map((_, i) => i).join()) err('Cash Gap’s play order must use every forecast once');
+GAP.order.forEach((k, i) => { if (GAP[k] && GAP[k].lvl !== LV[i % 7]) err(`Cash Gap’s play order puts ${GAP[k].firm}, level ${GAP[k].lvl}, on a level ${LV[i % 7]} day`); });
 GAP.forEach((p, i) => {
   const w = `Cash Gap ${i + 1} (${p.firm})`;
   firmName(w, p.firm);
-  if (p.lvl !== LV[i]) err(`${w}: level ${p.lvl}, expected ${LV[i]}`);
+  if (p.lvl !== LV[i % 7]) err(`${w}: level ${p.lvl}, expected ${LV[i % 7]}`);
   if (p.months.length !== 4) err(`${w}: ${p.months.length} months, expected 4`);
   p.months.forEach((m, k) => { if (!MON.includes(m)) err(`${w}: bad month ${m}`); else if (k && MON.indexOf(m) !== (MON.indexOf(p.months[k - 1]) + 1) % 12) err(`${w}: months not in a row`); });
   if (p.ins.length < 1 || p.ins.length > 2 || p.outs.length < 2 || p.outs.length > 3) err(`${w}: ${p.ins.length} cash-in and ${p.outs.length} cash-out rows; the table fits 1 to 2 and 2 to 3`);
@@ -144,6 +148,8 @@ GAP.forEach((p, i) => {
   p.blanks.forEach(([r, m]) => { if (!t[r] || t[r][m] === undefined) err(`${w}: blank ${r}@${m} isn’t a cell`); });
   const s = C.solve(p);
   if (!s.ok) err(`${w}: blanks ${s.left.join(', ')} can’t be worked out from the table`);
+  /* a row that repeats a number would give its blank away */
+  p.blanks.forEach(([r, m]) => { if (/^(in|out)\d/.test(r) && t[r].some((v, k) => k !== m && v === t[r][m])) err(`${w}: ${C.cellName(p, [r, m])} is the same as another month, so the row gives it away`); });
   /* every number has to fit a column on a 360px phone: at most 7 characters, like (4,800) or 13,500 */
   for (const row of Object.values(t)) for (const v of row) { const f = v < 0 ? `(${Math.abs(v).toLocaleString('en-GB')})` : v.toLocaleString('en-GB'); if (f.length > 7) err(`${w}: ${f} is too wide for a phone column`); }
   /* every blank's hint must explain it without going round in circles */
@@ -156,7 +162,15 @@ GAP.forEach((p, i) => {
   const lo = C.lowest(p, t);
   if (lo.v >= 0) err(`${w}: never runs short, so there’s no cash gap to find`);
   const loTxt = Math.abs(lo.v).toLocaleString('en-GB');
-  if (!p.line.includes(loTxt) && !p.lesson.includes(loTxt) && !/every other month/.test(p.line)) warn(`${w}: neither the line nor the lesson names the lowest balance (£${loTxt})`);
+  if (!p.line.includes(loTxt) && !p.lesson.includes(loTxt)) warn(`${w}: neither the line nor the lesson names the lowest balance (£${loTxt})`);
+  /* what the words claim has to be true of the table, and every figure in them has to come from somewhere */
+  const says = CLAIMS[p.firm] && CLAIMS[p.firm](t);
+  if (!says) err(`${w}: add what its words claim to test/gap-claims.js`);
+  else {
+    says.ok.forEach(([what, yes]) => { if (!yes) err(`${w}: not true that ${what}`); });
+    const known = new Set([...Object.values(t).flat().map(Math.abs), ...(says.nums || [])]);
+    for (const [, n] of `${p.note} ${p.line} ${p.lesson}`.matchAll(/£(\d[\d,]*)/g)) if (!known.has(Number(n.replace(/,/g, '')))) err(`${w}: £${n} isn’t in its table, or in test/gap-claims.js`);
+  }
   plainText(`${w} note`, p.note, 72);
   plainText(`${w} line`, p.line, 80);
   plainText(`${w} lesson`, p.lesson, 260);

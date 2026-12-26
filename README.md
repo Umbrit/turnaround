@@ -52,7 +52,7 @@ Order, Staffroom, Shortcut), one of them open each month.
 | `src/jargon/` | Jargon: 305-term glossary and 112 daily puzzles (`words.js`), matching and reveals (`engine.js`), screens (`game.js`). |
 | `src/shock/` | Shockwave: `data.js` (42 headlines, six weeks of them, and the order they play in) and `game.js`. |
 | `src/brk/` | Breakpoint: `data.js` (42 cost cards) and `game.js` (the card, the chart, the working). |
-| `src/gap/` | Cash Gap: `calc.js` (the forecast maths, solver and hints), `data.js` (7 forecasts), `game.js`. |
+| `src/gap/` | Cash Gap: `calc.js` (the forecast maths, solver and hints), `data.js` (28 forecasts, and the order the days play them in), `game.js`. |
 | `src/mix/`, `src/rank/`, `src/staff/`, `src/path/` | The four more games, each `data.js` (56 days) + `game.js`: The Mix (launches), Pecking Order (sets of five firms), Staffroom (three people a day), Shortcut (projects). |
 | `src/css/` | `base.css` (tokens, buttons, sheets), `hub.css`, `extras.css`, then one file per game. Each game's CSS is scoped to its view (`.v-gap ...`) by the build. |
 
@@ -62,7 +62,7 @@ Each content file ends with `if (typeof module !== 'undefined') module.exports =
 
 - `node test/solve.js [id|w1|w2]`, `node test/check.js`, `node test/art.js`: both case weeks (each best line scores 100 and is the only one that does, doing nothing fails, curveballs bite, stakes rescue but cap at 50; text style and glossary links; pictures).
 - `node test/jargon-validate.js`: the Jargon word bank.
-- `node test/extras-validate.js`: content of the extras and the four more games: 56 days each at the weekday levels, text lengths, unique firm and people names (Daily Case companies included), every Cash Gap blank solvable, numbers narrow enough for a 360px phone; in Shockwave each answer spread evenly over the five places, and every headline once a round on its own weekday; in The Mix one fit, one close and one miss per P, with the fit spread across positions; in Pecking Order every figure exact at the precision shown, no ties or near-ties, at most one firm starting in its right place and the top firm starting somewhere new each day; in Staffroom four ideas per first question (always with the answer), no idea name shared by two kinds, words that never name it and the best move spread across positions; in Shortcut one critical path that isn't a straight row, no second path close behind it, every time in a lesson right and in the project's own unit, and no arrow running through a task box.
+- `node test/extras-validate.js`: content of the extras and the four more games: 56 days each at the weekday levels, text lengths, unique firm and people names (Daily Case companies included), every Cash Gap blank solvable, numbers narrow enough for a 360px phone, and everything a forecast's words claim worked out again from its table (`test/gap-claims.js`: a new forecast needs an entry there); in Shockwave each answer spread evenly over the five places, and every headline once a round on its own weekday; in The Mix one fit, one close and one miss per P, with the fit spread across positions; in Pecking Order every figure exact at the precision shown, no ties or near-ties, at most one firm starting in its right place and the top firm starting somewhere new each day; in Staffroom four ideas per first question (always with the answer), no idea name shared by two kinds, words that never name it and the best move spread across positions; in Shortcut one critical path that isn't a straight row, no second path close behind it, every time in a lesson right and in the project's own unit, and no arrow running through a task box.
 - `node test/tutorial-validate.js`: the tutorial's numbers and words: every move ends the way the guide says it does, and every £ amount in the text is one the game uses.
 - `node test/tutorial.js [sizes]`: the tutorial in headless Chrome: every screen at 7 sizes, every choice and ending, eight ways out of it, friend links, and that nothing is saved and nobody who already plays is asked.
 - `node test/day.js [WxH]`: a whole day in headless Chrome: welcome, all five games won, Fund +£10,000, streak 1, day share text, reload, test mode.
@@ -81,9 +81,9 @@ UI tests need Playwright (`/opt/node22/lib/node_modules/playwright`) and Chrome.
   answers against a new puzzle. Each game sets this up with `Store.deck(id, length)`, which also takes an order or a rule for
   days not played yet. **New puzzles go at the END of a list**, and the ones already there keep their place and the order of
   their options. Code and tests ask a game for a day's puzzle with `_puzzle(day)` (`_day(day)` for the Daily Case).
-- Shockwave has an order of its own, `SHOCK_ORDER` in `src/shock/data.js`: the 35 headlines added on 25 December 2026 run from that
-  day on, and the first seven come round after them. Add new headlines a week at a time (the level goes with the weekday), and
-  add their places to the order.
+- Shockwave and Cash Gap have an order of their own (`SHOCK_ORDER` in `src/shock/data.js`, `GAP.order` in `src/gap/data.js`):
+  the 35 headlines and 21 forecasts added on 25 December 2026 run from that day on, and each game's first seven come round
+  after them. Add new ones a week at a time (the level goes with the weekday), and add their places to the order.
 - Test mode (on by default in this build): tap any day of the week and it plays as today, counting towards the Fund and streak.
   On today, a Next week pill opens the same day a week on (the other week of cases); while testing another day, Today goes back.
   Off: future days lock, past days are practice.
@@ -120,6 +120,19 @@ whole number on the slider, every figure the question needs has to be in bold, a
 place and its answer. No test can tell whether a day is believable, so work these out by hand before settling on figures:
 what the firm sells a day, its yearly sales, how many hours of wages the fixed costs pay for, and what is left for the
 owner. Prices and costs are those of a small British firm in 2026.
+
+## Cash Gap: four weeks of forecasts
+
+28 days in `src/gap/data.js`, each a small firm with one or two kinds of cash in, two or three kinds of cash out, and three
+blanks. Every firm runs short for its own reason (`topic`), and its `lesson` works out a way to close the gap: a deposit,
+rent paid monthly, an import loan, half a stage payment sooner. The blanks build up through the week, from one month's sums
+on Monday to three steps back on Saturday. `GAP.order` says which forecast a day plays.
+
+To add days, put them at the end (whole weeks at a time), add their places to `GAP.order`, and give each firm an entry in
+`test/gap-claims.js`, which works out from the table everything the words claim. `node test/extras-validate.js` then checks
+that every blank can be worked out, that no row gives its blank away and that every £ figure in the words comes from
+somewhere. No test can tell whether a firm is believable: look up when that trade really pays and gets paid (VAT, rent days,
+tax, trade credit, deposits), and check that its sales, wages and rent suit its size.
 
 ## The four more games (under More games)
 
