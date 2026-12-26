@@ -93,6 +93,8 @@ jobs:
             run: node test/weeks.js "" 0-13 plans
           - part: every plan of the cases, weeks 3 to 6
             run: node test/weeks.js "" 14-41 plans
+          - part: every plan of the cases, weeks 7 to 10
+            run: node test/weeks.js "" 42-69 plans
           - part: weeks 1 and 2 of cases, played at every size
             run: node test/weeks.js "" 0-13 play
           - part: week 3 of cases, played at every size
@@ -103,6 +105,14 @@ jobs:
             run: node test/weeks.js "" 28-34 play
           - part: week 6 of cases, played at every size
             run: node test/weeks.js "" 35-41 play
+          - part: week 7 of cases, played at every size
+            run: node test/weeks.js "" 42-48 play
+          - part: week 8 of cases, played at every size
+            run: node test/weeks.js "" 49-55 play
+          - part: week 9 of cases, played at every size
+            run: node test/weeks.js "" 56-62 play
+          - part: week 10 of cases, played at every size
+            run: node test/weeks.js "" 63-69 play
           - part: exclusive slot (every game, phones and desktop)
             run: node test/exclusive.js
           - part: promoted and demoted notices, calculator, move list
