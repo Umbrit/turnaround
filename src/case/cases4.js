@@ -30,7 +30,7 @@ const CASES4 = (() => {
   /* ---------------- Monday: Piper & Pine Pens (a product in decline) ---------------- */
   const MON = build({
     id: 'mon4', start: 8000, limit: -15000, headroom: 12000, best: ['refresh', 'bulk'],
-    diag: [{ id: 'lifecycle', pts: 20 }, { id: 'staff', pts: 0 }, { id: 'quality', pts: 0 }, { id: 'rivals', pts: 10 }],
+    diag: [{ id: 'rivals', pts: 10 }, { id: 'staff', pts: 0 }, { id: 'quality', pts: 0 }, { id: 'lifecycle', pts: 20 }],
     cb: [{ month: 3 }],
     clashes: [['cheaper', 'refresh']],
     labels: {
@@ -42,14 +42,14 @@ const CASES4 = (() => {
     base: [['trade', 1, 6, 1000], ['decline', 1, 6, m => -[0, 2000, 4000, 6000, 8000, 10000][m - 1]]],
     skip: ['loanin', 'repay'],
     moves: [
-      { id: 'refresh', lines: [['relaunch', 1, 1, -6000], ['refreshsales', 3, 6, 6500]] },
-      { id: 'bulk', lines: [['samples', 1, 1, -2000], ['bulksales', 3, 6, 3500]] },
-      { id: 'abroad', lines: [['fair', 1, 1, -8000], ['abroadsales', 4, 6, 3000]] },
       { id: 'cutprice', lines: [['cut', 1, 6, -2500]] },
       { id: 'ads', lines: [['ads', 1, 1, -4000], ['adsales', 2, 6, 1000]] },
+      { id: 'abroad', lines: [['fair', 1, 1, -8000], ['abroadsales', 4, 6, 3000]] },
+      { id: 'loan', lines: [['loanin', 3, 3, 20000], ['repay', 4, 6, -700]] },
+      { id: 'bulk', lines: [['samples', 1, 1, -2000], ['bulksales', 3, 6, 3500]] },
       { id: 'drop', people: 5, lines: [['dropcost', 1, 1, -3000], ['dropsave', 2, 6, -1500]] },
       { id: 'cheaper', lines: [['cheapsave', 2, 6, 1500], ['flimsy', 4, 6, -2500]] },
-      { id: 'loan', lines: [['loanin', 3, 3, 20000], ['repay', 4, 6, -700]] }
+      { id: 'refresh', lines: [['relaunch', 1, 1, -6000], ['refreshsales', 3, 6, 6500]] }
     ],
     fx(c) { if (c.cb(1)) c.each('chain', c.has('bulk') ? -1500 : -4000, 3, 6); },
     adj(c) { return c.has('loan') ? -600 : 0; }
@@ -58,7 +58,7 @@ const CASES4 = (() => {
   /* ---------------- Tuesday: Wobbleberry Yoghurt (advertising to the wrong people) ---------------- */
   const TUE = build({
     id: 'tue4', start: 6000, limit: -20000, headroom: 12000, best: ['redirect', 'supermarket'],
-    diag: [{ id: 'target', pts: 20 }, { id: 'price', pts: 0 }, { id: 'product', pts: 0 }, { id: 'rivals', pts: 10 }],
+    diag: [{ id: 'price', pts: 0 }, { id: 'target', pts: 20 }, { id: 'rivals', pts: 10 }, { id: 'product', pts: 0 }],
     cb: [{ month: 3 }],
     clashes: [['redirect', 'sponsor'], ['sponsor', 'tv']],
     labels: {
@@ -70,14 +70,14 @@ const CASES4 = (() => {
     base: [['trade', 1, 6, -2000], ['cartoon', 1, 6, -3000]],
     skip: [],
     moves: [
-      { id: 'research', lines: [['research', 1, 1, -3000], ['researchgain', 3, 6, 1500]] },
-      { id: 'supermarket', lines: [['listing', 1, 1, -6000], ['supermarket', 3, 6, 5000]] },
       { id: 'redirect', lines: [['stopped', 1, 6, 3000], ['newads', 1, 1, -1500], ['parents', 2, 6, 2500]] },
-      { id: 'cutprice', lines: [['cut', 1, 6, -2000]] },
+      { id: 'newflavour', lines: [['flavour', 1, 1, -6000], ['flavoursales', 3, 6, 2000]] },
       { id: 'multipack', lines: [['multipack', 1, 1, -2000], ['multisales', 2, 6, 1200]] },
-      { id: 'sponsor', lines: [['sponsor', 1, 1, -5000], ['sponsorsales', 2, 6, 500]] },
+      { id: 'supermarket', lines: [['listing', 1, 1, -6000], ['supermarket', 3, 6, 5000]] },
       { id: 'tv', lines: [['tv', 1, 1, -12000], ['tvsales', 2, 6, 3000]] },
-      { id: 'newflavour', lines: [['flavour', 1, 1, -6000], ['flavoursales', 3, 6, 2000]] }
+      { id: 'research', lines: [['research', 1, 1, -3000], ['researchgain', 3, 6, 1500]] },
+      { id: 'cutprice', lines: [['cut', 1, 6, -2000]] },
+      { id: 'sponsor', lines: [['sponsor', 1, 1, -5000], ['sponsorsales', 2, 6, 500]] }
     ],
     fx(c) { if (c.cb(1)) c.each('yumbo', c.has('redirect') ? -500 : -2500, 3, 6); },
     adj(c) { return 0; }
@@ -86,7 +86,7 @@ const CASES4 = (() => {
   /* ---------------- Wednesday: Cobbleway Footwear (faults at the end of the line) ---------------- */
   const WED = build({
     id: 'wed4', start: 6000, limit: -20000, headroom: 12000, best: ['qa', 'supplier'],
-    diag: [{ id: 'quality', pts: 20 }, { id: 'demand', pts: 0 }, { id: 'price', pts: 0 }, { id: 'costs', pts: 10 }],
+    diag: [{ id: 'demand', pts: 0 }, { id: 'costs', pts: 10 }, { id: 'quality', pts: 20 }, { id: 'price', pts: 0 }],
     cb: [{ month: 3 }],
     clashes: [['inspect', 'qa'], ['warranty', 'qa']],
     labels: {
@@ -98,13 +98,13 @@ const CASES4 = (() => {
     base: [['trade', 1, 6, 1000], ['returns', 1, 6, m => -[2000, 3000, 4000, 5000, 6000, 7000][m - 1]]],
     skip: ['loanin', 'repay'],
     moves: [
+      { id: 'abroad', lines: [['abroad', 2, 6, 3000], ['abroadreturns', 3, 6, -3500]] },
+      { id: 'warranty', people: 6, lines: [['warranty', 1, 6, 2000]] },
+      { id: 'supplier', lines: [['supplyc', 1, 6, -1500], ['supplier', 3, 6, 5500]] },
+      { id: 'ads', lines: [['ads', 1, 1, -4000], ['adsales', 2, 6, 1000]] },
       { id: 'inspect', lines: [['inspect', 1, 6, -2500], ['inspectgain', 2, 6, 2500]] },
       { id: 'qa', lines: [['train', 1, 1, -4000], ['qa', 3, 6, 5500]] },
-      { id: 'supplier', lines: [['supplyc', 1, 6, -1500], ['supplier', 3, 6, 5500]] },
-      { id: 'warranty', people: 6, lines: [['warranty', 1, 6, 2000]] },
-      { id: 'ads', lines: [['ads', 1, 1, -4000], ['adsales', 2, 6, 1000]] },
       { id: 'range', lines: [['range', 1, 1, -7000], ['rangesales', 3, 6, 2000]] },
-      { id: 'abroad', lines: [['abroad', 2, 6, 3000], ['abroadreturns', 3, 6, -3500]] },
       { id: 'loan', lines: [['loanin', 3, 3, 20000], ['repay', 4, 6, -700]] }
     ],
     fx(c) { if (c.cb(1)) c.each('reviews', c.has('qa') || c.has('supplier') ? -1500 : -3000, 3, 6); },
@@ -114,7 +114,7 @@ const CASES4 = (() => {
   /* ---------------- Thursday: Rolling Hills Caravans (a dearer loan) ---------------- */
   const THU = build({
     id: 'thu4', start: 5000, limit: -25000, headroom: 14000, best: ['fix', 'finance'],
-    diag: [{ id: 'interest', pts: 20 }, { id: 'demand', pts: 0 }, { id: 'staff', pts: 0 }, { id: 'costs', pts: 10 }],
+    diag: [{ id: 'interest', pts: 20 }, { id: 'staff', pts: 0 }, { id: 'demand', pts: 0 }, { id: 'costs', pts: 10 }],
     cb: [{ month: 2 }],
     clashes: [['fix', 'refinance']],
     labels: {
@@ -126,14 +126,14 @@ const CASES4 = (() => {
     base: [['trade', 1, 6, 2500], ['interest', 1, 6, -3200]],
     skip: ['land', 'cutstock', 'loanin', 'repay'],
     moves: [
-      { id: 'fix', lines: [['fixfee', 1, 1, -3000]], fx(c) { if (c.cb(1)) c.each('fixed', 2000, 2, 6); } },
-      { id: 'sellland', lines: [['land', 2, 2, 40000], ['landlost', 3, 6, -400]] },
-      { id: 'refinance', lines: [['refi', 1, 1, -4000], ['refisave', 2, 6, 700]] },
-      { id: 'ads', lines: [['ads', 1, 1, -4000], ['adsales', 2, 6, 1000]] },
-      { id: 'finance', lines: [['financecost', 1, 6, -1500], ['finance', 3, 6, 4500]] },
-      { id: 'cutstock', lines: [['cutstock', 2, 2, 20000], ['cutlost', 3, 6, -1800]] },
       { id: 'cutprice', lines: [['cut', 1, 6, -2500]] },
-      { id: 'loan', lines: [['loanin', 3, 3, 25000], ['repay', 4, 6, -850]] }
+      { id: 'finance', lines: [['financecost', 1, 6, -1500], ['finance', 3, 6, 4500]] },
+      { id: 'sellland', lines: [['land', 2, 2, 40000], ['landlost', 3, 6, -400]] },
+      { id: 'ads', lines: [['ads', 1, 1, -4000], ['adsales', 2, 6, 1000]] },
+      { id: 'cutstock', lines: [['cutstock', 2, 2, 20000], ['cutlost', 3, 6, -1800]] },
+      { id: 'refinance', lines: [['refi', 1, 1, -4000], ['refisave', 2, 6, 700]] },
+      { id: 'loan', lines: [['loanin', 3, 3, 25000], ['repay', 4, 6, -850]] },
+      { id: 'fix', lines: [['fixfee', 1, 1, -3000]], fx(c) { if (c.cb(1)) c.each('fixed', 2000, 2, 6); } }
     ],
     fx(c) {
       if (c.cb(1)) { c.each('rise', -2000, 2, 6); c.each('buyers', c.has('finance') ? -500 : -4500, 3, 6); }
@@ -144,7 +144,7 @@ const CASES4 = (() => {
   /* ---------------- Friday: Flapjack Express (franchisees walking away) ---------------- */
   const FRI = build({
     id: 'fri4', start: 10000, limit: -25000, headroom: 20000, best: ['support', 'recruit'],
-    diag: [{ id: 'franchisees', pts: 20 }, { id: 'demand', pts: 0 }, { id: 'food', pts: 0 }, { id: 'costs', pts: 10 }],
+    diag: [{ id: 'demand', pts: 0 }, { id: 'costs', pts: 10 }, { id: 'food', pts: 0 }, { id: 'franchisees', pts: 20 }],
     cb: [{ month: 3 }],
     clashes: [['cutroyalty', 'supplies'], ['buyback', 'recruit']],
     labels: {
@@ -156,14 +156,14 @@ const CASES4 = (() => {
     base: [['trade', 1, 6, 1000], ['leaving', 1, 6, m => -[0, 1500, 3000, 4500, 6000, 7500][m - 1]]],
     skip: ['loanin', 'repay'],
     moves: [
-      { id: 'cutroyalty', lines: [['cutroyalty', 1, 6, -6000], ['stayed', 1, 6, m => [0, 1500, 3000, 4500, 6000, 7500][m - 1]]] },
-      { id: 'support', lines: [['team', 1, 6, -3000], ['stayed', 2, 6, m => [0, 1200, 2400, 3600, 4800, 6000][m - 1]]] },
-      { id: 'recruit', lines: [['recruitads', 1, 1, -3000], ['fees', 3, 4, 10000], ['newroyal', 5, 6, 2500]] },
-      { id: 'buyback', people: 5, lines: [['buyback', 1, 1, -15000], ['buybackgain', 3, 6, 1000]] },
-      { id: 'supplies', lines: [['supplies', 2, 6, 2000], ['suppliesleave', 2, 6, m => -[0, 500, 1000, 1500, 2000, 2500][m - 1]]] },
       { id: 'waive', lines: [['waive', 1, 3, -4000], ['stayed', 2, 6, m => [0, 600, 1200, 1800, 2400, 3000][m - 1]]] },
+      { id: 'buyback', people: 5, lines: [['buyback', 1, 1, -15000], ['buybackgain', 3, 6, 1000]] },
       { id: 'ads', lines: [['ads', 1, 1, -6000], ['adsales', 2, 6, 1500]] },
-      { id: 'loan', lines: [['loanin', 3, 3, 30000], ['repay', 4, 6, -1000]] }
+      { id: 'cutroyalty', lines: [['cutroyalty', 1, 6, -6000], ['stayed', 1, 6, m => [0, 1500, 3000, 4500, 6000, 7500][m - 1]]] },
+      { id: 'recruit', lines: [['recruitads', 1, 1, -3000], ['fees', 3, 4, 10000], ['newroyal', 5, 6, 2500]] },
+      { id: 'loan', lines: [['loanin', 3, 3, 30000], ['repay', 4, 6, -1000]] },
+      { id: 'support', lines: [['team', 1, 6, -3000], ['stayed', 2, 6, m => [0, 1200, 2400, 3600, 4800, 6000][m - 1]]] },
+      { id: 'supplies', lines: [['supplies', 2, 6, 2000], ['suppliesleave', 2, 6, m => -[0, 500, 1000, 1500, 2000, 2500][m - 1]]] }
     ],
     fx(c) { if (c.cb(1)) c.each('mo', c.has('support') ? -1500 : -5500, 3, 6); },
     adj(c) { return c.has('loan') ? -900 : 0; }
@@ -172,7 +172,7 @@ const CASES4 = (() => {
   /* ---------------- Saturday: Gleamway Car Wash (a wage rise and a rival) ---------------- */
   const SAT = build({
     id: 'sat4', start: 8000, limit: -25000, headroom: 18000, best: ['leasewash', 'membership'],
-    diag: [{ id: 'productivity', pts: 20 }, { id: 'demand', pts: 0 }, { id: 'prices', pts: 10 }, { id: 'staff', pts: 0 }],
+    diag: [{ id: 'prices', pts: 10 }, { id: 'productivity', pts: 20 }, { id: 'demand', pts: 0 }, { id: 'staff', pts: 0 }],
     cb: [{ month: 4 }],
     clashes: [['automate', 'leasewash'], ['raise', 'membership']],
     labels: {
@@ -184,14 +184,14 @@ const CASES4 = (() => {
     base: [['trade', 1, 6, 1000], ['wages', 2, 6, -5000]],
     skip: ['automate', 'loanin', 'repay'],
     moves: [
-      { id: 'automate', people: 6, lines: [['automate', 1, 1, -30000], ['autosave', 3, 6, 5500]] },
-      { id: 'leasewash', lines: [['lease', 1, 1, -4000], ['leasepay', 2, 6, -2000], ['leasesave', 3, 6, 5500]] },
-      { id: 'raise', lines: [['raise', 2, 6, 1800]] },
       { id: 'membership', lines: [['member', 2, 6, 2500]] },
       { id: 'cuthours', people: 4, lines: [['hours', 2, 6, 600]] },
+      { id: 'automate', people: 6, lines: [['automate', 1, 1, -30000], ['autosave', 3, 6, 5500]] },
+      { id: 'raise', lines: [['raise', 2, 6, 1800]] },
+      { id: 'loan', lines: [['loanin', 3, 3, 25000], ['repay', 4, 6, -850]] },
       { id: 'ads', lines: [['ads', 1, 1, -3000], ['adsales', 2, 6, 900]] },
       { id: 'detailing', lines: [['detail', 1, 1, -2000], ['detailgain', 2, 6, 1200]] },
-      { id: 'loan', lines: [['loanin', 3, 3, 25000], ['repay', 4, 6, -850]] }
+      { id: 'leasewash', lines: [['lease', 1, 1, -4000], ['leasepay', 2, 6, -2000], ['leasesave', 3, 6, 5500]] }
     ],
     fx(c) { if (c.cb(1)) c.each('bubbles', c.has('membership') ? -1500 : -5000, 4, 6); },
     adj(c) { return (c.has('automate') ? -6000 : 0) + (c.has('loan') ? -800 : 0); }
@@ -200,7 +200,7 @@ const CASES4 = (() => {
   /* ---------------- Sunday: Mistletoe & Co (big case: up to three of ten moves, two curveballs) ---------------- */
   const SUN = build({
     id: 'sun4', start: 0, limit: -50000, headroom: 20000, maxPicks: 3, best: ['presell', 'sor', 'hosting'],
-    diag: [{ id: 'peak', pts: 20 }, { id: 'cashflow', pts: 10 }, { id: 'price', pts: 0 }, { id: 'range', pts: 0 }],
+    diag: [{ id: 'price', pts: 0 }, { id: 'range', pts: 0 }, { id: 'peak', pts: 20 }, { id: 'cashflow', pts: 10 }],
     cb: [{ month: 3 }, { month: 5 }],
     clashes: [['sor', 'extrarange'], ['hosting', 'insure']],
     labels: {
@@ -212,16 +212,16 @@ const CASES4 = (() => {
     base: [['run', 1, 6, -9000], ['stock', 1, 3, m => -[25000, 25000, 20000][m - 1]], ['sales', 1, 6, m => [10000, 12000, 22000, 60000, 75000, 15000][m - 1]]],
     skip: ['loanin', 'repay'],
     moves: [
-      { id: 'presell', lines: [['presell', 2, 3, 12000], ['presold', 5, 5, -21000]] },
-      { id: 'sor', lines: [['sor', 1, 2, 12000], ['sorpay', 4, 5, -13000]] },
-      { id: 'courier', lines: [['courier', 1, 1, -2000], ['courier', 4, 5, -1500], ['couriersales', 4, 5, 2500]] },
-      { id: 'hosting', lines: [['hosting', 1, 1, -3000]] },
-      { id: 'insure', lines: [['insure', 1, 1, -4000]] },
-      { id: 'temps', people: 5, lines: [['temps', 4, 5, 3000]] },
       { id: 'ads', lines: [['ads', 1, 1, -6000], ['adsales', 4, 5, 6000]] },
-      { id: 'freedelivery', lines: [['free', 4, 5, -9000], ['freesales', 4, 5, 6000]] },
+      { id: 'sor', lines: [['sor', 1, 2, 12000], ['sorpay', 4, 5, -13000]] },
       { id: 'extrarange', lines: [['range', 1, 1, -10000], ['rangesales', 4, 5, 8500]] },
-      { id: 'loan', lines: [['loanin', 3, 3, 40000], ['repay', 4, 6, -1500]] }
+      { id: 'temps', people: 5, lines: [['temps', 4, 5, 3000]] },
+      { id: 'hosting', lines: [['hosting', 1, 1, -3000]] },
+      { id: 'loan', lines: [['loanin', 3, 3, 40000], ['repay', 4, 6, -1500]] },
+      { id: 'insure', lines: [['insure', 1, 1, -4000]] },
+      { id: 'presell', lines: [['presell', 2, 3, 12000], ['presold', 5, 5, -21000]] },
+      { id: 'freedelivery', lines: [['free', 4, 5, -9000], ['freesales', 4, 5, 6000]] },
+      { id: 'courier', lines: [['courier', 1, 1, -2000], ['courier', 4, 5, -1500], ['couriersales', 4, 5, 2500]] }
     ],
     fx(c) {
       if (c.cb(1) && !c.has('sor')) { c.add(3, 'supplier', -12000); }

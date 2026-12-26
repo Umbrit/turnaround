@@ -17,7 +17,7 @@ const WORDS6 = (f, CASES) => {
   const mon = {
     day: 'Monday', dd: 'Mon', num: 42, level: 'Gentle', pips: 1, wk: '', mins: 5,
     company: 'Petalpost Florists', name: 'Petalpost', art: 'florist', chart: { lo: -40000, hi: 40000 },
-    pills: ['Flower shop', '6 staff', 'Trading 12 years', 'A {{recession|recession}} bites'],
+    pills: ['Flower shop', '6 staff', 'Trading 12 years', 'A recession bites'],
     hook: 'People cut back on treats when money is tight, and flowers are a treat. Can a florist find sales that don’t wilt?',
     lede: 'Petalpost sells bouquets for weddings, parties and birthdays. When households began to worry about their money, those treats were the first thing to go.',
     feature: { h: 'The wilting treat', p: 'Petalpost’s sales are almost all flowers people buy for special days. In a {{recession|recession}} they buy fewer, and each month from month 2 the shop takes £4,000 less than before.',

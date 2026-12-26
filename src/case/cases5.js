@@ -30,7 +30,7 @@ const CASES5 = (() => {
   /* ---------------- Monday: Snippet & Co Salon (empty chairs) ---------------- */
   const MON = build({
     id: 'mon5', start: 6000, limit: -15000, headroom: 12000, best: ['deposit', 'loyalty'],
-    diag: [{ id: 'noshows', pts: 20 }, { id: 'demand', pts: 0 }, { id: 'prices', pts: 0 }, { id: 'rent', pts: 10 }],
+    diag: [{ id: 'rent', pts: 10 }, { id: 'demand', pts: 0 }, { id: 'noshows', pts: 20 }, { id: 'prices', pts: 0 }],
     cb: [{ month: 3 }],
     clashes: [['deposit', 'reminders'], ['deposit', 'overbook']],
     labels: {
@@ -42,14 +42,14 @@ const CASES5 = (() => {
     base: [['trade', 1, 6, -3800]],
     skip: ['loanin', 'repay'],
     moves: [
-      { id: 'deposit', lines: [['deposit', 2, 6, 3800], ['lostbook', 2, 6, -900]] },
-      { id: 'reminders', lines: [['reminders', 1, 6, -150], ['remindgain', 2, 6, 2000]] },
       { id: 'overbook', people: 5, lines: [['overbook', 2, 6, 2400], ['angry', 2, 6, -300]] },
+      { id: 'loan', lines: [['loanin', 3, 3, 20000], ['repay', 4, 6, -700]] },
       { id: 'discount', lines: [['discount', 1, 6, -2500]] },
-      { id: 'hire', lines: [['hire', 1, 6, -2400], ['hirejobs', 3, 6, 1000]] },
       { id: 'loyalty', lines: [['loyalty', 1, 6, -800], ['loyal', 3, 6, 2500]] },
       { id: 'retail', lines: [['retail', 2, 6, 700]] },
-      { id: 'loan', lines: [['loanin', 3, 3, 20000], ['repay', 4, 6, -700]] }
+      { id: 'deposit', lines: [['deposit', 2, 6, 3800], ['lostbook', 2, 6, -900]] },
+      { id: 'hire', lines: [['hire', 1, 6, -2400], ['hirejobs', 3, 6, 1000]] },
+      { id: 'reminders', lines: [['reminders', 1, 6, -150], ['remindgain', 2, 6, 2000]] }
     ],
     fx(c) { if (c.cb(1)) c.each('leaves', c.has('loyalty') ? -1000 : -3000, 3, 6); },
     adj(c) { return c.has('loan') ? -600 : 0; }
@@ -58,7 +58,7 @@ const CASES5 = (() => {
   /* ---------------- Tuesday: Pennant Printers (spending over budget) ---------------- */
   const TUE = build({
     id: 'tue5', start: 7000, limit: -15000, headroom: 12000, best: ['control', 'digital'],
-    diag: [{ id: 'budget', pts: 20 }, { id: 'demand', pts: 0 }, { id: 'prices', pts: 0 }, { id: 'machines', pts: 10 }],
+    diag: [{ id: 'budget', pts: 20 }, { id: 'machines', pts: 10 }, { id: 'demand', pts: 0 }, { id: 'prices', pts: 0 }],
     cb: [{ month: 3 }],
     clashes: [['newpress', 'digital'], ['nootime', 'control']],
     labels: {
@@ -69,14 +69,14 @@ const CASES5 = (() => {
     base: [['trade', 1, 6, 1500], ['over', 1, 6, m => -[0, 1500, 3000, 4500, 6000, 7500][m - 1]]],
     skip: ['newpress', 'loanin', 'repay'],
     moves: [
-      { id: 'control', lines: [['meeting', 1, 6, -1000], ['saved', 2, 6, m => [0, 1000, 2100, 3200, 4200, 5200][m - 1]]] },
-      { id: 'bulkpaper', lines: [['bulk', 1, 1, -4000], ['bulksave', 2, 6, 1500]] },
-      { id: 'nootime', people: 5, lines: [['nootime', 2, 6, 1500]] },
-      { id: 'newpress', lines: [['newpress', 1, 1, -25000], ['presssave', 3, 6, 3000]] },
       { id: 'digital', lines: [['digital', 1, 1, -5000], ['digitalgain', 3, 6, 2500]] },
       { id: 'raise', lines: [['raise', 2, 6, 1100]] },
+      { id: 'bulkpaper', lines: [['bulk', 1, 1, -4000], ['bulksave', 2, 6, 1500]] },
       { id: 'loan', lines: [['loanin', 3, 3, 20000], ['repay', 4, 6, -700]] },
-      { id: 'subcontract', lines: [['subcontract', 2, 6, 600]] }
+      { id: 'control', lines: [['meeting', 1, 6, -1000], ['saved', 2, 6, m => [0, 1000, 2100, 3200, 4200, 5200][m - 1]]] },
+      { id: 'subcontract', lines: [['subcontract', 2, 6, 600]] },
+      { id: 'nootime', people: 5, lines: [['nootime', 2, 6, 1500]] },
+      { id: 'newpress', lines: [['newpress', 1, 1, -25000], ['presssave', 3, 6, 3000]] }
     ],
     fx(c) { if (c.cb(1)) c.each('council', c.has('digital') ? -1000 : -3500, 3, 6); },
     adj(c) { return (c.has('newpress') ? -5000 : 0) + (c.has('loan') ? -600 : 0); }
@@ -85,7 +85,7 @@ const CASES5 = (() => {
   /* ---------------- Wednesday: Tarragon Takeaway (a delivery app takes a bigger bite) ---------------- */
   const WED = build({
     id: 'wed5', start: 4000, limit: -15000, headroom: 10000, best: ['ownorders', 'passon'],
-    diag: [{ id: 'channel', pts: 20 }, { id: 'food', pts: 0 }, { id: 'staff', pts: 0 }, { id: 'commission', pts: 10 }],
+    diag: [{ id: 'food', pts: 0 }, { id: 'commission', pts: 10 }, { id: 'staff', pts: 0 }, { id: 'channel', pts: 20 }],
     cb: [{ month: 4 }],
     clashes: [['exclusive', 'ownorders']],
     labels: {
@@ -96,14 +96,14 @@ const CASES5 = (() => {
     base: [['trade', 1, 6, 1000], ['commission', 2, 6, m => -[0, 1500, 3000, 3000, 3000, 3000][m - 1]]],
     skip: ['loanin', 'repay'],
     moves: [
-      { id: 'ownorders', lines: [['ownset', 1, 1, -5000], ['own', 3, 6, 3500]] },
-      { id: 'passon', lines: [['passon', 2, 6, 1800]] },
-      { id: 'minorder', lines: [['minorder', 2, 6, 1000]] },
-      { id: 'exclusive', lines: [['exclusive', 2, 6, 1500], ['exclusivelost', 2, 6, -700]] },
-      { id: 'cutmenu', lines: [['cutmenu', 2, 6, 1200]] },
-      { id: 'loyalty', lines: [['loyalty', 1, 6, -400], ['loyal', 3, 6, 1500]] },
       { id: 'ads', lines: [['ads', 1, 1, -3000], ['adsales', 2, 6, 700]] },
-      { id: 'loan', lines: [['loanin', 3, 3, 20000], ['repay', 4, 6, -700]] }
+      { id: 'passon', lines: [['passon', 2, 6, 1800]] },
+      { id: 'cutmenu', lines: [['cutmenu', 2, 6, 1200]] },
+      { id: 'loan', lines: [['loanin', 3, 3, 20000], ['repay', 4, 6, -700]] },
+      { id: 'exclusive', lines: [['exclusive', 2, 6, 1500], ['exclusivelost', 2, 6, -700]] },
+      { id: 'minorder', lines: [['minorder', 2, 6, 1000]] },
+      { id: 'loyalty', lines: [['loyalty', 1, 6, -400], ['loyal', 3, 6, 1500]] },
+      { id: 'ownorders', lines: [['ownset', 1, 1, -5000], ['own', 3, 6, 3500]] }
     ],
     fx(c) { if (c.cb(1)) c.each('cloud', c.has('ownorders') ? -1500 : c.has('exclusive') ? -6000 : -5000, 4, 6); },
     adj(c) { return c.has('loan') ? -600 : 0; }
@@ -112,7 +112,7 @@ const CASES5 = (() => {
   /* ---------------- Thursday: Little Acorn Nursery (more staff for every child) ---------------- */
   const THU = build({
     id: 'thu5', start: 6000, limit: -20000, headroom: 15000, best: ['apprentices', 'fees'],
-    diag: [{ id: 'ratio', pts: 20 }, { id: 'demand', pts: 0 }, { id: 'fees', pts: 10 }, { id: 'building', pts: 0 }],
+    diag: [{ id: 'demand', pts: 0 }, { id: 'ratio', pts: 20 }, { id: 'building', pts: 0 }, { id: 'fees', pts: 10 }],
     cb: [{ month: 3 }],
     clashes: [['agency', 'apprentices'], ['cutplaces', 'fees']],
     labels: {
@@ -123,14 +123,14 @@ const CASES5 = (() => {
     base: [['trade', 1, 6, 1500], ['ratio', 2, 6, -7500]],
     skip: ['loanin', 'repay'],
     moves: [
-      { id: 'apprentices', lines: [['apprentices', 1, 1, -1500], ['appsave', 3, 6, 3500]] },
-      { id: 'fees', lines: [['fees', 2, 6, 3000]] },
-      { id: 'payrise', lines: [['payrise', 1, 6, -2000]] },
       { id: 'agency', people: 4, lines: [['agency', 2, 6, -1500]] },
       { id: 'cutplaces', people: 6, lines: [['cutplaces', 2, 6, -1000]] },
-      { id: 'grant', lines: [['grantwork', 1, 1, -1500], ['grant', 4, 4, 9000]] },
       { id: 'club', lines: [['club', 2, 6, 900]] },
-      { id: 'loan', lines: [['loanin', 3, 3, 20000], ['repay', 4, 6, -700]] }
+      { id: 'payrise', lines: [['payrise', 1, 6, -2000]] },
+      { id: 'fees', lines: [['fees', 2, 6, 3000]] },
+      { id: 'loan', lines: [['loanin', 3, 3, 20000], ['repay', 4, 6, -700]] },
+      { id: 'grant', lines: [['grantwork', 1, 1, -1500], ['grant', 4, 4, 9000]] },
+      { id: 'apprentices', lines: [['apprentices', 1, 1, -1500], ['appsave', 3, 6, 3500]] }
     ],
     fx(c) { if (c.cb(1)) c.each('leave', c.has('payrise') ? -500 : c.has('apprentices') ? -2000 : -3500, 3, 6); },
     adj(c) { return c.has('loan') ? -600 : 0; }
@@ -139,7 +139,7 @@ const CASES5 = (() => {
   /* ---------------- Friday: Brightbarrel Cold Store (the energy bill) ---------------- */
   const FRI = build({
     id: 'fri5', start: 8000, limit: -20000, headroom: 15000, best: ['fixenergy', 'insulate'],
-    diag: [{ id: 'energy', pts: 20 }, { id: 'demand', pts: 0 }, { id: 'staff', pts: 0 }, { id: 'prices', pts: 10 }],
+    diag: [{ id: 'energy', pts: 20 }, { id: 'demand', pts: 0 }, { id: 'prices', pts: 10 }, { id: 'staff', pts: 0 }],
     cb: [{ month: 4 }],
     clashes: [['fixenergy', 'solar']],
     labels: {
@@ -150,14 +150,14 @@ const CASES5 = (() => {
     base: [['trade', 1, 6, 2000], ['energy', 2, 6, -6000]],
     skip: ['solar', 'loanin', 'repay'],
     moves: [
-      { id: 'fixenergy', lines: [['fixfee', 1, 1, -3000], ['fixsave', 2, 6, 1500]] },
       { id: 'insulate', lines: [['insulate', 1, 1, -6000], ['insulsave', 2, 6, 3000]] },
-      { id: 'solar', lines: [['solar', 1, 1, -30000], ['solarsave', 3, 6, 3500]] },
       { id: 'raise', lines: [['raise', 2, 6, 1200]] },
-      { id: 'nights', people: 4, lines: [['nighthours', 2, 6, 1800]] },
+      { id: 'fixenergy', lines: [['fixfee', 1, 1, -3000], ['fixsave', 2, 6, 1500]] },
       { id: 'cutroom', lines: [['cutroom', 2, 6, 2000], ['cutlost', 2, 6, -3500]] },
-      { id: 'ads', lines: [['ads', 1, 1, -4000], ['adsales', 2, 6, 1000]] },
-      { id: 'loan', lines: [['loanin', 3, 3, 25000], ['repay', 4, 6, -850]] }
+      { id: 'solar', lines: [['solar', 1, 1, -30000], ['solarsave', 3, 6, 3500]] },
+      { id: 'nights', people: 4, lines: [['nighthours', 2, 6, 1800]] },
+      { id: 'loan', lines: [['loanin', 3, 3, 25000], ['repay', 4, 6, -850]] },
+      { id: 'ads', lines: [['ads', 1, 1, -4000], ['adsales', 2, 6, 1000]] }
     ],
     fx(c) { if (c.cb(1)) c.each('spike', c.has('fixenergy') ? 0 : -4000, 4, 6); },
     adj(c) { return (c.has('solar') ? -6000 : 0) + (c.has('loan') ? -800 : 0); }
@@ -166,7 +166,7 @@ const CASES5 = (() => {
   /* ---------------- Saturday: Halcyon Robotics (a start-up that needs money) ---------------- */
   const SAT = build({
     id: 'sat5', start: 40000, limit: -10000, headroom: 20000, best: ['loan', 'pilot'],
-    diag: [{ id: 'funding', pts: 20 }, { id: 'product', pts: 0 }, { id: 'team', pts: 0 }, { id: 'sales', pts: 10 }],
+    diag: [{ id: 'product', pts: 0 }, { id: 'sales', pts: 10 }, { id: 'team', pts: 0 }, { id: 'funding', pts: 20 }],
     cb: [{ month: 3 }],
     clashes: [['investor', 'crowd']],
     labels: {
@@ -177,14 +177,14 @@ const CASES5 = (() => {
     base: [['burn', 1, 6, -15000], ['sales', 4, 6, m => [6000, 10000, 14000][m - 4]]],
     skip: ['investor', 'loanin', 'repay', 'crowd', 'license'],
     moves: [
+      { id: 'sublet', lines: [['sublet', 2, 6, 1500]] },
       { id: 'investor', lines: [['investor', 2, 2, 60000]] },
-      { id: 'loan', lines: [['loanin', 3, 3, 40000], ['repay', 4, 6, -1500]] },
-      { id: 'crowd', lines: [['crowd', 3, 3, 22500], ['crowdrewards', 5, 5, -4000]] },
-      { id: 'grant', lines: [['grantwork', 1, 1, -2000], ['grant', 4, 4, 30000]] },
       { id: 'cutdev', people: 5, lines: [['cutdev', 2, 6, 5000], ['cutlost', 5, 6, -4000]] },
       { id: 'pilot', lines: [['pilot', 2, 2, 15000], ['pilotcost', 2, 3, -4000]] },
+      { id: 'crowd', lines: [['crowd', 3, 3, 22500], ['crowdrewards', 5, 5, -4000]] },
       { id: 'license', lines: [['license', 3, 3, 20000], ['licenselost', 4, 6, -5000]] },
-      { id: 'sublet', lines: [['sublet', 2, 6, 1500]] }
+      { id: 'loan', lines: [['loanin', 3, 3, 40000], ['repay', 4, 6, -1500]] },
+      { id: 'grant', lines: [['grantwork', 1, 1, -2000], ['grant', 4, 4, 30000]] }
     ],
     fx(c) { if (c.cb(1) && !c.has('pilot')) { c.add(4, 'delay', -8000); c.add(5, 'delay', -12000); } },
     adj(c) { return (c.has('investor') ? -32000 : 0) + (c.has('loan') ? -3000 : 0) - (c.has('crowd') ? 6500 : 0); }
@@ -193,7 +193,7 @@ const CASES5 = (() => {
   /* ---------------- Sunday: Marshbank Rovers FC (big case: up to three of ten moves, two curveballs) ---------------- */
   const SUN = build({
     id: 'sun5', start: 0, limit: -10000, headroom: 9000, maxPicks: 3, best: ['season', 'insure', 'sponsor'],
-    diag: [{ id: 'income', pts: 20 }, { id: 'wages', pts: 0 }, { id: 'results', pts: 0 }, { id: 'ground', pts: 10 }],
+    diag: [{ id: 'wages', pts: 0 }, { id: 'income', pts: 20 }, { id: 'ground', pts: 10 }, { id: 'results', pts: 0 }],
     cb: [{ month: 3 }, { month: 5 }],
     clashes: [['sellplayer', 'insure'], ['cutwages', 'youth']],
     labels: {
@@ -205,16 +205,16 @@ const CASES5 = (() => {
     base: [['wages', 1, 6, -22000], ['ground', 1, 6, -6000], ['gate', 1, 6, 22500], ['shirts', 1, 6, 4000]],
     skip: ['sellplayer', 'loanin', 'repay'],
     moves: [
-      { id: 'season', lines: [['season', 1, 2, 9000], ['seasonlost', 3, 6, -4000]] },
-      { id: 'insure', lines: [['insure', 1, 1, -3000]] },
       { id: 'sponsor', lines: [['sponsor', 3, 3, 12000], ['sponsorrest', 4, 6, 1500]] },
-      { id: 'sellplayer', lines: [['sellplayer', 2, 2, 40000], ['sellgate', 3, 6, -2500]] },
-      { id: 'youth', lines: [['youth', 1, 6, -1500], ['youthgain', 4, 6, 2500]] },
-      { id: 'fundraiser', lines: [['fundraiser', 2, 2, 6000]] },
       { id: 'cutwages', people: 6, lines: [['cutwages', 2, 6, 3000]] },
       { id: 'groundshare', lines: [['share', 2, 6, 2500]] },
       { id: 'merch', lines: [['merch', 2, 6, 800]] },
-      { id: 'loan', lines: [['loanin', 3, 3, 40000], ['repay', 4, 6, -1500]] }
+      { id: 'sellplayer', lines: [['sellplayer', 2, 2, 40000], ['sellgate', 3, 6, -2500]] },
+      { id: 'loan', lines: [['loanin', 3, 3, 40000], ['repay', 4, 6, -1500]] },
+      { id: 'season', lines: [['season', 1, 2, 9000], ['seasonlost', 3, 6, -4000]] },
+      { id: 'fundraiser', lines: [['fundraiser', 2, 2, 6000]] },
+      { id: 'youth', lines: [['youth', 1, 6, -1500], ['youthgain', 4, 6, 2500]] },
+      { id: 'insure', lines: [['insure', 1, 1, -3000]] }
     ],
     fx(c) {
       if (c.cb(1)) { c.each('injury', -3000, 3, 6); if (c.has('insure')) c.each('insurepay', 2000, 3, 6); }
