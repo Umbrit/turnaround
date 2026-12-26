@@ -629,6 +629,89 @@ ${t ? tag(158, 22, -6, '£40 each', 163, 86) : ''}`);
 <g stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><path d="M192 118v16M200 120v14M214 120v14M222 118v16" stroke-width="4.5"/><path d="M188 104c2-8 10-10 18-9 10 0 16 2 18 8 1 8-2 16-6 18h-22c-6-2-9-10-8-17z" fill="${W}" stroke-width="4"/><path d="M190 106c-8 2-12-2-13-8-1-8 5-14 12-14 6 0 10 5 9 12z" fill="${W}" stroke-width="4"/><path d="M186 85c-1-8-6-11-11-11M192 85c1-8-2-12-6-14" fill="none" stroke-width="3.6"/><path d="M196 88l8-3-2 8z" fill="${W}" stroke-width="2.8"/><path d="M181 104l-1 9 5-7z" fill="${W}" stroke-width="2.6"/><path d="M224 100l7-6" stroke-width="4"/><path d="M185 93h.1" stroke-width="4.5"/></g>
 ${t ? tag(103, 4, 5, 'Weddings, goats', 105, 32) : ''}`);
 
+  /* Buttercup Custard: the old yellow tin, the new grey pouch, and a pudding that needs some. */
+  const custard = t => svg(`${shadow()}
+<g stroke="${INK}" stroke-linejoin="round"><path d="M22 46v80c0 14 84 14 84 0V46z" fill="${Y}" stroke-width="4.8"/><path d="M22 66c0 13 84 13 84 0v26c0 13-84 13-84 0z" fill="${B}" stroke-width="3.6"/><ellipse cx="64" cy="45" rx="42" ry="12.5" fill="#dfe4ea" stroke-width="4.8"/><ellipse cx="64" cy="44" rx="31" ry="7.5" fill="#b9c2cd" stroke-width="2.6"/></g>
+<text x="64" y="94" text-anchor="middle" font-size="11.5" font-weight="900" fill="${W}" textLength="70" lengthAdjust="spacingAndGlyphs">BUTTERCUP</text><text x="64" y="121" text-anchor="middle" font-size="13.5" font-weight="900" fill="${INK}">CUSTARD</text>
+<g stroke="${INK}" stroke-linejoin="round"><path d="M125 38h62l5 92c-16 7-56 7-72 0z" fill="#b4bac3" stroke-width="4.6"/><path d="M124 34h64v12h-64z" fill="#99a1ac" stroke-width="4"/></g><path d="M130 40h.1M138 40h.1M146 40h.1M154 40h.1M162 40h.1M170 40h.1M178 40h.1" stroke="${INK}" stroke-width="2.6" stroke-linecap="round" opacity=".5"/>
+<path d="M132 56c-1 20-2 40-3 60" stroke="${W}" stroke-width="4" stroke-linecap="round" opacity=".45" fill="none"/><text x="157" y="82" text-anchor="middle" font-size="7.5" font-weight="600" fill="${INK}" opacity=".7">buttercup</text>
+<g stroke="${INK}" stroke-linejoin="round"><path d="M178 112c2-28 48-28 50 0z" fill="#c27a3e" stroke-width="4"/><path d="M181 102c4-20 40-20 44 0 3 6-1 11-4 7-2 9-8 9-9 1-3 6-8 6-10 0-3 8-9 7-10-1-5 6-13 1-11-7z" fill="${Y}" stroke-width="3.2"/><path d="M168 112h70c-2 16-13 24-35 24s-33-8-35-24z" fill="${W}" stroke-width="4.6"/><path d="M176 121h54" stroke="${B}" stroke-width="3.4" stroke-linecap="round"/></g>
+<path d="M196 74c-4-6 4-9 0-15M210 74c-4-6 4-9 0-15" stroke="${INK}" stroke-width="3" stroke-linecap="round" fill="none" opacity=".45"/>
+${t ? tag(118, 10, 5, 'Same recipe', 132, 36) : ''}`);
+
+  /* Orpheum Picture House: the front of an old cinema, its sign lit up, and one loyal pigeon. */
+  const cinema = t => {
+    let bulbs = '';
+    for (let i = 0; i < 12; i++) bulbs += `<circle cx="${35 + i * 13.6}" cy="86" r="3.4" fill="${Y}" stroke="${INK}" stroke-width="1.8"/>`;
+    return svg(`${shadow()}
+<g stroke="${INK}" stroke-linejoin="round"><path d="M28 136V52h30V38h26V22h52v16h26v14h30v84z" fill="#f3e3c0" stroke-width="4.8"/><path d="M98 34v24M110 30v28M122 34v24" stroke="${B}" stroke-width="5" stroke-linecap="round"/><path d="M40 92h30v32H40zM150 92h30v32h-30z" fill="${W}" stroke-width="3.4"/></g>
+<path d="M44 96h22v15H44z" fill="${R}"/><path d="M154 96h22v15h-22z" fill="${B}"/><path d="M47 116h16M157 116h16" stroke="${INK}" stroke-width="2.6" stroke-linecap="round" opacity=".6"/><circle cx="55" cy="103" r="4.5" fill="${Y}"/><path d="M165 98l5 10h-10z" fill="${W}"/>
+<g stroke="${INK}" stroke-linejoin="round"><path d="M80 136V94h60v42z" fill="${R}" stroke-width="4"/><path d="M110 94v42" stroke-width="3.6"/><path d="M87 101h15v22H87zM118 101h15v22h-15z" fill="#cfe6ff" stroke-width="2.8"/><path d="M106 112v8M114 112v8" stroke="${Y}" stroke-width="3.2" stroke-linecap="round"/><path d="M20 60h180v24H20z" fill="${W}" stroke-width="4.8"/><path d="M20 82h180v8H20z" fill="${INK}" stroke-width="3"/></g>
+<text x="110" y="78" text-anchor="middle" font-size="19" font-weight="900" fill="${INK}" letter-spacing="3">ORPHEUM</text>${bulbs}
+<g transform="translate(-139 -8)" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><path d="M178 56v4M184 56v4" stroke="${R}" stroke-width="2.6"/><path d="M166 47c4-1 7-4 9-9 1-5 9-6 11-1l4 2-4 2c2 8-1 15-9 15-6 0-10-3-16-3z" fill="#8d97a5" stroke-width="3.4"/><path d="M182 37h.1" stroke-width="3.6"/></g>
+<g stroke="${INK}" stroke-linejoin="round"><path d="M200 104c-5-3-3-11 4-10 1-7 11-8 14-3 5-4 13 0 12 6 6 1 6 9 0 10z" fill="${W}" stroke-width="3.4"/><path d="M196 106h40l-5 30h-30z" fill="${W}" stroke-width="4.2"/><path d="M204 106l3 30M216 106v30M228 106l-3 30" stroke="${R}" stroke-width="5"/><path d="M196 106h40l-5 30h-30z" fill="none" stroke-width="4.2"/></g>
+${t ? tag(140, 7, 5, '£9 any day', 134, 28) : ''}`);
+  };
+
+  /* Slumberwold: a quilted mattress, a sale sticker that never comes off, and a clock that never stops. */
+  const mattress = t => {
+    let burst = '';
+    for (let i = 0; i < 28; i++) { const a = i * Math.PI / 14 - .1, q = i % 2 ? 29 : 37; burst += `${i ? 'L' : 'M'}${(56 + q * Math.cos(a)).toFixed(1)} ${(46 + q * Math.sin(a)).toFixed(1)}`; }
+    return svg(`${shadow(116, 108)}
+<path d="M26 122v12M168 122v12M206 96v12" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>
+<g stroke="${INK}" stroke-linejoin="round"><path d="M14 104h164v20H14z" fill="#c98a4b" stroke-width="4.4"/><path d="M178 104l40-34v20l-40 34z" fill="#a86d34" stroke-width="4.4"/><path d="M20 78 68 46h146a6 6 0 0 1 4 10l-36 24z" fill="${W}" stroke-width="4.6"/><path d="M14 84a6 6 0 0 1 6-6h156a6 6 0 0 1 6 6v20H14z" fill="#dbe6ff" stroke-width="4.6"/><path d="M182 82l38-30v20l-38 32z" fill="#b9ccff" stroke-width="4.6"/></g>
+<path d="M18 91h160M182 91l36-29" stroke="${B}" stroke-width="3.6"/><path d="M62 78 104 47M104 78l38-31M146 78l36-31M44 64h150M56 56h150" stroke="${INK}" stroke-width="2" opacity=".28"/>
+<g stroke="${INK}" stroke-linejoin="round"><path d="M136 62c-5-8 2-16 12-15l40 1c10 0 14 8 8 15-14 5-46 5-60-1z" fill="${W}" stroke-width="4.2"/><path d="M144 55c12 4 30 4 42 0" fill="none" stroke-width="2.4" opacity=".4" stroke-linecap="round"/></g>
+<path d="${burst}z" fill="${R}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><g transform="rotate(-8 56 46)" text-anchor="middle" font-weight="900" fill="${W}"><text x="56" y="43" font-size="16">HALF</text><text x="56" y="58" font-size="14.5">PRICE</text></g>
+<g stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><path d="M208 88v-6M201 82h14M224 94l4-4" stroke-width="4.4"/><circle cx="208" cy="112" r="23" fill="${W}" stroke-width="4.8"/><path d="M208 112V96A16 16 0 0 0 194 104z" fill="${Y}" stroke-width="0"/><path d="M208 112V98M208 112l-11-7" stroke-width="4"/><path d="M208 94h.1M226 112h.1M208 130h.1M190 112h.1" stroke-width="3.6"/></g>
+${t ? tag(118, 10, 5, 'Was £899?', 112, 47) : ''}`);
+  };
+
+  /* Zipwheel Couriers: a rider in a hurry, with somebody's dinner on their back. */
+  const courier = t => svg(`${shadow(122, 100)}
+<path d="M12 60h26M4 78h30M14 96h20" stroke="${INK}" stroke-width="4" stroke-linecap="round" opacity=".4"/>
+<g fill="none" stroke="${INK}"><circle cx="74" cy="112" r="23" stroke-width="6.5"/><circle cx="186" cy="112" r="23" stroke-width="6.5"/><path d="M74 89v46M51 112h46M58 96l32 32M90 96l-32 32M186 89v46M163 112h46M170 96l32 32M202 96l-32 32" stroke-width="1.6" opacity=".4"/></g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M74 112l34-36h58l20 36M108 76l18 36 40-36M74 112h52" stroke="${INK}" stroke-width="10"/><path d="M74 112l34-36h58l20 36M108 76l18 36 40-36M74 112h52" stroke="${Y}" stroke-width="4"/><path d="M166 76l-4-14M158 60h14c6 0 7 6 3 9" stroke="${INK}" stroke-width="5.5"/><path d="M98 68h20" stroke="${INK}" stroke-width="8"/></g>
+<g stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M112 64l30 16-12 30" stroke="${INK}" stroke-width="17"/><path d="M112 64l30 16-12 30" stroke="#3b4a66" stroke-width="9.5"/><path d="M112 62 136 34" stroke="${INK}" stroke-width="28"/><path d="M112 62 136 34" stroke="${R}" stroke-width="20"/><path d="M137 40l8 20 20 2" stroke="${INK}" stroke-width="13"/><path d="M137 40l8 20 20 2" stroke="${R}" stroke-width="6.5"/></g>
+<path d="M124 116h16" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><circle cx="126" cy="112" r="5" fill="${W}" stroke="${INK}" stroke-width="3"/>
+<g stroke="${INK}" stroke-linejoin="round"><circle cx="156" cy="24" r="12" fill="#c98a4b" stroke-width="4"/><path d="M141 23c-1-19 30-22 32-3l-3 2c-10-3-19-3-29 1z" fill="${B}" stroke-width="4"/><path d="M150 13l2 6M160 11v6" stroke="${W}" stroke-width="2.6" stroke-linecap="round"/><path d="M162 26h.1" stroke-width="4" stroke-linecap="round"/><path d="M158 32h6" stroke-width="2.6" stroke-linecap="round"/></g>
+<g transform="rotate(38 96 38)" stroke="${INK}" stroke-linejoin="round"><rect x="70" y="14" width="48" height="46" rx="5" fill="${B}" stroke-width="4.8"/><path d="M70 26h48" stroke-width="3"/><path d="M97 30 86 44h9l-4 12 13-16h-9z" fill="${Y}" stroke-width="2.6"/></g>
+${t ? tag(178, 40, 8, '£4.10', 170, 60) : ''}`);
+
+  /* Tollgate Haulage: a lorry that isn't going anywhere, with a padlock nobody has the key to. */
+  const lorry = t => {
+    const wh = x => `<circle cx="${x}" cy="122" r="14" fill="${INK}"/><circle cx="${x}" cy="122" r="6" fill="${W}"/>`;
+    const link = (x, y, a) => `<rect x="${x - 9}" y="${y - 5.5}" width="18" height="11" rx="5.5" transform="rotate(${a} ${x} ${y})" fill="none" stroke="${INK}" stroke-width="7.5"/><rect x="${x - 9}" y="${y - 5.5}" width="18" height="11" rx="5.5" transform="rotate(${a} ${x} ${y})" fill="none" stroke="#c3cbd5" stroke-width="3.2"/>`;
+    let chain = '';
+    for (let i = 0; i < 9; i++) if (i < 3 || i > 5) { const x = 18 + i * 17.2, y = 86 - Math.sin(i * Math.PI / 8) * -10; chain += link(x, y, i < 4 ? 14 : -14); }
+    return svg(`${shadow(120, 112)}
+<g stroke="${INK}" stroke-linejoin="round"><path d="M10 108h160v8H10z" fill="#5d6b7c" stroke-width="3.6"/><rect x="8" y="30" width="158" height="80" rx="4" fill="${W}" stroke-width="4.8"/><path d="M8 34a4 4 0 0 1 4-4h150a4 4 0 0 1 4 4v24H8z" fill="${B}" stroke-width="4"/>
+<path d="M172 116V56a8 8 0 0 1 8-8h22c5 0 8 2 10 7l12 27c5 2 8 5 8 11v23z" fill="${R}" stroke-width="4.8"/><path d="M186 58h15c3 0 4 1 5 4l9 20h-29z" fill="#cfe6ff" stroke-width="3.6"/><path d="M186 92h9" stroke-width="4" stroke-linecap="round"/><path d="M222 94h10v8h-10z" fill="${Y}" stroke-width="3"/><path d="M168 38h12v12h-12z" fill="${INK}" stroke-width="3"/></g>
+<text x="87" y="51" text-anchor="middle" font-size="18" font-weight="900" fill="${W}" letter-spacing="2">TOLLGATE</text>
+${wh(34)}${wh(66)}${wh(144)}${wh(206)}
+${chain}
+<g stroke="${INK}" stroke-linejoin="round"><path d="M74 84v-9c0-17 26-17 26 0v9" fill="none" stroke-width="11"/><path d="M74 84v-9c0-17 26-17 26 0v9" fill="none" stroke="#c3cbd5" stroke-width="4"/><rect x="62" y="82" width="50" height="38" rx="6" fill="${Y}" stroke-width="4.8"/><circle cx="87" cy="97" r="5.5" fill="${INK}" stroke-width="0"/><path d="M87 98v12" stroke-width="5" stroke-linecap="round"/></g>
+${t ? tag(136, 6, 6, 'tollgate1', 126, 30) : ''}`);
+  };
+
+  /* Wildroam Campers: a camper van with its roof up, one wheel short, and more waiting behind it. */
+  const camper = t => svg(`${shadow(120, 112)}
+<g stroke="${INK}" stroke-linejoin="round" opacity=".55"><path d="M8 92V62c0-8 5-12 12-12h30v42z" fill="${W}" stroke-width="3.6"/><path d="M16 60h20v14H16z" fill="#cfe6ff" stroke-width="2.6"/><path d="M196 50h16c8 0 12 6 15 14l6 14v14h-37z" fill="${W}" stroke-width="3.6"/><path d="M206 58h8c4 0 5 2 7 6l4 10h-19z" fill="#cfe6ff" stroke-width="2.6"/></g>
+<g stroke="${INK}" stroke-linejoin="round"><path d="M60 44 72 14h94l-14 30z" fill="${W}" stroke-width="4"/><path d="M75 42 85 16M97 43l8-27M119 43l6-27M140 42l6-26" stroke="${R}" stroke-width="7"/><path d="M60 44 72 14h94l-14 30z" fill="none" stroke-width="4"/><path d="M66 6h104a4 4 0 0 1 4 4v6H62v-6a4 4 0 0 1 4-4z" fill="${W}" stroke-width="4.4"/></g>
+<g stroke="${INK}" stroke-linejoin="round"><path d="M30 116V58a14 14 0 0 1 14-14h122c12 0 18 5 23 15l13 25c8 2 12 7 12 15v17z" fill="${W}" stroke-width="4.8"/><path d="M30 88h173c7 2 11 6 11 13v15H30z" fill="#4fb8a8" stroke-width="4.4"/><path d="M44 54h38v24H44zM92 54h38v24H92z" fill="#cfe6ff" stroke-width="3.6"/><path d="M142 54h20c8 0 11 2 14 8l10 18h-44z" fill="#cfe6ff" stroke-width="3.6"/><path d="M44 54h10c0 10-3 17-10 20zM82 54H72c0 10 3 17 10 20z" fill="${Y}" stroke-width="2.6"/><path d="M136 48v66M88 48v66" stroke-width="3"/><circle cx="205" cy="98" r="5" fill="${Y}" stroke-width="3"/></g>
+<circle cx="180" cy="118" r="17" fill="${INK}"/><circle cx="180" cy="118" r="7.5" fill="${W}"/>
+<path d="M42 116a18 18 0 0 1 36 0z" fill="${INK}"/><g stroke="${INK}" stroke-linejoin="round" stroke-width="3"><rect x="44" y="126" width="32" height="10" fill="${R}"/><rect x="48" y="116" width="24" height="10" fill="${R}"/></g>
+<circle cx="124" cy="98" r="8.5" fill="${W}" stroke="${INK}" stroke-width="2.8" stroke-dasharray="4 3"/><text x="124" y="103" text-anchor="middle" font-size="13" font-weight="900" fill="${R}">?</text>
+${t ? tag(166, 22, 8, '£48,000', 160, 44) : ''}`);
+
+  /* Butterwick Tea Rooms: a very English teapot in a very Australian hat, and a scone. */
+  const tearoom = t => svg(`${shadow()}
+<g stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><path d="M142 84c18-20 30 2 14 18-6 6-12 8-18 8" fill="none" stroke-width="14"/><path d="M142 84c18-20 30 2 14 18-6 6-12 8-18 8" fill="none" stroke="${W}" stroke-width="6"/><path d="M46 94C28 90 30 70 16 64l10-8c16 8 18 18 28 22z" fill="${W}" stroke-width="4.6"/><path d="M50 72c22-12 68-12 90 0 16 22 8 48-14 60H64c-22-12-30-38-14-60z" fill="${W}" stroke-width="4.8"/><path d="M62 132h66v6H62z" fill="${B}" stroke-width="3.6"/></g>
+<g fill="${B}"><path d="M95 96a7 7 0 0 1 12 5 7 7 0 0 1-7 12 7 7 0 0 1-11 0 7 7 0 0 1-6-12 7 7 0 0 1 12-5z"/></g><circle cx="95" cy="104" r="4.5" fill="${Y}" stroke="${INK}" stroke-width="2"/><path d="M66 96c-4 6-4 12 0 18M124 96c4 6 4 12 0 18" stroke="${B}" stroke-width="3.6" fill="none" stroke-linecap="round"/>
+<g stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><path d="M66 62c-2-26 4-40 14-40 6 0 8 4 15 4s9-4 15-4c10 0 16 14 14 40z" fill="#c98a4b" stroke-width="4.6"/><path d="M66 50h58v11H66z" fill="${INK}" stroke-width="2"/><path d="M34 60c14 8 34 6 61 6s47 2 61-6c4 10-14 18-61 18S30 70 34 60z" fill="#c98a4b" stroke-width="4.6"/><path d="M42 70v12M60 75v11M130 75v11M148 70v12" stroke-width="2.2"/></g><g fill="#f0d2a4" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"><rect x="38" y="82" width="8" height="10" rx="2"/><rect x="56" y="86" width="8" height="10" rx="2"/><rect x="126" y="86" width="8" height="10" rx="2"/><rect x="144" y="82" width="8" height="10" rx="2"/></g>
+<g stroke="${INK}" stroke-linejoin="round"><ellipse cx="200" cy="131" rx="37" ry="7" fill="${W}" stroke-width="4"/><path d="M169 126v-22c0-7 36-7 36 0v22c0 5-36 5-36 0z" fill="#e8b45f" stroke-width="4"/><path d="M168 106c-2-10 8-14 19-14s21 4 19 14c-6 5-32 5-38 0z" fill="#c98a4b" stroke-width="4"/><path d="M170 116c5 4 9-2 14 1 5 2 6 3 9 2" fill="none" stroke-width="2.6" stroke-linecap="round" opacity=".6"/><path d="M194 130v-9c0-6 40-6 40 0v9c0 6-40 6-40 0z" fill="#e8b45f" stroke-width="4"/><path d="M194 120c0-8 40-8 40 0 0 5-5 2-7 6-2 5-6 3-7-1-3-2-5 6-9 4-4-1-2-6-7-5-4 1-10 2-10-4z" fill="${R}" stroke-width="3.2"/><path d="M203 118c-6-5-1-11 5-10 1-8 14-9 16-1 7-1 9 8 3 11-7 4-18 4-24 0z" fill="${W}" stroke-width="3.6"/></g><path d="M212 113c2-3 7-3 8 0" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".45"/>
+${t ? tag(130, 14, 5, 'Open 10 to 6', 121, 34) : ''}`);
+
   /* Drawstring Hoodies (the tutorial): a leavers' hoodie, and a pile of folded ones waiting to be printed. */
   const hoodie = t => {
     const fold = (y, c) => `<rect x="166" y="${y}" width="58" height="17" rx="7" fill="${c}" stroke="${INK}" stroke-width="3.5"/><path d="M180 ${y + 8.5}h30" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>`;
@@ -647,6 +730,7 @@ ${t ? tag(160, 28, 8, '£20 each', 137, 40) : ''}`);
   return { bike, van, game, bread, coffee, beer, sauce, pizza, pool, socks, fryer, pop, cards, hotel, wrench, coach, girder, crate, phone, bricks, tent, pens, yoghurt, boot, caravan, flapjack, carwash, gift, salon, printer, takeaway, nursery, coldstore, robot, football, florist, musicshop, cafe, garden, crisps, charity, furniture,
     signs, doughnut, dress, window, shortbread, grill, vets,
     pub, fabric, catbox, tiles, translate, pottery, estate,
+    custard, cinema, mattress, courier, lorry, camper, tearoom,
     hoodie };
 })();
 if (typeof module !== 'undefined') module.exports = ART;
