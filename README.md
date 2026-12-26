@@ -6,7 +6,7 @@
 
 A free daily business puzzle game. Rescue one made-up company a day in **The Daily Case**, then play quick extras:
 Jargon, Shockwave, Breakpoint and Cash Gap. Four more daily games, The Mix, Pecking Order, Staffroom and Shortcut,
-wait under More games for anyone who wants them.
+wait under More games for anyone who wants them. Every Monday, **Rematch** brings back up to eight questions you got wrong.
 
 **Play it:** https://umbrit.github.io/turnaround/
 
@@ -32,8 +32,8 @@ Every company and person in Turnaround is made up.
 ## The game
 
 One page that holds the whole daily game: a Today screen, The Daily Case (six weeks of 7 cases that take turns), the four launch
-extras (Jargon, Shockwave, Breakpoint, Cash Gap) and four more daily games with 28 days each (The Mix, Pecking
-Order, Staffroom, Shortcut).
+extras (Jargon, Shockwave, Breakpoint, Cash Gap), four more daily games with 28 days each (The Mix, Pecking
+Order, Staffroom, Shortcut) and Rematch, a weekly practice round made from the player's own mistakes.
 `node build.js` inlines everything into `dist/index.html`; `scripts/build-web.js` then wraps that page into the website and the Android app.
 
 ## Layout
@@ -54,6 +54,7 @@ Order, Staffroom, Shortcut).
 | `src/brk/` | Breakpoint: `data.js` (42 cost cards) and `game.js` (the card, the chart, the working). |
 | `src/gap/` | Cash Gap: `calc.js` (the forecast maths, solver and hints), `data.js` (28 forecasts, and the order the days play them in), `game.js`. |
 | `src/mix/`, `src/rank/`, `src/staff/`, `src/path/` | The four more games, each `data.js` (28 days) + `game.js`: The Mix (launches), Pecking Order (sets of five firms), Staffroom (three people a day), Shortcut (projects). |
+| `src/rematch/` | Rematch, the weekly practice round: `ask.js` reads the mistakes in every game's saved results and turns any of them into a quick question; `game.js` picks the week's round and plays it. Its view borrows the other games' card styles (`SHARED` in `build.js`). |
 | `src/css/` | `base.css` (tokens, buttons, sheets), `hub.css`, `extras.css`, then one file per game. Each game's CSS is scoped to its view (`.v-gap ...`) by the build. |
 
 Each content file ends with `if (typeof module !== 'undefined') module.exports = ...` so the Node tests can load it; the build strips that line.
@@ -69,6 +70,7 @@ Each content file ends with `if (typeof module !== 'undefined') module.exports =
 - `node test/fit.js [sizes] [games]`: every screen of every game (all nine) at 7 sizes; nothing may spill, and only the case's move list (and its desktop brief board) may scroll. `DARK=1` adds dark mode. The short scripts in `test/play/` play each quick game (a miss or two, then a win, or a loss where that screen is taller); Shortcut's also checks every task name fits its box.
 - `node test/weeks.js [sizes] [days] [parts]`: both weeks of cases. The rotation and the test build's Next week and Today pill; the Today screen for all 14 days at every size (nothing may scroll on phones); every case played to 100 at every size, each screen checked for fit, Fund +£10,000; and every possible plan of every case, with its result and detailed review checked for broken text and the one-screen result for each kind of ending. `JOBS=n` plays n at once, `DARK=1` adds dark mode.
 - `node test/saves.js`: saved games keep the puzzle they were played with when a list gets longer, in every game.
+- `node test/rematch.js [parts] [sizes]`: the weekly practice round. `content`: every question that any mistake in any game can turn into has one right answer, sums that come out, no option twice and clean text (new puzzles are covered by themselves); `fit`: all of them on real screens at 5 sizes, before and after each answer, with nothing scrolling or cut off; `pick`: which mistakes come back, and when; `flow`: a round from the Today screen, over a reload and into the next week, leaving the Fund, streak and badges alone.
 - `node test/fit-days.js [sizes] [games] [days]`: all 28 days of the four more games, played through at 360x640 and 390x844, then again as practice and (The Mix) as a loss: every day's own words must fit every screen. CI runs it for every day of the extras too.
 
 UI tests need Playwright (`/opt/node22/lib/node_modules/playwright`) and Chrome.
@@ -153,3 +155,21 @@ streak beside its result, share text (squares, score, level) and a Practice tag 
 - **Shortcut**: a project as a network of tasks; tap the critical path. Three tries; critical tasks you pick lock in;
   at the end every other task shows its spare days (float). Arrows are drawn at the diagram's real size, and one that
   skips a column runs along its own row. Solved in three keeps the streak.
+
+## Rematch, the weekly practice round
+
+A new round opens every Monday, made from the mistakes on the days before it, and stays open until Sunday. It holds up to
+eight questions from any of the nine games, with one go at each and the reason straight after. Its tile sits beside the
+monthly exclusive on today's screen, only in weeks with something to put right. It's practice: it never touches the
+Fund, streaks, stats, badges or Day done.
+
+- **What counts as a mistake**: a firm marked wrongly in Shockwave, a wrong answer in Staffroom, a wrong diagnosis or a plan
+  that went under in the Daily Case, a blank that needed another check in Cash Gap, and any puzzle in the other games that was
+  lost or took more than one go. The latest go is the one that counts, in the game itself or in an earlier Rematch.
+- **What a round picks** (`choose` in `src/rematch/game.js`): questions missed in an earlier Rematch first (four at most), then
+  last week's mistakes, then older ones; the worst before the near misses, and shared out between the games. The same saves always
+  give the same round, and it's fixed once the first question is answered.
+- **What's saved**: only the rounds, by week, in `Store.D.rematch`: `{ q: [[key, was, day]], a: [[answer, right, day]] }`. A key such as
+  `gap:3:1` is the game, the puzzle's place in its list and the blank, firm or question inside it. That's another reason
+  why new puzzles go at the end of a list and the parts of an old one keep their order.
+- **Adding puzzles** needs nothing here. A new *kind* of question in a game does: give it an answer and a reason in `src/rematch/ask.js`.

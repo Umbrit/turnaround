@@ -56,28 +56,28 @@ function boxes(r, done) {
 const grid = () => `--cols:${Math.max(...P.tasks.map(t => t[4])) + 1};--rows:${Math.max(...P.tasks.map(t => t[5])) + 1}`;
 /* arrows between the boxes, drawn at the real size of the diagram. A box's offsetLeft/offsetTop is its centre
    (CSS centres it on that point). Where a task has several arrows in or out, their ends spread down its side;
-   an arrow that skips a column runs straight along its own row first, so it never cuts through a box. */
-function arrows() {
-  if (!app) return;
-  const fig = app.querySelector('.ph-fig'), svg = app.querySelector('.ph-svg');
-  if (!fig || !svg) return;
+   an arrow that skips a column runs straight along its own row first, so it never cuts through a box.
+   Rematch draws old projects with it too, so the diagram, its network (N) and whether it's finished can be given. */
+function arrows(fig = app && app.querySelector('.ph-fig'), N = C, done = rec().st !== 'play') {
+  const svg = fig && fig.querySelector('.ph-svg');
+  if (!svg) return;
   const W = fig.clientWidth, H = fig.clientHeight, B = {}, outs = {}, ins = {};
   fig.querySelectorAll('.ph-t').forEach(b => { B[b.dataset.id] = { x: b.offsetLeft, y: b.offsetTop, w: b.offsetWidth, h: b.offsetHeight }; });
-  for (const id of C.order) for (const a of C.T[id].after) { (outs[a] = outs[a] || []).push(id); (ins[id] = ins[id] || []).push(a); }
+  for (const id of N.order) for (const a of N.T[id].after) { (outs[a] = outs[a] || []).push(id); (ins[id] = ins[id] || []).push(a); }
   const spread = (list, other, h) => {
     if (list.length < 2) return 0;
-    const s = [...list].sort((p, q) => C.T[p].row - C.T[q].row || C.T[p].col - C.T[q].col), k = s.length;
+    const s = [...list].sort((p, q) => N.T[p].row - N.T[q].row || N.T[p].col - N.T[q].col), k = s.length;
     return (s.indexOf(other) - (k - 1) / 2) * Math.min(11, (h * 0.52) / (k - 1));
   };
-  const done = rec().st !== 'play', tight = (a, b) => C.T[a].fl === 0 && C.T[b].fl === 0 && C.T[b].es === C.T[a].es + C.T[a].d;
+  const tight = (a, b) => N.T[a].fl === 0 && N.T[b].fl === 0 && N.T[b].es === N.T[a].es + N.T[a].d;
   const head = (n, s) => `<marker id="${n}" viewBox="0 0 10 10" refX="8.6" refY="5" markerUnits="userSpaceOnUse" markerWidth="${s}" markerHeight="${s}" orient="auto"><path d="M0 0L10 5L0 10z"/></marker>`;
   let o = `<defs>${head('ph-ah', 8)}${head('ph-ahc', 11)}${head('ph-ahm', 7)}</defs>`;
   const f = v => v.toFixed(1);
-  for (const id of C.order) for (const a of C.T[id].after) {
+  for (const id of N.order) for (const a of N.T[id].after) {
     const s = B[a], t = B[id];
     if (!s || !t) continue;
     const x1 = s.x + s.w / 2, y1 = s.y + spread(outs[a], id, s.h), x2 = t.x - t.w / 2 - 2, y2 = t.y + spread(ins[id], a, t.h);
-    const span = C.T[id].col - C.T[a].col;
+    const span = N.T[id].col - N.T[a].col;
     let d;
     if (span > 1.01) {
       const xa = s.x + ((t.x - s.x) * (span - 1)) / span + s.w * 0.2, mx = (xa + x2) / 2;
@@ -119,7 +119,7 @@ function render(o = {}) {
   document.body.classList.toggle('fit', !(done && Store.set.review));
   arrows();
   if (ro) ro.disconnect();
-  ro = new ResizeObserver(arrows); ro.observe(app.querySelector('.ph-fig'));
+  ro = new ResizeObserver(() => arrows()); ro.observe(app.querySelector('.ph-fig'));
 }
 function tap(id) {
   const r = rec();
@@ -182,5 +182,5 @@ function status(i) {
   if (r && r.t && r.t.length) { const left = TRIES - r.t.length; return { state: 'play', done: false, line: `${left} ${left === 1 ? 'try' : 'tries'} left`, say: `${left} tries left` }; }
   return { state: 'new', done: false, line: 'Critical path', say: 'critical path, not played' };
 }
-return { id: 'path', name: 'Shortcut', icon: U.ic('path', 22), blurb: 'Find the critical path through a project’s tasks.', mount, unmount, act, key, onSetting, status, _data: PATH, _puzzle: pz, _cpm: cpm };
+return { id: 'path', name: 'Shortcut', icon: U.ic('path', 22), blurb: 'Find the critical path through a project’s tasks.', mount, unmount, act, key, onSetting, status, _data: PATH, _puzzle: pz, _cpm: cpm, _arrows: arrows };
 })();

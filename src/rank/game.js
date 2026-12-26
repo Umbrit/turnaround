@@ -65,15 +65,15 @@ function rows(r, done) {
   }).join('');
 }
 /* the working for one firm, for the review: 45 ÷ 150 × 100 = 30% */
-function working(f) {
-  const v = f.slice(2).map((x, c) => U.plain(cell(x, P.cols[c][1]))), n = P.num, d = P.den;
+function working(f, p = P) {
+  const v = f.slice(2).map((x, c) => U.plain(cell(x, p.cols[c][1]))), n = p.num, d = p.den;
   const sum = {
     pct: () => `${v[n]} ÷ ${v[d]} × 100`, div: () => `${v[n]} ÷ ${v[d]}`, days: () => `${v[n]} ÷ ${v[d]} × 365`,
     growth: () => `(${v[1]} − ${v[0]}) ÷ ${v[0]} × 100`, sub: () => `${v[0]} − ${v[1]}`, mul: () => `${v[0]} × ${v[1]}`,
     acid: () => `(${v[0]} − ${v[1]}) ÷ ${v[2]}`, be: () => `${v[0]} ÷ (${v[1]} − ${v[2]})`, opm: () => `(${v[1]} − ${v[2]}) ÷ ${v[0]} × 100`,
     roce: () => `${v[0]} ÷ (${v[1]} + ${v[2]}) × 100`, mos: () => `(${v[0]} − ${v[1]}) ÷ ${v[0]} × 100`, ped: () => `${v[1]} ÷ ${v[0]}`
-  }[P.fx]();
-  return `${sum} = <b>${shown(value(P, f))}</b>`;
+  }[p.fx]();
+  return `${sum} = <b>${shown(value(p, f), p)}</b>`;
 }
 function render(o = {}) {
   if (!app) return;
@@ -163,5 +163,5 @@ function status(i) {
   if (r && r.t && r.t.length) { const left = TRIES - r.t.length; return { state: 'play', done: false, line: `${left} ${left === 1 ? 'try' : 'tries'} left`, say: `${left} tries left` }; }
   return { state: 'new', done: false, line: p.tag, say: `${p.measure}, not played` };
 }
-return { id: 'rank', name: 'Pecking Order', icon: U.ic('order', 22), blurb: 'Rank five firms by a measure from their accounts.', mount, unmount, act, key, onSetting, status, _data: RANK, _puzzle: pz, _right: right, _shown: shown, _cell: cell };
+return { id: 'rank', name: 'Pecking Order', icon: U.ic('order', 22), blurb: 'Rank five firms by a measure from their accounts.', mount, unmount, act, key, onSetting, status, _data: RANK, _puzzle: pz, _right: right, _shown: shown, _cell: cell, _work: (p, f) => working(f, p) };
 })();
