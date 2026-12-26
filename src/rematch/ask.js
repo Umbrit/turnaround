@@ -227,8 +227,8 @@ const rank = {
     const under = right.slice(pos(hi) + 1).filter(k => k !== lo), over = right.slice(0, pos(lo)).filter(k => k !== hi).reverse(), top = under.length > 0;
     const best = top ? under.find(k => mine.indexOf(k) < mine.indexOf(hi)) : over.find(k => mine.indexOf(k) > mine.indexOf(lo));
     const third = best != null ? best : (top ? under : over)[0], ans = top ? hi : lo;
-    const row = (k, on) => { const f = p.firms[k]; return `<span class="pk-f"><b>${esc(f[0])}</b><small>${esc(f[1])}</small></span>${on ? `<span class="pk-v">${RankGame._shown(RANK.value(p, f), p)}</span>` : p.cols.map(([, fmt], c) => `<span class="pk-n">${RankGame._cell(f[2 + c], fmt)}</span>`).join('')}`; };
-    const say = k => { const f = p.firms[k]; return `${f[0]}, ${f[1]}. ${p.cols.map(([lab, fmt], c) => `${lab} ${plain(RankGame._cell(f[2 + c], fmt))}`).join(', ')}`; };
+    const row = (k, on) => { const f = p.firms[k]; return `<span class="pk-f"><b>${esc(f[0])}</b><small>${esc(f[1])}</small></span>${on ? `<span class="pk-v">${RankGame._shown(RANK.value(p, f), p)}</span>` : p.cols.map((col, c) => `<span class="pk-n">${RankGame._cell(f[2 + c], c, p)}</span>`).join('')}`; };
+    const say = k => { const f = p.firms[k]; return `${f[0]}, ${f[1]}. ${p.cols.map(([lab], c) => `${lab} ${plain(RankGame._cell(f[2 + c], c, p))}`).join(', ')}`; };
     return {
       cls: `xg-rank${p.cols.length === 3 ? ' c3' : ''}`, kind: 'firms', lvl: p.lvl,
       card: `<section class="pk-m"><h1 tabindex="-1">${esc(p.measure)}</h1><p class="pk-fx">= ${esc(p.formula)}</p></section>`,
@@ -245,7 +245,6 @@ const rank = {
 
 /* ---------- Shortcut: the project and three of its chains ---------- */
 const arrow = v => v.split('>').join(' → ');
-const days = n => `${n} ${n === 1 ? 'day' : 'days'}`;
 const path = {
   list: PATH, heavy: true,
   marks(r, p) {
@@ -254,14 +253,10 @@ const path = {
     return [[0, r.st === 'won' ? Math.min(2, wrong.length) : 3, wrong.length ? wrong[wrong.length - 1].join('>') : null]];
   },
   ask(p, part, o) {
-    const N = PathGame._cpm(p), all = N.paths.map(x => ({ v: x.ids.join('>'), d: x.days, sum: x.ids.map(id => N.T[id].d).join(' + ') })).sort((a, b) => b.d - a.d);
+    const N = PathGame._cpm(p), time = n => PathGame._time(n, p), all = N.paths.map(x => ({ v: x.ids.join('>'), d: x.days, sum: x.ids.map(id => N.T[id].d).join(' + ') })).sort((a, b) => b.d - a.d);
     const right = all[0], rest = all.slice(1), mine = rest.find(x => x.v === o.was), wrong = [...(mine ? [mine] : []), ...rest.filter(x => x !== mine)].slice(0, 2), of = v => all.find(x => x.v === v);
-    const boxes = on => p.tasks.map(([id, name, d, , col, row]) => {
-      const t = N.T[id], crit = t.fl === 0;
-      const sub = on ? (crit ? 'Critical' : `${t.fl} <span class="ph-dl">${t.fl === 1 ? 'day' : 'days'} </span>spare`) : days(d).replace(' ', '\u00a0');
-      return `<div class="ph-t${on ? (crit ? ' crit' : ' free') : ''}" data-id="${id}" style="--c:${col};--r:${row}"><span class="ph-id">${id}</span><b>${esc(name)}</b><small>${sub}</small></div>`;
-    }).join('');
-    const said1 = p.tasks.map(([id, name, d, after]) => `${id}: ${name}, ${days(d)}${after.length ? `, after ${after.join(' and ')}` : ', a first task'}.`).join(' ');
+    const boxes = on => p.tasks.map(([id, name, , , col, row]) => `<div class="ph-t${on ? (N.T[id].fl ? ' free' : ' crit') : ''}" data-id="${id}" style="--c:${col};--r:${row}"><span class="ph-id">${id}</span><b>${esc(name)}</b><small>${PathGame._foot(N.T[id], on, p)}</small></div>`).join('');
+    const said1 = p.tasks.map(([id, name, d, after]) => `${id}: ${name}, ${time(d)}${after.length ? `, after ${after.join(' and ')}` : ', a first task'}.`).join(' ');
     return {
       cls: 'xg-path', kind: 'list', lvl: p.lvl,
       card: on => `<section class="ph-top"><div><h1 tabindex="-1">${esc(p.name)}</h1><p class="ph-what">${esc(p.what)}</p></div></section><p class="sr">${esc(said1)}</p><div class="ph-fig" aria-hidden="true" style="--cols:${Math.max(...p.tasks.map(t => t[4])) + 1};--rows:${Math.max(...p.tasks.map(t => t[5])) + 1}"><svg class="ph-svg"></svg>${boxes(on)}</div>`,
@@ -269,7 +264,7 @@ const path = {
       ask: 'Which is the <b>critical path</b>?', sub: '',
       opts: shuffle([right, ...wrong], o.seed).map(x => ({ v: x.v, html: `<b>${arrow(x.v)}</b>`, text: arrow(x.v) })),
       right: right.v,
-      why: v => `<span class="re-ln">${arrow(right.v)}: ${right.sum} = <b>${days(right.d)}</b></span>${v === right.v ? '' : `<span class="re-ln">${arrow(v)}: ${of(v).sum} = <b>${days(of(v).d)}</b></span>`}<span class="re-ln">The longest chain sets the finish.</span>`,
+      why: v => `<span class="re-ln">${arrow(right.v)}: ${right.sum} = <b>${time(right.d)}</b></span>${v === right.v ? '' : `<span class="re-ln">${arrow(v)}: ${of(v).sum} = <b>${time(of(v).d)}</b></span>`}<span class="re-ln">The longest chain sets the finish.</span>`,
       title: p.name, answer: arrow(right.v), brief: `${p.name}: ${lc(p.what)}. Which chain of tasks is the critical path?`, more: p.lesson, last: v => arrow(String(v))
     };
   }

@@ -22,8 +22,9 @@ const copy = o => JSON.parse(JSON.stringify(o));
   ok(at.cdraft[60] === 60 % 42, `a half-made plan gets its case’s place (${at.cdraft[60]})`);
   const same = await p.evaluate(() => {
     const G = { shock: ShockGame, brk: BreakGame, gap: GapGame, mix: MixGame, rank: RankGame, staff: StaffGame, path: PathGame }, out = {};
-    const turn = (g, i) => (g._order ? g._order[i % g._order.length] : i % g._data.length);   /* a game's own order, if it has one */
-    for (const [id, g] of Object.entries(G)) out[id] = g._puzzle(100) === g._data[Store.peek(100, id).p] && g._puzzle(101) === g._data[turn(g, 101)];
+    /* which puzzle of its list a game shows: the monthly games take turns, and a game may have an order of its own */
+    const turn = (id, g, i) => (EXCL.ROTATION.includes(id) ? EXCL.turn(id, i, g._data.length) : g._order ? g._order[i % g._order.length] : i % g._data.length);
+    for (const [id, g] of Object.entries(G)) out[id] = g._puzzle(100) === g._data[Store.peek(100, id).p] && g._puzzle(101) === g._data[turn(id, g, 101)];
     out.jargon = JargonGame._puzzle(100).d === JGMOD.DAILY[100 % 56] && JargonGame._puzzle(100).no === 101 && JargonGame._puzzle(101).d === JGMOD.DAILY[101 % JGMOD.DAILY.length];
     out.case = CaseGame._day(100).id === CaseGame._weeks[2].days[2].id && CaseGame._day(60).id === CaseGame._weeks[2].days[4].id && CaseGame._day(101).id === CaseGame._weeks[Math.floor(101 / 7) % CaseGame._weeks.length].days[3].id;
     return out;

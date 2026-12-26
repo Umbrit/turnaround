@@ -21,7 +21,7 @@ const P_NAME = { product: 'Product', price: 'Price', place: 'Place', promotion: 
 const V = { fit: 'y', part: 'o', miss: 'w' };
 const VWORD = { fit: 'Fit', part: 'Close', miss: 'Miss' };
 let app = null, DAY = 0, P = MIX[0];
-const nth = Store.deck('mix', MIX.length), pz = i => MIX[nth(i)];
+const nth = Store.deck('mix', MIX.length, i => EXCL.turn('mix', i, MIX.length)), pz = i => MIX[nth(i)];
 const rec = () => Store.peek(DAY, 'mix') || { t: [], cur: [-1, -1, -1, -1], st: 'play' };
 const verdict = (j, k) => P.ps[j][1][k][1];
 const fitOf = j => P.ps[j][1].findIndex(o => o[1] === 'fit');

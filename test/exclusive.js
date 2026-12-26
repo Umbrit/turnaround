@@ -17,6 +17,16 @@ ok(M.period(day(2026, 12, 31)).next === 'rank', 'the next game in the rotation i
 ok(W.period(0).id === 'mix' && W.period(6).id === 'mix' && W.period(7).id === 'rank' && W.period(28).id === 'mix' && W.period(6).left === 1 && W.period(7).length === 7, 'weekly: a new game each Monday, one cycle every four weeks');
 ok(W.noun() === 'Weekly' && M.noun() === 'Monthly', 'the badge says Monthly or Weekly');
 
+/* whose turn it is: when a game's month comes round again it carries on through its list, each weekday with its own level */
+for (const [name, X, want] of [['monthly', M, 50], ['weekly', W, 56]]) for (const id of X.ROTATION) {
+  const len = 56, open = [...Array(800).keys()].filter(i => X.period(i).id === id), got = open.map(i => X.turn(id, i, len));
+  ok(got.every((t, k) => t % 7 === open[k] % 7), `${name} ${id}: every puzzle comes up on its own weekday`);
+  const fresh = new Set(got.slice(0, want)).size;
+  ok(fresh === want, `${name} ${id}: the first ${want} days it’s open bring ${fresh} different puzzles`);
+}
+ok([0, 1, 2, 9, 24].every(i => M.turn('mix', i, 56) === i) && M.turn('mix', day(2027, 4, 1), 56) === 31 && M.turn('rank', day(2027, 1, 1), 56) === 4 && M.turn('rank', day(2027, 1, 8), 56) === 11, 'The Mix plays 1 to 25 in December, then new ones in April');
+ok(M.turn('mix', day(2027, 1, 5), 56) === day(2027, 1, 5) % 56, 'a day in another game’s month just counts days');
+
 (async () => {
   const names = { mix: 'The Mix', rank: 'Pecking Order', staff: 'Staffroom', path: 'Shortcut' };
   const cases = [[2026, 12, 9, 'mix'], [2027, 1, 20, 'rank'], [2027, 2, 28, 'staff'], [2027, 3, 14, 'path']];

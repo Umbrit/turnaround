@@ -1,12 +1,12 @@
 /* Turnaround: Staffroom. Three people at work say what's on their mind. For each, two questions: the idea behind it
-   (a theory, a leadership style, a way to pay, a need, a way to design a job, training, a contract or a word for how
-   the firm is organised), then what should happen next. One go at each; the reason shows straight after every
+   (from one of 18 kinds, such as a theory, a leadership style, a way to pay, a stage of hiring or a legal right), then
+   what should happen next. One go at each; the reason shows straight after every
    answer. Six answers make the day's score, and 4 or more keeps the streak going. */
 const StaffGame = (() => {
 const { esc, ic } = U;
 const PASS = 4;
 let app = null, DAY = 0, P = STAFF[0];
-const nth = Store.deck('staff', STAFF.length), pz = i => STAFF[nth(i)];
+const nth = Store.deck('staff', STAFF.length, i => EXCL.turn('staff', i, STAFF.length)), pz = i => STAFF[nth(i)];
 const Qp = (p, s) => { const r = p.rounds[s >> 1]; return s % 2 ? r.q2 : r.q1; };
 const scoreOf = (p, r) => r.ans.filter((x, s) => x === Qp(p, s).a).length;
 const G = {
