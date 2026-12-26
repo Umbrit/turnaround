@@ -46,7 +46,7 @@ const CASES10 = (() => {
       diag: [{ id: 'kitchen', pts: 20 }, { id: 'rivals', pts: 0 }, { id: 'sticker', pts: 10 }, { id: 'dear', pts: 0 }],
       moves: [
         { id: 'hide', people: 6 },
-        { id: 'hours' },
+        { id: 'hours', people: 3 },
         { id: 'visit' },
         { id: 'paint' },
         { id: 'chef', people: 6 },
@@ -79,8 +79,8 @@ const CASES10 = (() => {
   const TUE = (() => {
     /* A revision app with a dinosaur. 60,000 pupils use it for free and 900 pay 6.99 a month: 1.5%. After VAT and the app store's share, each one is worth 4.95.
        A free user has 12 practice answers marked a month, and every answer costs 1p to mark: 12p a month each, or 7,200.
-       Two founders and a part-time teacher cost 6,900, and servers, phones and insurance 1,100. It loses about 10,700 a month, and 3,000 more free users join every month.
-       The curveball: the company whose AI marks the answers puts its price up by 60% in month 3. */
+       Two founders and a part-time teacher cost 6,900, and servers, phones and insurance 1,100. It loses about 11,000 a month, and 2,000 more free users join every month.
+       The curveball: the company whose AI marks the answers puts its price up by half in month 3. */
     const P = { free: 60000, join: 2000, paying: 900, worth: 4.95, answers: 12, each: 0.01, wages: 6900, servers: 1100, rise: 0.5,
       cap: 4, capLeave: 0.12, capPay: [0, 1100, 1400, 1650, 1850, 2000, 2100],
       schools: [0, 0, 3, 5, 7, 8, 9], schoolFee: 900, seller: 1400,
@@ -178,8 +178,8 @@ const CASES10 = (() => {
       id: 'wed10', start: 9000, limit: -18000, headroom: 30000, floor: 'none', best: ['rounds', 'stages'], calc: P, model,
       diag: [{ id: 'slow', pts: 0 }, { id: 'extras', pts: 20 }, { id: 'cheap', pts: 10 }, { id: 'clients', pts: 0 }],
       moves: [
-        { id: 'dearer' },
         { id: 'stages' },
+        { id: 'dearer' },
         { id: 'weekend', people: 7 },
         { id: 'big' },
         { id: 'freelance' },
@@ -271,7 +271,7 @@ const CASES10 = (() => {
 
   /* ---------------- Friday: the Neon Heron (a nightclub whose customers have stopped going out) ---------------- */
   const FRI = (() => {
-    /* A nightclub for 700 people, open on Friday and Saturday nights. Five years ago 4,900 came in a month. Now it's 2,800, and 110 fewer each month.
+    /* A nightclub for 700 people, open on Friday and Saturday nights. Five years ago 4,900 came in a month. Now it's 2,800, and 100 fewer each month.
        After VAT and the cost of drinks, each one leaves 13. Rent and rates are 13,000 a month, staff, security and DJs 19,500, and power, insurance and licences 5,900.
        The curveball: the last night bus is axed in month 3, and one in four of the crowd leaves before midnight or doesn't come. */
     const P = { before: 4900, now: 2800, slide: 100, worth: 13, rent: 13000, team: 19500, bills: 5900, seats: 700,
@@ -300,16 +300,16 @@ const CASES10 = (() => {
       id: 'fri10', start: 14000, limit: -28000, headroom: 34000, floor: 'none', best: ['daytime', 'hire'], calc: P, model,
       diag: [{ id: 'fewer', pts: 20 }, { id: 'rivals', pts: 0 }, { id: 'music', pts: 0 }, { id: 'empty', pts: 10 }],
       moves: [
+        { id: 'daytime' },
         { id: 'refit' },
         { id: 'cheap', people: 3 },
-        { id: 'daytime' },
         { id: 'dj' },
         { id: 'friday', people: 5 },
         { id: 'coach' },
         { id: 'hire' },
         { id: 'soft' }
       ],
-      clashes: [],
+      clashes: [['cheap', 'friday']],
       cb: [{ month: 3 }],
       labels: {
         night: 'Friday and Saturday nights, less drinks', rent: 'Rent and rates', team: 'Staff, security and DJs', bills: 'Power, insurance and licences', dayset: 'Launching the daytime discos', day: 'Daytime discos, less drinks', daycost: 'Staff and DJs for the discos', hireset: 'Portable stage and website', hire: 'Weekday hire', hirecost: 'Someone to run the bookings',
@@ -394,11 +394,11 @@ const CASES10 = (() => {
 
   /* ---------------- Sunday: Tarnside Buses (a country bus firm that can't find drivers) ---------------- */
   const SUN = (() => {
-    /* Nine buses round a lake, one owner, and 13 drivers where there should be 18. Fares bring in 41,000 a month, six school runs 26,000,
-       and the council pays 20,000 to keep four village routes going: 87,000. With all 18 drivers it would cost 82,500 to run, so it should make 4,500.
-       It's five drivers short. Agency drivers cover three, at 2,200 a month more than its own would cost, and each gap nobody covers costs 3,000 in lost fares and fines:
-       12,600 a month in all. So it loses 8,100 a month.
-       Two curveballs: the council cuts what it pays for the village routes by 7,000 in month 3, and a new warehouse hires four of its drivers in month 4. */
+    /* Nine buses round a lake, one owner, and 12 drivers where there should be 18. Fares bring in 41,000 a month, six school runs 26,000,
+       and the council pays 20,000 to keep four village routes going: 87,000. With all 18 drivers it would cost 75,700 to run, so it should make 11,300.
+       It's six drivers short. Agency drivers cover three, at 2,800 a month more than its own would cost, and each gap nobody covers costs 3,000 in lost fares and fines:
+       17,400 a month in all. So it loses 6,100 a month.
+       Two curveballs: the council cuts what it pays for the village routes by 6,000 in month 3, and a new warehouse hires three of its drivers in month 4. */
     const P = { fares: 41000, school: 26000, council: 20000, run: 75700, need: 18, have: 12, short: 6, agencyMax: 3, agency: 2800, gap: 3000,
       cutCouncil: 6000, cutBook: 2500, leave: 3, leaveTrust: 0, leavePay: 1,
       train: 3, trainCost: 2200, trainPay: 1100, trustSet: 5500, trustOwner: 1500, trustJoin: [0, 0, 0, 1, 1, 1, 1], trustSick: 1200,
