@@ -712,6 +712,115 @@ ${t ? tag(166, 22, 8, '£48,000', 160, 44) : ''}`);
 <g stroke="${INK}" stroke-linejoin="round"><ellipse cx="200" cy="131" rx="37" ry="7" fill="${W}" stroke-width="4"/><path d="M169 126v-22c0-7 36-7 36 0v22c0 5-36 5-36 0z" fill="#e8b45f" stroke-width="4"/><path d="M168 106c-2-10 8-14 19-14s21 4 19 14c-6 5-32 5-38 0z" fill="#c98a4b" stroke-width="4"/><path d="M170 116c5 4 9-2 14 1 5 2 6 3 9 2" fill="none" stroke-width="2.6" stroke-linecap="round" opacity=".6"/><path d="M194 130v-9c0-6 40-6 40 0v9c0 6-40 6-40 0z" fill="#e8b45f" stroke-width="4"/><path d="M194 120c0-8 40-8 40 0 0 5-5 2-7 6-2 5-6 3-7-1-3-2-5 6-9 4-4-1-2-6-7-5-4 1-10 2-10-4z" fill="${R}" stroke-width="3.2"/><path d="M203 118c-6-5-1-11 5-10 1-8 14-9 16-1 7-1 9 8 3 11-7 4-18 4-24 0z" fill="${W}" stroke-width="3.6"/></g><path d="M212 113c2-3 7-3 8 0" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".45"/>
 ${t ? tag(130, 14, 5, 'Open 10 to 6', 121, 34) : ''}`);
 
+  /* Slurpsmith Noodles: a steaming bowl of noodles, and the sticker in the window that's putting everybody off. */
+  const noodles = t => {
+    const strands = [0, 1, 2, 3, 4].map(i => `M${66 + i * 7} ${46 - i * 1.6}c-5 7 4 11 0 17s1 8-1 13`).join('');
+    return svg(`${shadow()}
+<path d="M30 58c-6-7 5-11 0-19M118 54c-6-7 5-10 0-18M136 60c-5-6 4-9 0-16" stroke="${INK}" stroke-width="3.6" stroke-linecap="round" fill="none" opacity=".4"/>
+<g stroke="${INK}" stroke-linejoin="round"><path d="M12 74h140c-1 30-20 47-42 53v9H54v-9C32 121 13 104 12 74z" fill="${B}" stroke-width="4.8"/><path d="M19 95l12 9 13-9 13 9 12-9 13 9 13-9 12 9 13-9 13 9 12-9" fill="none" stroke="${W}" stroke-width="4.6" stroke-linecap="round"/><ellipse cx="82" cy="74" rx="70" ry="14" fill="${W}" stroke-width="4.8"/><ellipse cx="82" cy="75" rx="59" ry="9.5" fill="#e79a3c" stroke-width="3"/></g>
+<g fill="none" stroke-linecap="round"><path d="M32 76c8-7 13 5 21-1s11 6 18 1M92 79c7-6 12 4 19-1" stroke="${INK}" stroke-width="7"/><path d="M32 76c8-7 13 5 21-1s11 6 18 1M92 79c7-6 12 4 19-1" stroke="${Y}" stroke-width="3.2"/></g>
+<g stroke="${INK}" stroke-linejoin="round"><ellipse cx="123" cy="71" rx="14" ry="9" transform="rotate(-10 123 71)" fill="${W}" stroke-width="3.4"/><circle cx="123" cy="71" r="5" fill="${Y}" stroke-width="2.6"/><path d="M104 66l6-3M40 69l6 3" stroke="#3fa564" stroke-width="5" stroke-linecap="round"/></g>
+<g fill="none" stroke-linecap="round"><path d="${strands}" stroke="${INK}" stroke-width="7.4"/><path d="${strands}" stroke="${Y}" stroke-width="3.8"/></g>
+<g stroke-linecap="round"><path d="M14 14 106 44M22 4l82 34" stroke="${INK}" stroke-width="8"/><path d="M14 14 106 44M22 4l82 34" stroke="${R}" stroke-width="3.4"/></g>
+<g transform="translate(196 88) rotate(6)"><rect x="-30" y="-42" width="60" height="84" rx="7" fill="${W}" stroke="${INK}" stroke-width="4.8"/><path d="M-30-23v-12a7 7 0 0 1 7-7h46a7 7 0 0 1 7 7v12z" fill="#3fa564" stroke="${INK}" stroke-width="4"/><text x="0" y="-28" text-anchor="middle" font-size="11" font-weight="900" fill="${W}" textLength="48" lengthAdjust="spacingAndGlyphs">HYGIENE</text><circle cx="0" cy="1" r="17" fill="${R}" stroke="${INK}" stroke-width="3.6"/><text x="0" y="10" text-anchor="middle" font-size="26" font-weight="900" fill="${W}">1</text><text x="0" y="34" text-anchor="middle" font-size="11.5" font-weight="900" fill="${INK}">out of 5</text></g>
+${t ? tag(107, 8, 4, 'Plenty of seats', 101, 62) : ''}`);
+  };
+
+  /* Swotosaurus: a dinosaur that has done its homework, and yours. */
+  const dino = t => {
+    const parts = `<path d="M66 116C46 132 18 126 8 102c16 10 32 4 44-16z"/><ellipse cx="82" cy="99" rx="31" ry="34"/><path d="M58 86 84 40l36 10-10 48z"/><path d="M82 38c0-11 9-18 22-18h34c14 0 23 8 23 19 0 9-6 13-14 13H82z"/><path d="M88 48l48 8c6 1 8 4 7 8-2 6-10 9-20 9H92z"/><path d="M56 112h24v23H54zM86 112h24v23H86z"/>`;
+    return svg(`${shadow()}
+<g fill="${Y}" stroke="${INK}" stroke-width="3.8" stroke-linejoin="round"><path d="M81 34 66 34l12 14zM74 50 57 53l13 11zM64 68 46 75l14 7z"/></g>
+<g fill="#3fa564" stroke="${INK}" stroke-width="9" stroke-linejoin="round">${parts}</g><g fill="#3fa564">${parts}</g>
+<ellipse cx="91" cy="104" rx="17" ry="23" fill="#bfe8c9"/><path d="M79 96h24M77 106h28M80 116h22" stroke="${INK}" stroke-width="2.2" opacity=".35" stroke-linecap="round"/>
+<path d="M112 53l40-1-10 8z" fill="${R}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M118 53l4 6 4-6zM129 53l4 6 4-6zM140 53l3 5 4-5z" fill="${W}" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M60 135v-6M67 135v-6M92 135v-6M99 135v-6" stroke="${INK}" stroke-width="2.8" stroke-linecap="round"/><path d="M154 32h.1" stroke="${INK}" stroke-width="4.4" stroke-linecap="round"/>
+<path d="M112 33H88" stroke="${INK}" stroke-width="3.4"/><circle cx="121" cy="34" r="10.5" fill="${W}" stroke="${INK}" stroke-width="3.8"/><circle cx="124" cy="35" r="4" fill="${INK}"/>
+<g stroke="${INK}" stroke-linejoin="round"><path d="M92 17v7c8 6 24 6 32 0v-7z" fill="${INK}" stroke-width="3"/><path d="M70 14 108 3l38 11-38 11z" fill="#2b3350" stroke-width="4"/><path d="M108 14 78 19v13" fill="none" stroke-width="5.5" stroke-linecap="round"/><path d="M108 14 78 19v13" fill="none" stroke="${Y}" stroke-width="2.4" stroke-linecap="round"/></g>
+<g stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><path d="M112 84c10 6 20 5 30 0" fill="none" stroke-width="15"/><path d="M112 84c10 6 20 5 30 0" fill="none" stroke="#3fa564" stroke-width="7"/></g>
+<g transform="translate(180 88) rotate(7)"><rect x="-29" y="-46" width="58" height="92" rx="9" fill="${INK}"/><rect x="-23" y="-37" width="46" height="72" rx="3" fill="${W}"/><path d="M-23-34a3 3 0 0 1 3-3h40a3 3 0 0 1 3 3v12h-46z" fill="${Y}"/><path d="M-16-29h20" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/><path d="M-14 4-4 14 15-10" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14 4-4 14 15-10" fill="none" stroke="#3fa564" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M-14 26h28" stroke="${INK}" stroke-width="3" stroke-linecap="round" opacity=".45"/></g>
+<path d="M142 83l12-3M143 88h12" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="M138 85l16-5M140 87l15 1" stroke="#3fa564" stroke-width="4.4" stroke-linecap="round"/>
+<path d="M216 52l8-7M221 64l11-2M208 41l3-9" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
+${t ? tag(178, 10, 6, 'Free!', 184, 42) : ''}`);
+  };
+
+  /* Inkling & Oak: a bakery's website, and what the client thinks of it so far. */
+  const studio = t => {
+    const note = (x, y, r, c, a, b) => `<g transform="translate(${x} ${y}) rotate(${r})"><path d="M-25-17h50v26l-9 9h-41z" fill="${c}" stroke="${INK}" stroke-width="3.4" stroke-linejoin="round"/><path d="M16 18v-9h9" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/><text x="0" y="${b ? -4 : 3}" text-anchor="middle" font-size="10.5" font-weight="900" fill="${INK}">${a}</text>${b ? `<text x="-3" y="8" text-anchor="middle" font-size="10" font-weight="900" fill="${INK}">${b}</text>` : ''}</g>`;
+    return svg(`${shadow()}
+<g stroke="${INK}" stroke-linejoin="round"><path d="M88 110h36l5 22H83z" fill="#99a1ac" stroke-width="4.2"/><path d="M68 131h76v6H68z" fill="#c3cbd5" stroke-width="4"/><rect x="26" y="20" width="160" height="94" rx="8" fill="${INK}" stroke-width="4"/><rect x="33" y="27" width="146" height="78" rx="2" fill="${W}" stroke-width="0"/><path d="M33 27h146v12H33z" fill="${B}" stroke-width="0"/></g><circle cx="41" cy="33" r="2.6" fill="${R}"/><circle cx="50" cy="33" r="2.6" fill="${Y}"/><circle cx="59" cy="33" r="2.6" fill="${W}"/><path d="M70 33h84" stroke="${W}" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+<path d="M44 53h42" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M44 65h46M44 73h38" stroke="${INK}" stroke-width="3" stroke-linecap="round" opacity=".4"/><rect x="42" y="82" width="38" height="14" rx="7" fill="${Y}" stroke="${INK}" stroke-width="3"/>
+<g stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><path d="M101 88c-3-20 10-36 31-36 20 0 34 15 32 35-2 8-11 8-13 1-2-9-9-14-19-14s-17 5-18 14c-2 8-11 8-13 0z" fill="#e79a3c" stroke-width="4.2"/><path d="M115 58l6 17M132 52v22M149 58l-6 17M104 74l12 6M161 74l-12 6" stroke-width="3" fill="none"/></g>
+<path d="M138 78l3 23 6-6 6 10 6-3-6-10 9-2z" fill="${W}" stroke="${INK}" stroke-width="3.2" stroke-linejoin="round"/>
+${note(206, 46, 8, Y, 'Bigger')}${note(203, 86, -7, '#ffb3c8', 'No,', 'smaller')}${note(30, 112, -8, '#9fd0ff', 'Try it', 'in blue')}${note(192, 122, 6, Y, 'Bigger', 'again')}
+${t ? tag(98, 6, 4, '1 tiny change', 88, 24) : ''}`);
+  };
+
+  /* Meadowsuds: the honest bottle, and the one with a dolphin on it. */
+  const suds = t => {
+    const star = (x, y, r) => `<path d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}z" fill="${Y}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    const bottle = (x, c, cap) => `<g transform="translate(${x} 0)" stroke="${INK}" stroke-linejoin="round"><path d="M-7 14h14l3 14h-20z" fill="${cap}" stroke-width="3.8"/><path d="M-14 28h28v11h-28z" fill="${cap}" stroke-width="4"/><path d="M-13 39h26c2 10 20 12 20 28v60a9 9 0 0 1-9 9h-48a9 9 0 0 1-9-9V67c0-16 18-18 20-28z" fill="${c}" stroke-width="4.8"/></g>`;
+    return svg(`${shadow()}
+${bottle(48, W, B)}${bottle(134, '#3fa564', Y)}
+<g stroke="${INK}" stroke-linejoin="round"><rect x="24" y="72" width="48" height="50" rx="3" fill="#f3e3c0" stroke-width="3.2"/><path d="M48 95c-8-1-11-6-11-12 5-1 9 0 11 4 2-4 6-5 11-4 0 6-3 11-11 12z" fill="#3fa564" stroke-width="2.8"/></g><text x="48" y="107" text-anchor="middle" font-size="10" font-weight="800" fill="${INK}">soap</text><text x="48" y="117" text-anchor="middle" font-size="7.5" font-weight="600" fill="${INK}" opacity=".75">(see back)</text>
+<g stroke="${INK}" stroke-linejoin="round"><rect x="106" y="66" width="56" height="60" rx="3" fill="#cfe6ff" stroke-width="3.2"/><circle cx="151" cy="77" r="6" fill="${Y}" stroke-width="2.4"/><path d="M108 92l8-17 8 17z" fill="#3fa564" stroke-width="2.4"/><path d="M127 86l-3-10c7 1 12 4 14 9z" fill="#8fa3bd" stroke-width="2.8"/><path d="M113 103c4-13 14-20 26-19 8 1 13 5 15 11l6 4-7 2c-3 3-7 3-11 1-7-5-16-4-23 2l1 7-7-4-6 3 1-6-2-5z" fill="#8fa3bd" stroke-width="3"/><path d="M107.6 110c7-5 11 4 18 0s11 4 18 0 11 4 16.8 0v14.4h-52.8z" fill="${B}" stroke-width="2.4"/></g><path d="M147 93h.1" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><text x="134" y="122" text-anchor="middle" font-size="9.5" font-weight="900" fill="${W}" textLength="46" lengthAdjust="spacingAndGlyphs">100% ECO</text>
+<g stroke="${INK}" stroke-linejoin="round"><path d="M178 112h50a5 5 0 0 1 5 5v13a6 6 0 0 1-6 6h-48a6 6 0 0 1-6-6v-13a5 5 0 0 1 5-5z" fill="${Y}" stroke-width="4.4"/><path d="M178 112h50a5 5 0 0 1 5 5v3h-60v-3a5 5 0 0 1 5-5z" fill="#3fa564" stroke-width="3.4"/></g><path d="M186 129h.1M198 127h.1M210 130h.1M222 128h.1" stroke="${INK}" stroke-width="3.6" stroke-linecap="round" opacity=".45"/>
+<g fill="${W}" stroke="${INK}" stroke-width="3.2"><path d="M182 113c-6-3-3-12 4-11 1-8 13-9 16-2 5-4 13 0 12 6 6 0 6 7 1 8z"/><circle cx="222" cy="92" r="6.5"/><circle cx="208" cy="80" r="4"/><circle cx="90" cy="46" r="6"/><circle cx="84" cy="28" r="3.6"/><circle cx="13" cy="46" r="6.5"/><circle cx="22" cy="26" r="4"/></g>
+${star(180, 74, 9)}${star(91, 92, 8)}
+${t ? tag(150, 24, 6, 'Says who?', 141, 33) : ''}`);
+  };
+
+  /* The Neon Heron: the club's front, a rope for the queue, and no queue. */
+  const heron = t => {
+    const bird = 'M69 84C52 70 86 58 78 41 75 33 63 34 63 42M63 40 38 46l25 3M76 34c7-1 12 2 17 8M69 84c14-12 40-6 54 10-16 7-44 9-54-1-4-4-3-7 0-9zM86 97v30M99 97v14l-10 16M84 84c9 0 20 3 27 9';
+    let mirror = '';
+    for (let i = 0; i < 3; i++) mirror += `<path d="M${191 + (i === 1 ? -1 : 2)} ${34 + i * 10}h${i === 1 ? 32 : 26}" stroke-width="1.8"/>`;
+    return svg(`${shadow()}
+<path d="M206 2v20" stroke="${INK}" stroke-width="3.4"/>
+<g stroke="${INK}" stroke-linejoin="round"><path d="M16 136V30h158v106z" fill="#2b2f5a" stroke-width="4.8"/><path d="M10 20h170v13H10z" fill="#454b86" stroke-width="4.4"/><path d="M118 136V80h46v56z" fill="${R}" stroke-width="4.4"/><path d="M141 80v56" stroke-width="3.4"/><path d="M124 88h11v18h-11zM147 88h11v18h-11z" fill="${Y}" stroke-width="2.6"/><path d="M135 114v8M147 114v8" stroke="${Y}" stroke-width="3.4" stroke-linecap="round"/><path d="M110 70h62l6 12h-74z" fill="${Y}" stroke-width="3.8"/></g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(-12 2)"><path d="${bird}" stroke="#ff5fa2" stroke-width="13" opacity=".28"/><path d="${bird}" stroke="${INK}" stroke-width="7.4"/><path d="${bird}" stroke="#ff7fb6" stroke-width="4"/><circle cx="71" cy="39" r="1.8" fill="${W}"/></g>
+<g font-weight="900" text-anchor="middle" font-size="20" letter-spacing="1.5"><text x="129" y="60" fill="none" stroke="#5fd0ff" stroke-width="3" opacity=".35">HERON</text><text x="129" y="60" fill="#bfeaff">HERON</text></g>
+<g stroke="${INK}"><circle cx="206" cy="44" r="21" fill="#c3cbd5" stroke-width="4.4"/><path d="M186 38h40M186 50h40M206 23c-11 12-11 30 0 42M206 23c11 12 11 30 0 42M206 23v42" fill="none" stroke-width="2"/></g><path d="M196 39h8v9h-8zM208 51h8v8h-6z" fill="${W}"/><path d="M190 28l-6-6M222 28l7-7M187 60l-6 5" stroke="${Y}" stroke-width="4" stroke-linecap="round"/>
+<g stroke="${INK}" stroke-linejoin="round"><path d="M192 104c8 17 26 17 34 0" fill="none" stroke-width="9" stroke-linecap="round"/><path d="M192 104c8 17 26 17 34 0" fill="none" stroke="${R}" stroke-width="3.6" stroke-linecap="round"/><path d="M189 100h6v34h-6zM223 100h6v34h-6z" fill="${Y}" stroke-width="3.2"/><path d="M184 132h16v5h-16zM218 132h16v5h-16z" fill="${Y}" stroke-width="3"/><circle cx="192" cy="97" r="4.5" fill="${Y}" stroke-width="3"/><circle cx="226" cy="97" r="4.5" fill="${Y}" stroke-width="3"/></g>
+${t ? tag(66, 2, 2, 'Room for 700', 48, 21) : ''}`);
+  };
+
+  /* Hedgepip: the original hedgehog lemon squeezer, and a cheap grey copy looking up at it. */
+  const hedgehog = t => {
+    const spikes = (n, cx, cy, r, len, a0, a1) => {
+      let d = '';
+      for (let i = 0; i < n; i++) {
+        const a = a0 + (a1 - a0) * i / (n - 1), w = .13;
+        d += `M${(cx + r * Math.cos(a - w)).toFixed(1)} ${(cy + r * Math.sin(a - w)).toFixed(1)}L${(cx + (r + len) * Math.cos(a)).toFixed(1)} ${(cy + (r + len) * Math.sin(a)).toFixed(1)} ${(cx + r * Math.cos(a + w)).toFixed(1)} ${(cy + r * Math.sin(a + w)).toFixed(1)}z`;
+      }
+      return d;
+    };
+    return svg(`${shadow()}
+<g stroke="${INK}" stroke-linejoin="round"><path d="M18 116h140c0 14-12 20-28 20H46c-16 0-28-6-28-20z" fill="${W}" stroke-width="4.8"/><path d="M28 122h118" stroke="${Y}" stroke-width="7"/></g>
+<g stroke="${INK}" stroke-linejoin="round" fill="${B}"><path d="${spikes(9, 98, 104, 38, 16, -2.75, -.12)}" stroke-width="3.6"/><path d="M58 116c-2-30 14-52 42-52s44 22 42 52z" stroke-width="4.8"/></g>
+<path d="M80 84l5 8M98 76v10M116 84l-5 8M88 100l3 7M108 100l-3 7M126 100l-5 6" stroke="${W}" stroke-width="3.8" stroke-linecap="round" opacity=".85"/>
+<g stroke="${INK}" stroke-linejoin="round"><path d="M68 92c-10 2-22 8-40 20 14 6 30 6 42 4 6-8 4-18-2-24z" fill="#f3e3c0" stroke-width="4.4"/><circle cx="27" cy="111" r="5" fill="${INK}" stroke-width="2"/><path d="M46 112c4 3 8 3 11 0" fill="none" stroke-width="2.8" stroke-linecap="round"/><circle cx="72" cy="88" r="7" fill="#f3e3c0" stroke-width="3.6"/></g><circle cx="52" cy="103" r="3.2" fill="${INK}"/>
+<g transform="rotate(14 108 38)"><path d="M70 46c0-24 16-36 38-36s38 12 38 36z" fill="${Y}" stroke="${INK}" stroke-width="4.8" stroke-linejoin="round"/><path d="M104 11l4-7 5 7" fill="${Y}" stroke="${INK}" stroke-width="3.6" stroke-linejoin="round"/><ellipse cx="108" cy="46" rx="38" ry="8" fill="${W}" stroke="${INK}" stroke-width="4.4"/><ellipse cx="108" cy="46.5" rx="30" ry="4.5" fill="#ffe98a"/></g>
+<g fill="${Y}" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"><path d="M64 60c3 5 4 7 4 9a4 4 0 0 1-8 0c0-2 1-4 4-9zM152 74c3 5 4 7 4 9a4 4 0 0 1-8 0c0-2 1-4 4-9z"/></g>
+<g stroke="${INK}" stroke-linejoin="round"><path d="${spikes(7, 206, 122, 19, 9, -2.7, -.1)}" fill="#b9c2cd" stroke-width="3"/><path d="M186 134c-2-18 6-30 21-30s23 12 21 30z" fill="#b9c2cd" stroke-width="4"/><path d="M192 118c-7 1-13 5-20 11 7 5 15 6 23 5 3-5 1-12-3-16z" fill="#dfe4ea" stroke-width="3.6"/><circle cx="172" cy="128" r="3.2" fill="${INK}" stroke-width="1.5"/><path d="M181 131c2-2 5-2 7 0" fill="none" stroke-width="2.2" stroke-linecap="round"/></g><circle cx="184" cy="124" r="2" fill="${INK}"/>
+<g transform="rotate(8 210 90)"><rect x="186" y="78" width="48" height="19" rx="4" fill="${R}" stroke="${INK}" stroke-width="3.4"/><text x="210" y="92" text-anchor="middle" font-size="13" font-weight="900" fill="${W}">£4.99</text></g>
+${t ? tag(157, 28, 6, 'Original', 141, 82) : ''}`);
+  };
+
+  /* Tarnside Buses: a country bus with nobody to drive it, and a sheep that has given up waiting. */
+  const bus = t => {
+    const wh = x => `<circle cx="${x}" cy="121" r="15" fill="${INK}"/><circle cx="${x}" cy="121" r="6.5" fill="${W}"/>`;
+    return svg(`${shadow(120, 112)}
+<path d="M5 100V66l30-46 22 28 26-34 40 54 34-20 40 20 38 24v12z" fill="#7cc79a" stroke="${INK}" stroke-width="3.8" stroke-linejoin="round"/><path d="M35 20 25 35l8 4 6-5 6 6 4-3zM83 14 71 30l7 5 6-5 6 5 7-3z" fill="${W}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+<path d="M5 88h230v16H5z" fill="#9fd0ff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M5 103h230v28a5 5 0 0 1-5 5H10a5 5 0 0 1-5-5z" fill="#a9dfb9" stroke="${INK}" stroke-width="3.8" stroke-linejoin="round"/><path d="M172 96h12M206 94h14" stroke="${W}" stroke-width="3" stroke-linecap="round"/>
+<g stroke="${INK}" stroke-linejoin="round"><path d="M14 118V56a9 9 0 0 1 9-9h122a9 9 0 0 1 9 8l4 32v31z" fill="${R}" stroke-width="4.8"/><path d="M14 89h144v10H14z" fill="#f3e3c0" stroke-width="3.4"/><path d="M22 55h22v25H22zM50 55h22v25H50zM78 55h22v25H78z" fill="#cfe6ff" stroke-width="3.4"/><path d="M106 55h18v60h-18z" fill="#cfe6ff" stroke-width="3.4"/><path d="M115 55v60" stroke-width="2.6"/><path d="M131 61h16l4 23h-20z" fill="#cfe6ff" stroke-width="3.4"/><path d="M98 36h56v14H98z" fill="${INK}" stroke-width="3.4"/></g><text x="126" y="47" text-anchor="middle" font-size="11.5" font-weight="900" fill="${Y}" letter-spacing="1.5">SORRY</text>
+<circle cx="152" cy="107" r="4" fill="${Y}" stroke="${INK}" stroke-width="2.6"/>${wh(42)}${wh(134)}
+<path d="M197 58v78" stroke="${INK}" stroke-width="7"/><path d="M197 60v74" stroke="#c3cbd5" stroke-width="2.6"/><g stroke="${INK}" stroke-linejoin="round"><circle cx="197" cy="54" r="17" fill="${W}" stroke-width="4.4"/><path d="M180 49h34v11h-34z" fill="${B}" stroke-width="3"/></g><text x="197" y="58" text-anchor="middle" font-size="9.5" font-weight="900" fill="${W}">BUS</text>
+<g stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><path d="M203 122v13M210 124v11M219 124v11M226 122v13" stroke-width="4.6"/><path d="M198 117c-6-4-3-12 4-12 1-8 12-10 16-4 5-5 14-1 13 6 6 3 5 12-1 13-3 6-11 6-14 2-5 4-14 2-18-5z" fill="${W}" stroke-width="4"/><path d="M187 103c-6 2-8 8-6 14 2 5 9 6 13 2 4-5 3-13-1-16z" fill="${INK}" stroke-width="3"/><path d="M195 105l7 1-5 5z" fill="${INK}" stroke-width="2.4"/></g><circle cx="187" cy="110" r="2.4" fill="${W}"/>
+<path d="M12 8l-5 12M60 8l-5 12M110 12l-5 12M225 44l-5 12M170 62l-5 12M230 72l-5 12" stroke="${B}" stroke-width="3.6" stroke-linecap="round" opacity=".75"/>
+${t ? tag(129, 7, 5, '8.15, or not', 118, 37) : ''}`);
+  };
+
   /* Drawstring Hoodies (the tutorial): a leavers' hoodie, and a pile of folded ones waiting to be printed. */
   const hoodie = t => {
     const fold = (y, c) => `<rect x="166" y="${y}" width="58" height="17" rx="7" fill="${c}" stroke="${INK}" stroke-width="3.5"/><path d="M180 ${y + 8.5}h30" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" opacity=".45"/>`;
@@ -731,6 +840,7 @@ ${t ? tag(160, 28, 8, '£20 each', 137, 40) : ''}`);
     signs, doughnut, dress, window, shortbread, grill, vets,
     pub, fabric, catbox, tiles, translate, pottery, estate,
     custard, cinema, mattress, courier, lorry, camper, tearoom,
+    noodles, dino, studio, suds, heron, hedgehog, bus,
     hoodie };
 })();
 if (typeof module !== 'undefined') module.exports = ART;
